@@ -33,7 +33,7 @@ A real-looking object built in HTML, CSS and SVG can be the picture: a document,
 
 ## Data on the picture
 
-Draw information on the photograph: a curve over the shore, a route over the hill, rings over the aerial view; thin lines, small labels. To keep it aligned, put image and SVG in one box with the image's aspect ratio, give the SVG the image's size as `viewBox` with `preserveAspectRatio` matching `object-fit`, and place HTML labels in percentages. Legibility comes from a small local backing or a text outline, never a scrim over everything. Labels are real text; the image keeps its alt. The snippet `svg-annotated-picture.html` does all of this.
+Draw information on the photograph: a curve over the shore, a route over the hill, rings over the aerial view; thin lines, small labels. To keep it aligned, put image and SVG in one box with the image's aspect ratio, give the SVG the image's size as `viewBox` with `preserveAspectRatio` matching `object-fit`, and place HTML labels in percentages. Legibility comes from a small local backing or a text outline, never a scrim over everything. Labels are real text; the image keeps its alt.
 
 ## One world, and the return
 

@@ -8,7 +8,7 @@
  * and its structure class, a type pairing, a ground, a shape and candidate
  * sections; no two directions share a hero, a structure class, a face or a ground
  * family while choices remain. Motion is not dealt: the builder chooses it from
- * motion.md and the snippet gallery for the page's one or two moments.
+ * motion.md and effects.md for the page's one or two moments.
  *
  * The owner's words come first: --no, --taste, --tone and --trade are filters.
  * Two habits are never dealt unless asked: a side-by-side first screen (text beside a
@@ -21,7 +21,7 @@
  *
  *   node deal.js directions --n 3 --tone calm --trade bakery [--history .argus/history.json]
  *   node deal.js directions --keep <ids> --n 2 ...   re-deal the others away from a kept direction
- *   node deal.js list <fonts|pairings|heroes|sections|nav|footers|grounds|shapes> [--tag X]
+ *   node deal.js list <concepts|fonts|pairings|heroes|sections|nav|footers|grounds|shapes> [--tag X]
  *   node deal.js show <id>
  *   node deal.js record --history .argus/history.json <ids...>
  */
@@ -78,6 +78,8 @@ export interface Hero {
   examples: string[];
   /** The direction kinds this composition suits. */
   kinds?: string[];
+  /** One image fills the whole first screen with the words set on it: no bar, panel, card or second column. */
+  whole?: boolean;
   /** Kinds of business it fails for: never dealt to them. */
   avoid?: string[];
   /** Draws attention to itself: never dealt with --tone calm. */
@@ -119,7 +121,38 @@ export interface Choice {
   loud?: boolean;
 }
 
+/** A whole-site look taken from real, admired sites: what the site is built around and what it would be remembered for (concepts.json). */
+export interface Concept {
+  id: string;
+  name: string;
+  /** Concepts of one family look alike: a set never holds two. */
+  family: string;
+  leads: 'words' | 'picture' | 'object';
+  kinds: Kind[];
+  idea: string;
+  signature: string;
+  /** Sector or trade words, or any. */
+  suits: string[];
+  avoid?: string[];
+  /** Dealt only to these sectors or trades. */
+  only?: string[];
+  needs?: string[];
+  loud?: boolean;
+  showpiece?: boolean;
+  moves?: boolean;
+  /** Real, admired sites built this way (research, November 2026). Never copied: made anew from the business's own things. */
+  seen?: string[];
+  /** An owner chose it in testing. */
+  picked?: boolean;
+  /** Where the look fixes them: the ground families and the heading voice the dealer leans to. */
+  ground?: string[];
+  voice?: 'serif' | 'sans';
+  /** The look needs a second element beside or under the picture (a drawing, a list, a frame): not for a whole-screen image. */
+  beside?: boolean;
+}
+
 export interface Library {
+  concepts?: Concept[];
   faces: Face[];
   pairings: Pairing[];
   heroes: Hero[];
@@ -220,6 +253,21 @@ const hasWord = (trade: readonly string[], list: readonly string[]): boolean =>
 /** Trades whose visitors browse and for whom the impression is the product: their default motion level is showpiece (showpiece.md). */
 export const SHOWPIECE_TRADES = ['studio', 'portfolio', 'agency', 'fashion', 'launch', 'culture'];
 export type MotionLevel = 'still' | 'moment' | 'showpiece';
+/**
+ * The temperament of the motion (showpiece.md, "Temperament"): how fast, how far and what kinds, set by the
+ * visitor's state of mind. Gentle where visitors are worried or deciding something serious; lively where they
+ * came to browse and be entertained; composed for everyone else.
+ */
+export type Temper = 'gentle' | 'composed' | 'lively';
+export const GENTLE_TRADES = ['hospital', 'clinic', 'care', 'cancer', 'oncology', 'hospice', 'therapy', 'therapist', 'counselling', 'mental', 'health', 'medical', 'doctor', 'dentist', 'dental', 'surgery', 'fertility', 'funeral', 'memorial',
+  'charity', 'legal', 'law', 'lawyer', 'solicitor', 'finance', 'bank', 'insurance', 'accountant', 'accounting', 'tax', 'pension', 'government', 'council', 'school', 'nursery', 'vet', 'pharmacy'];
+export const LIVELY_TRADES = ['studio', 'portfolio', 'agency', 'fashion', 'launch', 'music', 'festival', 'game', 'games', 'kids', 'toy', 'streetwear', 'sneaker', 'nightclub', 'club', 'esports', 'drink', 'snack'];
+export const temperFor = (trade: readonly string[], asked?: Temper | null): Temper => asked ?? (hasWord(trade, GENTLE_TRADES) ? 'gentle' : hasWord(trade, LIVELY_TRADES) ? 'lively' : 'composed');
+const TEMPER_LINE: Record<Temper, string> = {
+  gentle: 'gentle: slow and soft. 0.8 to 1.4s, soft ease-out, travel under 24px, lines not letters, pictures open by a slow mask or fade and drift a few per cent; never a marquee, a custom cursor, horizontal scroll, a loader, bounce or spring, or a pin longer than one screen',
+  composed: 'composed: unhurried and rich. 0.6 to 1s, strong ease-out, headings rise line by line from a mask, pictures open by mask or clip and scale or drift slowly as they pass, one pinned scene; no marquee, no custom cursor, no loader',
+  lively: 'lively: quick and playful. 0.4 to 0.8s, strong ease-out, letter and word reveals, marquees, a cursor that answers, horizontal and pinned scenes within the level',
+};
 /** The motion level for a deal: as asked, else showpiece for a showpiece trade, else moment. */
 export const motionFor = (trade: readonly string[], asked?: MotionLevel | null): MotionLevel => asked ?? (hasWord(trade, SHOWPIECE_TRADES) ? 'showpiece' : 'moment');
 /** Does the trade sell being there (a place, a table, a class, an outing)? */
@@ -305,7 +353,10 @@ export function loadLibrary(dir: string = dataDir()): Library {
   const fonts = readJson(path.join(dir, 'fonts.json')) as { faces: Face[]; pairings: Pairing[] };
   const heroes = readJson(path.join(dir, 'heroes.json')) as { heroes: Hero[]; rules: Record<string, unknown> };
   const sections = readJson(path.join(dir, 'sections.json')) as { sections: Section[]; navigation: Pattern[]; footers: Pattern[] };
+  const conceptsFile = path.join(dir, 'concepts.json');
+  const concepts = fs.existsSync(conceptsFile) ? (readJson(conceptsFile) as { concepts: Concept[] }).concepts : [];
   return {
+    concepts,
     faces: fonts.faces,
     pairings: fonts.pairings,
     heroes: heroes.heroes,
@@ -325,11 +376,11 @@ export interface HistoryEntry {
   build: number;
 }
 /** structures holds pattern classes as hero/<class> and section/<class>. */
-export const HISTORY_KINDS = ['faces', 'pairings', 'heroes', 'grounds', 'shapes', 'sections', 'structures'] as const;
+export const HISTORY_KINDS = ['faces', 'pairings', 'heroes', 'grounds', 'shapes', 'sections', 'structures', 'concepts'] as const;
 export type HistoryKind = (typeof HISTORY_KINDS)[number];
 export type History = Record<HistoryKind, HistoryEntry[]>;
 
-export const emptyHistory = (): History => ({ faces: [], pairings: [], heroes: [], grounds: [], shapes: [], sections: [], structures: [] });
+export const emptyHistory = (): History => ({ faces: [], pairings: [], heroes: [], grounds: [], shapes: [], sections: [], structures: [], concepts: [] });
 
 /** The pattern class of a hero or section. */
 export const heroClass = (h: Hero): string => h.structure ?? h.family;
@@ -426,9 +477,9 @@ export function classify(ids: string[], lib: Library): { add: Partial<Record<His
       if (!list.includes(id)) list.push(id);
     }
   };
-  const prefixes: Record<string, HistoryKind> = { face: 'faces', pairing: 'pairings', hero: 'heroes', ground: 'grounds', shape: 'shapes', section: 'sections', structure: 'structures' };
+  const prefixes: Record<string, HistoryKind> = { face: 'faces', pairing: 'pairings', hero: 'heroes', ground: 'grounds', shape: 'shapes', section: 'sections', structure: 'structures', concept: 'concepts' };
   for (const raw of ids) {
-    const m = /^(face|pairing|hero|ground|shape|section|structure):(.+)$/.exec(raw);
+    const m = /^(face|pairing|hero|ground|shape|section|structure|concept):(.+)$/.exec(raw);
     const id = m?.[2] ?? raw;
     const p = lib.pairings.find((x) => x.id === id);
     const h = lib.heroes.find((x) => x.id === id);
@@ -443,7 +494,8 @@ export function classify(ids: string[], lib: Library): { add: Partial<Record<His
     } else if (sec) {
       push('sections', id, true);
       push('structures', 'section/' + sectionClass(sec), true);
-    } else if (GROUNDS.some((x) => x.id === id)) push('grounds', id, true);
+    } else if ((lib.concepts ?? []).some((x) => x.id === id)) push('concepts', id, true);
+    else if (GROUNDS.some((x) => x.id === id)) push('grounds', id, true);
     else if (SHAPES.some((x) => x.id === id)) push('shapes', id, true);
     else if (m && m[1]) push(prefixes[m[1]]!, id, false);
     else unknown.push(raw);
@@ -487,11 +539,15 @@ export interface DealOptions {
   allow?: string[];
   /** The motion level (showpiece.md); null or absent: chosen from the trade. It only labels the deal, except that a showpiece lets its picture-led and expressive directions lean to louder heroes. */
   motion?: MotionLevel | null;
+  /** The motion temperament; null or absent: chosen from the trade. */
+  temper?: Temper | null;
 }
 
 export interface Direction {
   label: string;
   kind: Kind;
+  /** The whole-site concept, drawn at random from those that fit the business; absent when the library has none. */
+  concept?: Concept;
   hero: Hero;
   pairing: Pairing;
   faces: { display: Face; text: Face; accent?: Face };
@@ -517,6 +573,28 @@ export interface Deal {
   /** The motion level the deal is labelled with. */
   motion: MotionLevel;
 }
+
+/** Sector words the concepts are tagged with, and the trade words that belong to each. */
+export const SECTORS: Record<string, readonly string[]> = {
+  care: ['hospital', 'clinic', 'dental', 'dentist', 'health', 'healthcare', 'medical', 'doctor', 'therapy', 'physio', 'vet', 'care', 'pharmacy', 'cancer', 'oncology', 'hospice', 'surgery', 'optician'],
+  professional: ['law', 'legal', 'lawyer', 'accountant', 'accounting', 'tax', 'finance', 'bank', 'insurance', 'consulting', 'consultancy', 'fintech', 'advisor', 'notary'],
+  software: ['saas', 'software', 'app', 'devtool', 'developer', 'api', 'platform', 'tool', 'crm', 'analytics', 'b2b'],
+  hospitality: ['hotel', 'hospitality', 'resort', 'restaurant', 'cafe', 'bar', 'pub', 'travel', 'tour', 'spa', 'retreat', 'cabin', 'venue', 'wedding', 'inn'],
+  food: ['bakery', 'food', 'wine', 'brewery', 'farm', 'coffee', 'butcher', 'vineyard', 'restaurant', 'cafe', 'deli', 'grocer'],
+  maker: ['craft', 'maker', 'workshop', 'furniture', 'ceramics', 'pottery', 'bike', 'bicycle', 'jewellery', 'tailor', 'joinery'],
+  shop: ['shop', 'store', 'retail', 'ecommerce', 'fashion', 'product', 'brand'],
+  studio: ['studio', 'agency', 'portfolio', 'design', 'architect', 'photographer', 'freelance', 'motion'],
+  trades: ['plumber', 'builder', 'electrician', 'garage', 'roofing', 'cleaning', 'logistics', 'freight', 'removals', 'landscaping', 'repair', 'mechanic'],
+  culture: ['museum', 'gallery', 'event', 'festival', 'music', 'theatre', 'film', 'culture', 'magazine', 'launch'],
+  learning: ['school', 'course', 'education', 'university', 'nonprofit', 'charity', 'community', 'nursery', 'training'],
+  outdoor: ['kayak', 'surf', 'ski', 'climb', 'hike', 'sail', 'dive', 'camp', 'fitness', 'gym', 'yoga', 'outdoor', 'sport', 'adventure'],
+};
+/** The sectors a trade belongs to. */
+export const sectorsOf = (trade: readonly string[]): string[] => Object.keys(SECTORS).filter((k) => hasWord(trade, [k, ...SECTORS[k]!]));
+/** How many deals back a concept already shown is kept out while others remain. */
+export const CONCEPT_WINDOW = 40;
+/** What leads a first screen of each hero structure class, to match a concept's lead. */
+const CLASS_LEADS: Record<string, Concept['leads']> = { 'type-first': 'words', 'full-bleed': 'picture', 'picture-type': 'picture', collage: 'picture', stacked: 'picture', 'side-by-side': 'picture', 'centred-object': 'object', tool: 'object', 'drawn-scene': 'object', 'list-board': 'object' };
 
 /** Sections that are variants of one thing share a topic (faq-split, faq-index). */
 const topic = (id: string): string => (id.startsWith('faq-') ? 'faq' : id);
@@ -572,6 +650,14 @@ export const ONCE_PER_SET: readonly string[] = ['side-by-side', 'sticky-steps'];
  * beside the headline); then to one direction at most.
  */
 export const OPT_IN_CLASSES: readonly string[] = ['side-by-side'];
+/**
+ * Section structure classes never dealt unless asked: a pinned (sticky) step sequence and a timeline
+ * are what every generated page reaches for, and the owner's standing preference is not to get
+ * them by default. Asked for with --allow sticky-steps or --allow timeline.
+ */
+export const OPT_IN_SECTION_CLASSES: readonly string[] = ['sticky-steps', 'timeline'];
+/** The opt-in section classes the owner asked for. */
+export const sectionClassesAsked = (o: Pick<DealOptions, 'allow'>): string[] => expandNo(o.allow ?? []).filter((x) => OPT_IN_SECTION_CLASSES.includes(x));
 /** Is a side-by-side first screen asked for? */
 export const splitAsked = (o: Pick<DealOptions, 'allow' | 'needs'>): boolean => expandNo(o.allow ?? []).includes('side-by-side') || !!o.needs?.includes('form-in-hero');
 /** Is a monospace face asked for (code or technical data the page really has)? */
@@ -656,7 +742,21 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
   }
 
   // Sections: the trade's avoid list and the tone are filters; --no too. The finale always stays.
-  const sectionsOk = lib.sections.filter((x) => x.id === 'cta-finale' || !(ruledOut(x.id, [sectionClass(x), x.family], o.no) || meets(x.avoid, trade) || (calm && x.loud)));
+  const askedSections = sectionClassesAsked(o);
+  const sectionsOk = lib.sections.filter((x) => x.id === 'cta-finale' || !((OPT_IN_SECTION_CLASSES.includes(sectionClass(x)) && !askedSections.includes(sectionClass(x))) || ruledOut(x.id, [sectionClass(x), x.family], o.no) || meets(x.avoid, trade) || (calm && x.loud)));
+
+  // Concepts: every one that fits the business, the tone, the pictures and the motion level; drawn with
+  // their own random stream, so the rest of a deal is the same with or without them.
+  const cr = rng(o.seed + ':concepts');
+  const tradeWords = [...trade, ...sectorsOf(trade)];
+  const level = motionFor(trade, o.motion);
+  const shownConcepts = recency(hs, 'concepts', CONCEPT_WINDOW);
+  let concepts = (lib.concepts ?? []).filter((c) => !ruledOut(c.id, [c.family], o.no) && !meets(c.avoid, tradeWords) && (!c.only || meets(c.only, tradeWords)) && !(calm && c.loud)
+    && !(c.showpiece && level !== 'showpiece') && !(c.moves && level === 'still') && !(c.needs?.includes('photographs') && (o.picture === 'type' || o.picture === 'product')));
+  if (tradeWords.length) concepts = prefer(concepts, (c) => !c.suits.includes('any') && !meets(c.suits, tradeWords), 4 * n);
+  const conceptPool = concepts.length;
+  const usedConcepts = new Set<string>();
+  const usedConceptFamilies = new Set<string>();
 
   const dirs: Direction[] = [];
   const used = { heroes: new Set<string>(), families: new Set<string>(), heroClasses: new Set<string>(), sectionClasses: new Map<string, number>(), displayClasses: new Set<string>(), textClasses: new Set<string>(), faces: new Set<string>(), grounds: new Set<string>(), groundFamilies: new Set<string>(), shapes: new Set<string>(), sections: new Map<string, number>(), nav: new Set<string>(), footers: new Set<string>(), lightSerif: 0 };
@@ -688,6 +788,11 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
     }
     if (keptLight && (k.pairings ?? []).some((pid) => SERIF_CLASSES.includes(faceById.get(lib.pairings.find((p) => p.id === pid)?.display ?? '')?.classification ?? ''))) used.lightSerif++;
     for (const id of k.shapes ?? []) used.shapes.add(id);
+    for (const id of k.concepts ?? []) {
+      usedConcepts.add(id);
+      const c = (lib.concepts ?? []).find((x) => x.id === id);
+      if (c) usedConceptFamilies.add(c.family);
+    }
     for (const id of k.sections ?? []) {
       const sec = lib.sections.find((x) => x.id === id);
       if (sec) used.sectionClasses.set(sectionClass(sec), (used.sectionClasses.get(sectionClass(sec)) ?? 0) + 1);
@@ -728,11 +833,34 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
     const showFit = (h: Hero): number => (showpiece && kind !== 'minimal' && h.loud ? 1.5 : 0);
     if (kind !== 'picture-led') pool = prefer(pool, isVideoHero);
     else if (o.picture === 'video') pool = prefer(pool, (h) => !isVideoHero(h));
+    // With photographs to show, the picture-led direction is one image filling the whole screen with the
+    // words on it: the opening owners pick most, and the one a builder segments into bars and panels if left to it.
+    if (kind === 'picture-led' && !showpiece && o.picture !== 'type' && o.picture !== 'product' && !hasWord(trade, NO_FOOTAGE)) pool = prefer(pool, (h) => !h.whole);
     const opening = (h: Hero): number => (kind === 'picture-led' && beingThere(trade) && o.picture !== 'product' && (heroClass(h) === 'full-bleed' || isVideoHero(h)) ? 3 : 0);
-    const hero = pick(pool, (h) => 2 * overlap(h.suits, trade) + formFit(h) + toneFit(h) + showFit(h) + opening(h) + (o.picture === 'type' && h.pictureFree ? 2 : 0) + (o.picture === 'product' && h.needs.includes('product-ui') ? 1.5 : 0) + (h.reach === 'stock' ? 0.5 : 0) + hist(usedHeroHist, h.id) + hist(usedClassHist, 'hero/' + heroClass(h)), r, noise)!;
+    // One piece of artwork filling the screen is the expressive direction's commonest strong opening.
+    if (kind === 'expressive' && !showpiece && o.picture !== 'type' && o.picture !== 'product' && !hasWord(trade, NO_FOOTAGE)) pool = prefer(pool, (h) => !h.whole);
+    const artFit = (h: Hero): number => 0 * h.id.length;
+    const hero = pick(pool, (h) => 2 * overlap(h.suits, trade) + formFit(h) + toneFit(h) + showFit(h) + opening(h) + artFit(h) + (o.picture === 'type' && h.pictureFree ? 2 : 0) + (o.picture === 'product' && h.needs.includes('product-ui') ? 1.5 : 0) + (h.reach === 'stock' ? 0.5 : 0) + hist(usedHeroHist, h.id) + hist(usedClassHist, 'hero/' + heroClass(h)), r, noise)!;
     used.heroes.add(hero.id);
     used.families.add(hero.family);
     used.heroClasses.add(heroClass(hero));
+
+    // Concept: one not shown in this project before while any is left, of a family no other direction has,
+    // of this kind where it can be; among those, close to pure chance.
+    let concept: Concept | undefined;
+    if (concepts.length) {
+      let cp = concepts.filter((c) => !usedConcepts.has(c.id));
+      if (!cp.length) cp = concepts;
+      cp = prefer(cp, (c) => usedConceptFamilies.has(c.family));
+      cp = prefer(cp, (c) => shownConcepts.has(c.id));
+      cp = prefer(cp, (c) => !c.kinds.includes(kind), 8);
+      // A whole-screen image takes a concept a picture can carry alone, not one that needs a second element beside it.
+      if (hero.whole) cp = prefer(cp, (c) => !!c.beside);
+      if (hero.whole) cp = prefer(cp, (c) => c.leads !== 'picture', 2);
+      concept = pick(cp, (c) => (CLASS_LEADS[heroClass(hero)] === c.leads ? 1 : 0), cr, 4)!;
+      usedConcepts.add(concept.id);
+      usedConceptFamilies.add(concept.family);
+    }
 
     // Ground: of its kind, within the taste, the tone and --no; a family no other direction has while any is left.
     const byTaste = (g: Choice): boolean => (o.taste === 'light' ? g.family === 'light' : o.taste === 'dark' ? g.family === 'dark' || g.family === 'colour' : true);
@@ -743,6 +871,11 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
       if (!grounds.length) grounds = GROUNDS.filter(byTaste);
       if (!grounds.length) grounds = [...GROUNDS];
       notes.push(`Direction ${label} (${kind}): none of its usual grounds fits the taste, tone and --no; dealt from those that do.`);
+    }
+    if (concept?.ground) {
+      // The look fixes the ground: any ground of its families that the taste, tone and --no allow.
+      const fit = GROUNDS.filter((g) => groundOk(g) && concept!.ground!.includes(g.family ?? '') && !used.groundFamilies.has(g.family ?? ''));
+      if (fit.length) grounds = fit;
     }
     grounds = prefer(grounds, (g) => used.groundFamilies.has(g.family ?? ''));
     grounds = prefer(grounds, (g) => used.grounds.has(g.id));
@@ -764,6 +897,7 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
     if (!pp.length) pp = safePairings;
     const serifDisplay = (p: Pairing): boolean => SERIF_CLASSES.includes(faceById.get(p.display)!.classification);
     if (ground.family === 'light' && used.lightSerif >= 1) pp = prefer(pp, serifDisplay);
+    else if (concept?.voice) pp = prefer(pp, (p) => serifDisplay(p) !== (concept!.voice === 'serif'));
     pp = prefer(pp, (p) => used.displayClasses.has(faceById.get(p.display)!.classification));
     pp = prefer(pp, (p) => used.textClasses.has(faceById.get(p.text)!.classification));
     const tone = TONE_CLASS[o.tone] ?? {};
@@ -829,9 +963,11 @@ export function deal(lib: Library, given: DealOptions, history: History = emptyH
     const footer = pick(prefer(lib.footers, (x) => used.footers.has(x.id)), (x) => overlap(x.fits, trade), r, noise)!;
     used.footers.add(footer.id);
 
-    const record = [pairing.id, hero.id, ground.id, shape.id, ...chosen.filter((x) => x.id !== 'cta-finale').map((x) => x.id)];
-    dirs.push({ label, kind, hero, pairing, faces: accent ? { display, text, accent } : { display, text }, typeSetting, shape, ground, sections: chosen, nav, footer, record });
+    const record = [...(concept ? [concept.id] : []), pairing.id, hero.id, ground.id, shape.id, ...chosen.filter((x) => x.id !== 'cta-finale').map((x) => x.id)];
+    dirs.push({ label, kind, ...(concept ? { concept } : {}), hero, pairing, faces: accent ? { display, text, accent } : { display, text }, typeSetting, shape, ground, sections: chosen, nav, footer, record });
   }
+  if (conceptPool) notes.push(`Concepts are looks taken from real, admired sites; these were drawn at random from the ${conceptPool} that fit this business${shownConcepts.size ? ', leaving out those this project was shown before' : ''}. The concept is the idea of the whole site; the hero, type, ground and shape are how it could be carried, and give way to it where they disagree. Record every concept you SHOW, picked or not (deal.js record), so the next deal draws others.`);
+  if (askedSections.length < OPT_IN_SECTION_CLASSES.length) notes.push('No pinned step sequence or timeline section was dealt unless asked for (--allow sticky-steps, --allow timeline): the owner\'s standing preference. Steps and dates are a plain numbered list, a row or one drawing.');
   if (!splitOk) notes.push('No side-by-side first screen was dealt (text beside a picture, device or drawing): the owner\'s standing preference. Only --allow side-by-side or --needs form-in-hero deals one, to one direction at most.');
   const rules = Object.values(lib.heroRules ?? {}).filter((v): v is string => typeof v === 'string');
   return { seed: o.seed, options: { ...o, n, trade, kinds }, directions: dirs, rules, notes, recent: recentList, motion: motionFor(trade, o.motion) };
@@ -872,10 +1008,17 @@ export function printDeal(d: Deal, history?: string): string {
     const s = x.pairing.setting;
     out.push('');
     out.push(`Direction ${x.label}  ${x.kind}: ${KIND_SAYS[x.kind]}`);
+    if (x.concept) {
+      out.push(`  Concept   ${x.concept.id}: ${x.concept.name}  [${x.concept.family}; ${x.concept.leads} lead]`);
+      out.push(`            ${x.concept.idea}`);
+      out.push(`            remembered for: ${x.concept.signature}`);
+      if (x.concept.seen?.length) out.push(`            built this way: ${x.concept.seen.join(', ')} (for the manner only; never copy a site)`);
+    }
     out.push(`  Hero      ${x.hero.id}: ${x.hero.name}  [structure ${heroClass(x.hero)}; needs ${x.hero.needs.join(', ')}]`);
     out.push(`            ${x.hero.layout}`);
     if (o.picture === 'product' && !x.hero.needs.every((nd) => ['product-ui', 'type-only', 'live-data'].includes(nd))) out.push('            (the product\'s own interface stands in for the pictures this hero names)');
     out.push(`            fails when: ${x.hero.fails}`);
+    if (x.hero.whole) out.push('  Whole     Built as dealt: the image is 100% of the first screen, behind a transparent header, and the words are on it. No bar, band, panel, card, frame or second picture on this screen, whatever the concept asks: its second element goes in the first section below. On the screen: the name, three or four links, one action, a headline of ten words at most, one short line. If the words do not read, keep the colour of the picture and lower its light (photos.js grade --look dusk), the same on every picture down the page; no sepia or duotone wash, and do not box the words. heroes.md, H16b2 to H16h.');
     out.push(`  Type      ${x.pairing.id}: ${x.pairing.why}`);
     out.push(`            display ${faceLine(x.faces.display)} ${x.typeSetting}`);
     out.push(`            text    ${faceLine(x.faces.text)} at ${s.bodySize}px`);
@@ -895,7 +1038,8 @@ export function printDeal(d: Deal, history?: string): string {
     ? 'Motion level: still (the owner\'s choice). Hover, focus and press states only; set data-argus-motion="still" on <html> (showpiece.md, "Pick the level").'
     : d.motion === 'showpiece'
     ? `Motion level: showpiece${o.motion ? '' : ' (from the trade)'}. Plan its scenes, transitions, WebGL layer, toy and a preloader only if something real must load, from showpiece.md; nothing motion is dealt.`
-    : `Motion level: moment${o.motion ? '' : ' (from the trade)'}. The baseline (an arrival, sections that enter, controls that respond) and one choreographed moment (showpiece.md, "Pick the level"; motion.md, M0); nothing motion is dealt.`);
+    : `Motion level: moment${o.motion ? '' : ' (from the trade)'}. The page moves all the way down: smooth scroll, a heading reveal in every section, pictures that open and drift, and one choreographed moment. The baseline (an arrival, sections that enter, controls that respond) and one choreographed moment (showpiece.md, "Pick the level"; motion.md, M0); nothing motion is dealt.`);
+  if (d.motion !== 'still') out.push(`Temperament ${TEMPER_LINE[temperFor(o.trade ?? [], o.temper)]}${o.temper ? '' : ' (from the trade; the owner may change it)'}. showpiece.md, "Temperament".`);
   out.push('After the build, record what was BUILT, not what was dealt (build.md, "The record").');
   if (d.notes.length) {
     out.push('');
@@ -926,6 +1070,8 @@ function rows(lib: Library, what: string): Row[] | null {
       return lib.nav.map((x) => ({ id: x.id, line: `${x.name} | ${x.fits.join(', ')}`, tags: x.fits, entry: x }));
     case 'footers':
       return lib.footers.map((x) => ({ id: x.id, line: `${x.name} | ${x.fits.join(', ')}`, tags: x.fits, entry: x }));
+    case 'concepts':
+      return (lib.concepts ?? []).map((c) => ({ id: c.id, line: `${c.name} | ${c.family} | ${c.leads} lead | ${c.kinds.join('/')} | ${c.suits.join(', ')}${c.avoid ? ' | not for ' + c.avoid.join(', ') : ''}${c.showpiece ? ' | showpiece' : ''}${c.loud ? ' | loud' : ''} | ${c.signature}`, tags: [c.family, c.leads, ...c.kinds, ...c.suits], entry: c }));
     case 'grounds':
       return GROUNDS.map((g) => ({ id: g.id, line: `${g.name} | ${g.family}${g.loud ? ' | loud' : ''} | ${g.does}`, tags: [g.family ?? ''], entry: g }));
     case 'shapes':
@@ -934,7 +1080,7 @@ function rows(lib: Library, what: string): Row[] | null {
       return null;
   }
 }
-const LISTS = ['fonts', 'pairings', 'heroes', 'sections', 'nav', 'footers', 'grounds', 'shapes'];
+const LISTS = ['concepts', 'fonts', 'pairings', 'heroes', 'sections', 'nav', 'footers', 'grounds', 'shapes'];
 
 /** Find an id in every library. */
 export function find(lib: Library, id: string): { kind: string; entry: unknown } | null {
@@ -996,6 +1142,8 @@ export const USAGE = [
   '      --global-history[=FILE]  also read a cross-project history (default',
   '                         ~/.argus/history.json). Off unless given, or ARGUS_GLOBAL_HISTORY',
   '                         is set (a file, or 1 for the default)',
+  '      --temper T         gentle, composed or lively: how fast, how far and what kinds of motion;',
+  '                         default from --trade (gentle for care, legal, finance; lively for studios)',
   '      --motion M         still, moment or showpiece (showpiece.md): labels the deal; default',
   `                         showpiece for a ${SHOWPIECE_TRADES.join('/')} trade, else moment.`,
   '                         A showpiece lets picture-led and expressive directions lean louder',
@@ -1021,7 +1169,7 @@ interface Parsed {
   bools: Set<string>;
 }
 
-const VALUE_FLAGS = ['allow', 'motion', 'n', 'tone', 'taste', 'picture', 'kinds', 'trade', 'kind', 'needs', 'no', 'history', 'seed', 'tag', 'data', 'keep'];
+const VALUE_FLAGS = ['allow', 'motion', 'temper', 'n', 'tone', 'taste', 'picture', 'kinds', 'trade', 'kind', 'needs', 'no', 'history', 'seed', 'tag', 'data', 'keep'];
 const BOOL_FLAGS = ['json', 'help', 'no-cutout', 'no-global-history', 'self-host', 'video', 'global-history'];
 
 function parseArgs(argv: string[]): Parsed | string {
@@ -1084,6 +1232,8 @@ export function main(argv: string[], now: Date = new Date()): number {
     if (picture && !['photographs', 'product', 'type', 'video'].includes(picture)) return fail('--picture is photographs, product, type or video');
     const motion = (p.flags.motion ?? null) as MotionLevel | null;
     if (motion && !['still', 'moment', 'showpiece'].includes(motion)) return fail('--motion is still, moment or showpiece');
+    const temper = (p.flags.temper ?? null) as Temper | null;
+    if (temper && !['gentle', 'composed', 'lively'].includes(temper)) return fail('--temper is gentle, composed or lively');
     const n = p.flags.n ? Number(p.flags.n) : 3;
     if (!Number.isInteger(n) || n < 1 || n > MAX_DIRECTIONS) return fail(`--n is a whole number from 1 to ${MAX_DIRECTIONS}`);
     const kinds = csv(p.flags.kinds);
@@ -1121,6 +1271,7 @@ export function main(argv: string[], now: Date = new Date()): number {
       selfHost: p.bools.has('self-host'),
       keep,
       motion,
+      temper,
       allow: csv(p.flags.allow),
     };
     const d = deal(lib, opts, history, global);
@@ -1136,7 +1287,7 @@ export function main(argv: string[], now: Date = new Date()): number {
   if (p.cmd === 'list') {
     const what = p.rest[0] ?? '';
     const list = rows(lib, what);
-    if (!list) return fail(`list what? One of: ${LISTS.join(', ')}${what === 'effects' ? '. Effects are no longer dealt: open assets/snippets/index.html.' : ''}`);
+    if (!list) return fail(`list what? One of: ${LISTS.join(', ')}${what === 'effects' ? '. Effects are no longer dealt: read references/effects.md.' : ''}`);
     const tag = p.flags.tag?.toLowerCase();
     const kept = tag ? list.filter((r) => r.id.includes(tag) || r.tags.some((t) => t.toLowerCase().includes(tag))) : list;
     if (json) console.log(JSON.stringify(kept.map((r) => r.entry), null, 2));

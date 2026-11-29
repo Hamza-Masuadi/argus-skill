@@ -12,6 +12,14 @@ Produces: the kit and tone, the survivors with their kinds and fingerprints, the
 - **What leads answers the visitor's question fastest**: the product or result shown clearly, the person they will meet, the price, the proof.
 - **The owner's taste bounds every candidate** (`run.md`, Taste).
 
+## Where the ideas come from
+
+Ideas listed from the trade alone come out the same on every run, and ideas invented for novelty look like nothing people choose. So the ideas start from **concepts drawn at random from looks that real, admired sites are built on** (each names sites built that way; `deal.js show <id>`). Once the kit is written, run the deal (`directions.md`, "Dealing"). Each direction arrives with a concept: what the whole site is built around, and what a visitor would remember it for.
+
+- **Write each idea as concept times kit.** Name what of this business fills it: which room is the full-screen picture, which word takes the italic, which colour the sections take and where it comes from, which motif returns. The named sites show the manner only; nothing of theirs is copied.
+- **A concept is committed to or redrawn, never softened.** One the kit cannot carry honestly, or that would get between this visitor and what they came for, is dealt again (`deal.js directions --n 1 --seed <new>` with the same flags). A concept at a third of its strength is decoration, and the page is forgettable again.
+- **One of your own is allowed.** When the brief hands you an idea no concept has, it replaces one dealt direction; say so on the choosing page.
+
 ## The cut
 
 - Cross out anything under "Tried" in `DESIGN.md`, and what the owner's answers rule out.
@@ -21,7 +29,7 @@ Produces: the kit and tone, the survivors with their kinds and fingerprints, the
 
 ## One idea, one or two moments
 
-The pages owners like have **one idea that runs through them** ("the sea picks the route"), carried by **one or two moments**: places where the page gets rich, such as a visual made for this business, an interaction, a strong photograph or a drawing. Every other section is well set and serves its content: a good ruled list, a clear price table, a calm FAQ are right answers. Pages that give every section its own costume from the trade lose the product among the props. Plain is not the same as pale or empty: a section's room is earned by the strong thing in it.
+The pages owners like have **one idea that runs through them** ("the sea picks the route"), seen in **a signature that returns** (the concept's "remembered for": the same stripe, stamp, colour or line in the header, a section, the form and the footer) and carried by **one or two moments**: places where the page gets rich, such as a visual made for this business, an interaction, a strong photograph or a drawing. Every other section is well set and serves its content: a good ruled list, a clear price table, a calm FAQ are right answers. A signature is one device returning, not a new prop per section: pages that give every section its own costume from the trade lose the product among the props. Plain is not the same as pale or empty: a section's room is earned by the strong thing in it.
 
 For software, the product shown clearly and working is the moment; props from the trade are rarely right.
 
@@ -40,7 +48,7 @@ If it reads "hero, three features, alternating blocks, pricing, call to action",
 
 ## The habit check
 
-Some forms turn up by habit: the side-by-side header, sticky steps or a scroll timeline, stacking cards, a bento grid, a count-up stat row, a marquee, a card grid of three. Each is fine when the content has that shape; the fault is reaching for it first.
+Some forms turn up by habit: the side-by-side header, sticky steps or a scroll timeline, stacking cards, a bento grid, a count-up stat row, a marquee, a card grid of three. The first three are opt-in: a side-by-side first screen, a pinned step sequence and a scroll timeline are built only when the owner asked (`heroes.md` H11, `motion.md` M10). The rest are fine when the content has that shape; the fault is reaching for them first.
 
 For each main section write the content's shape (a sequence? a comparison? one object? a place? a list that changes daily?) and pick the plainest form that fits it: a sequence as numbered steps, a comparison as a table, a list as a list. The cure for habit is choosing by shape, not dressing the section in a metaphor.
 
@@ -55,4 +63,4 @@ Decide the kind of picture for the whole set before any direction is dealt, and 
 ## What to read
 
 - **In part**: `pictures.md`, "The kind of picture", "The ladder" and "Finding photographs".
-- **Query**: nothing yet; the deal is run at the next stage.
+- **Query**: `deal.js directions` (flags in `directions.md`, "Dealing"); `deal.js list concepts` to look further.

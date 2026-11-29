@@ -57,7 +57,7 @@ If nothing renders, say so, run `lint.js`, and never call it verified.
 
 ## 6. The reading budget
 
-A new Persuade page reads **about 8,900 words whole** across the job, never at once: this file, `ask.md`, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `convert.md` and `finish.md`; a showpiece adds `showpiece.md`. Every other reference is opened only at the section a card names. Data and code are queried, never read: `deal.js list|show`, and the snippet gallery `assets/snippets/index.html`. After compaction, read only `run.md` and the current card.
+A new Persuade page reads **about 10,000 words whole** across the job, never at once: this file, `ask.md`, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `compose.md`, `convert.md` and `finish.md`; a showpiece adds `showpiece.md`. Every other reference is opened only at the section a card names. Data is queried, never read: `deal.js list|show`. After compaction, read only `run.md` and the current card.
 
 ## 7. The run file and the memory
 
@@ -113,4 +113,4 @@ A tweak: one line.
 
 ## Files
 
-Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`); run scripts by full path: `node "<skill>/scripts/shot.js" <url>`. `references/` holds the cards; `assets/data/` the libraries `deal.js` reads; `assets/snippets/` the tested effects; `assets/showpiece/` the showpiece starters; `assets/compare.html` the choosing page; `scripts/` `deal.js`, `photos.js`, `shot.js`, `lint.js` and `rules.js`.
+Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`); run scripts by full path: `node "<skill>/scripts/shot.js" <url>`. `references/` holds the cards; `assets/data/` the libraries `deal.js` reads; `assets/motion-tokens.css` the timing names; `assets/showpiece/` the showpiece starters; `assets/compare.html` the choosing page; `scripts/` `deal.js`, `photos.js`, `shot.js`, `lint.js` and `rules.js`.

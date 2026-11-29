@@ -1,0 +1,1095 @@
+{
+  "about": "Whole-site looks taken from real, admired websites (research/real-sites, 108 sites looked at in November 2026): what the site is built around and what a visitor would remember. seen names sites that are built this way; picked marks one an owner chose in testing. Dealt at random by deal.js, filtered by the business; always made from the business's own things, never copied from a site named here. family groups looks that would read alike, so one set never holds two of a family. suits/avoid/only use sector words (care, professional, software, hospitality, food, maker, shop, studio, trades, culture, learning, outdoor) or any. needs: photographs. loud: never with a calm tone. ground and voice, where the look fixes them: the ground families (light, mid, dark, colour) and the heading voice (serif or sans) the dealer leans to.",
+  "concepts": [
+    {
+      "id": "place-full-bleed",
+      "name": "The place, full screen",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "One photograph or video still of the business's own place fills the first screen. The name or one line sits low at the left in large light type; the header holds a small logo and one action in the business's own verb.",
+      "signature": "the view of the place",
+      "suits": [
+        "hospitality",
+        "care",
+        "outdoor",
+        "food",
+        "maker",
+        "culture",
+        "studio"
+      ],
+      "seen": [
+        "Tengile",
+        "Casa Momo",
+        "White Desert",
+        "A24",
+        "Locomotive",
+        "Bulletproof"
+      ],
+      "needs": [
+        "photographs"
+      ]
+    },
+    {
+      "id": "italic-over-capitals",
+      "name": "Italic over capitals, on the view",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "A full-screen picture of the building in its landscape at dusk, darkened a little. Centred on it, a two-line heading: a light italic serif line over wide light capitals. Centred logo; small pill actions in the corners.",
+      "signature": "the two-line heading on the view",
+      "suits": [
+        "hospitality",
+        "care",
+        "outdoor",
+        "professional"
+      ],
+      "seen": [
+        "Lanserhof",
+        "Mont Rural",
+        "White Desert"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "headline-then-room",
+      "name": "A headline, then the room",
+      "family": "place",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "picture-led"
+      ],
+      "idea": "On a warm off-white ground, a centred serif headline with one italic word, two pill actions and one quiet line of proof. A wide photograph of the business's own room, with rounded corners, starts just above the fold.",
+      "signature": "the calm headline over their real room",
+      "suits": [
+        "care",
+        "professional",
+        "hospitality",
+        "learning",
+        "trades",
+        "food"
+      ],
+      "seen": [
+        "Dentologie",
+        "Parsley Health",
+        "Alma"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "ground": [
+        "light"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "rooms-are-the-page",
+      "name": "Their rooms are the page",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "minimal"
+      ],
+      "idea": "The body of the page is large photographs of the business's own rooms, goods and work in a grid of unequal sizes, with small captions and very little other text.",
+      "signature": "the photographs of the real place",
+      "suits": [
+        "maker",
+        "hospitality",
+        "food",
+        "care",
+        "shop",
+        "trades"
+      ],
+      "seen": [
+        "deVOL",
+        "Heath Ceramics",
+        "Sebastian Cox",
+        "Pophams"
+      ],
+      "needs": [
+        "photographs"
+      ]
+    },
+    {
+      "id": "words-in-the-photograph",
+      "name": "Words in the photograph",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "expressive"
+      ],
+      "idea": "Large words are set into the calm part of the photograph (the wall, the sky, the water), so that the type and the picture are one image.",
+      "signature": "the words on the wall",
+      "suits": [
+        "care",
+        "hospitality",
+        "outdoor",
+        "shop",
+        "culture",
+        "food",
+        "maker"
+      ],
+      "seen": [
+        "Bulletproof",
+        "Our Legacy"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "picked": true
+    },
+    {
+      "id": "one-picture-per-screen",
+      "name": "One picture per screen",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "Pictures are only ever full screen, one to a screen, with a few words as a caption in a corner; the page reads like a slow film of the place.",
+      "signature": "scrolling through the place",
+      "suits": [
+        "hospitality",
+        "outdoor",
+        "culture",
+        "maker",
+        "shop"
+      ],
+      "seen": [
+        "Tengile",
+        "White Desert",
+        "Lemaire"
+      ],
+      "needs": [
+        "photographs"
+      ]
+    },
+    {
+      "id": "centred-logo-classic",
+      "name": "Centred logo, picture under it",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "minimal"
+      ],
+      "idea": "The logo sits centred in a plain header with the links split either side. A full-width photograph runs under it, and the booking action stays in the header all the way down.",
+      "signature": "the centred name over the picture",
+      "suits": [
+        "hospitality",
+        "food",
+        "maker",
+        "shop",
+        "care"
+      ],
+      "seen": [
+        "Hotel du Tasso",
+        "Terreno",
+        "Délice",
+        "Tartine",
+        "deVOL"
+      ],
+      "needs": [
+        "photographs"
+      ]
+    },
+    {
+      "id": "booking-bar-on-the-view",
+      "name": "The booking bar on the view",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "The full-screen picture of the place carries a slim bar of dates and a button docked along its lower edge; everything else stays out of the picture's way.",
+      "signature": "booking straight from the view",
+      "suits": [
+        "hospitality",
+        "outdoor",
+        "care"
+      ],
+      "seen": [
+        "Terreno",
+        "Casa Momo"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "beside": true
+    },
+    {
+      "id": "window-shape",
+      "name": "Their own window",
+      "family": "place",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "Photographs are cropped to the shape of the building's own windows or doors, set in a row on a quiet ground, with the view through each.",
+      "signature": "the windows",
+      "suits": [
+        "care",
+        "hospitality",
+        "food",
+        "maker",
+        "shop"
+      ],
+      "seen": [],
+      "needs": [
+        "photographs"
+      ],
+      "picked": true,
+      "beside": true
+    },
+    {
+      "id": "candid-people",
+      "name": "Real people, caught naturally",
+      "family": "people",
+      "leads": "picture",
+      "kinds": [
+        "picture-led"
+      ],
+      "idea": "Styled but unposed photographs of real patients, guests or staff lead, never stock smiles. A serif headline with one word in a rust or coloured italic; three facts in small type along the foot of the first screen.",
+      "signature": "the people looked real",
+      "suits": [
+        "care",
+        "learning",
+        "outdoor",
+        "professional",
+        "hospitality"
+      ],
+      "seen": [
+        "Function",
+        "Neko",
+        "Modern Animal",
+        "Dębski"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "faces-of-the-team",
+      "name": "The faces of the team",
+      "family": "people",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "minimal"
+      ],
+      "idea": "The people who do the work are shown early as a calm grid of portraits in the same light, each with a name and one line; the headline stays small and plain.",
+      "signature": "knowing who you will meet",
+      "suits": [
+        "care",
+        "professional",
+        "studio",
+        "learning",
+        "trades"
+      ],
+      "seen": [
+        "Parsley Health",
+        "Cadogan Clinic",
+        "Two Chairs",
+        "Mishcon de Reya"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "beside": true
+    },
+    {
+      "id": "sections-of-flat-colour",
+      "name": "Whole sections of one colour",
+      "family": "colour",
+      "leads": "words",
+      "kinds": [
+        "expressive",
+        "picture-led"
+      ],
+      "idea": "Each section is filled edge to edge with one strong flat colour from a small set, with large type on it and photographs or line drawings set straight onto the colour.",
+      "signature": "the blocks of colour",
+      "suits": [
+        "food",
+        "hospitality",
+        "shop",
+        "culture",
+        "learning",
+        "maker",
+        "care"
+      ],
+      "seen": [
+        "TÒPAS",
+        "Délice",
+        "Nettie's Bees",
+        "Granola"
+      ],
+      "ground": [
+        "colour"
+      ]
+    },
+    {
+      "id": "one-bold-ground",
+      "name": "One committed ground",
+      "family": "colour",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "expressive"
+      ],
+      "idea": "The whole site sits on one committed colour that is not white or cream (blush pink, ochre, deep green), with a large serif and almost nothing else coloured.",
+      "signature": "the colour of the whole site",
+      "suits": [
+        "care",
+        "food",
+        "maker",
+        "professional",
+        "shop",
+        "hospitality",
+        "learning"
+      ],
+      "seen": [
+        "Dębski",
+        "Leandra Isler",
+        "Cooley"
+      ],
+      "ground": [
+        "colour",
+        "mid"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "black-white-pictures-colour",
+      "name": "Black, white and the pictures",
+      "family": "colour",
+      "leads": "picture",
+      "kinds": [
+        "minimal",
+        "picture-led"
+      ],
+      "idea": "Strictly black type on white with no accent colour at all; every bit of colour comes from the photographs.",
+      "signature": "how plain and sure it was",
+      "suits": [
+        "food",
+        "studio",
+        "maker",
+        "culture",
+        "professional",
+        "hospitality",
+        "care"
+      ],
+      "seen": [
+        "St. JOHN",
+        "Snøhetta",
+        "Septime",
+        "Lanserhof"
+      ],
+      "ground": [
+        "light"
+      ],
+      "voice": "sans"
+    },
+    {
+      "id": "cream-one-accent",
+      "name": "Warm cream, one accent",
+      "family": "colour",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "A warm cream or bone ground with near-black type and a single accent colour used on one or two things only: the main button and one italic word.",
+      "signature": "the one coloured word",
+      "suits": [
+        "care",
+        "professional",
+        "food",
+        "hospitality",
+        "learning",
+        "shop",
+        "software"
+      ],
+      "seen": [
+        "Function",
+        "Neko",
+        "Parsley Health"
+      ],
+      "ground": [
+        "light"
+      ]
+    },
+    {
+      "id": "bands-change-ground",
+      "name": "The ground changes in bands",
+      "family": "colour",
+      "leads": "words",
+      "kinds": [
+        "expressive",
+        "minimal"
+      ],
+      "idea": "The page changes ground in full-width bands as chapters: cream, then near-black, then one bright colour, then black. No cards; each band holds one idea.",
+      "signature": "the changes of colour",
+      "suits": [
+        "software",
+        "shop",
+        "food",
+        "care",
+        "learning",
+        "trades"
+      ],
+      "seen": [
+        "Granola",
+        "Attio",
+        "Mercury",
+        "Cowboy"
+      ]
+    },
+    {
+      "id": "picture-then-dark",
+      "name": "A picture, then the dark",
+      "family": "colour",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "expressive"
+      ],
+      "idea": "The first screen is a full photograph; everything after it sits on one deep colour taken from that photograph, with light type.",
+      "signature": "the photograph opening into the dark",
+      "suits": [
+        "professional",
+        "software",
+        "hospitality",
+        "outdoor",
+        "maker"
+      ],
+      "seen": [
+        "Mercury"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "avoid": [
+        "care"
+      ],
+      "ground": [
+        "dark"
+      ]
+    },
+    {
+      "id": "type-poster",
+      "name": "A poster of type",
+      "family": "type",
+      "leads": "words",
+      "kinds": [
+        "expressive",
+        "minimal"
+      ],
+      "idea": "No picture on the first screen: a poster of type on a coloured, slightly grained ground, the lines set large and tight, with the action as one plain line.",
+      "signature": "the poster",
+      "suits": [
+        "care",
+        "studio",
+        "culture",
+        "professional",
+        "learning",
+        "food"
+      ],
+      "seen": [
+        "Leandra Isler",
+        "Stedelijk Museum",
+        "Experimental Jetset",
+        "Signal-A"
+      ],
+      "ground": [
+        "colour",
+        "mid"
+      ]
+    },
+    {
+      "id": "giant-cropped-type",
+      "name": "Type too big for the screen",
+      "family": "type",
+      "leads": "words",
+      "kinds": [
+        "expressive"
+      ],
+      "idea": "The name or the claim is set at 150 to 300 pixels high so that the screen crops it or it runs off the edge; everything else is small.",
+      "signature": "the huge letters",
+      "suits": [
+        "studio",
+        "culture",
+        "shop",
+        "outdoor",
+        "food",
+        "software"
+      ],
+      "seen": [
+        "Stedelijk Museum",
+        "A24",
+        "Vonder",
+        "Dialed"
+      ],
+      "loud": true,
+      "voice": "sans"
+    },
+    {
+      "id": "large-and-light",
+      "name": "Large and light",
+      "family": "type",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "Very large headings in a light or regular weight, never bold, with small plain text; the size carries it and the weight keeps it calm.",
+      "signature": "the big thin type",
+      "suits": [
+        "studio",
+        "professional",
+        "care",
+        "maker",
+        "hospitality",
+        "culture",
+        "software"
+      ],
+      "seen": [
+        "Snøhetta",
+        "Locomotive",
+        "Signal-A"
+      ],
+      "voice": "sans"
+    },
+    {
+      "id": "one-italic-word",
+      "name": "One italic word",
+      "family": "type",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "picture-led"
+      ],
+      "idea": "Every heading on the site is the same serif with exactly one word in italic or in the accent colour: one voice held from the first screen to the last.",
+      "signature": "the italic word in every heading",
+      "suits": [
+        "care",
+        "professional",
+        "hospitality",
+        "food",
+        "learning",
+        "maker"
+      ],
+      "seen": [
+        "Dentologie",
+        "Function",
+        "Neko",
+        "Mont Rural"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "two-faces-one-line",
+      "name": "Two typefaces in one line",
+      "family": "type",
+      "leads": "words",
+      "kinds": [
+        "expressive",
+        "minimal"
+      ],
+      "idea": "Headlines mix a firm sans with a thin italic serif or a hand script for one or two words, the same way each time.",
+      "signature": "the mixed lettering",
+      "suits": [
+        "food",
+        "hospitality",
+        "studio",
+        "shop",
+        "maker",
+        "culture"
+      ],
+      "seen": [
+        "Oimachi",
+        "Vander",
+        "Terreno",
+        "TÒPAS"
+      ]
+    },
+    {
+      "id": "names-as-a-list",
+      "name": "The names, as a big list",
+      "family": "list",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "expressive"
+      ],
+      "idea": "The names of what is offered (treatments, rooms, projects, dishes, doctors) are set as a large stacked list with a rule between rows; it is the navigation and the proof at once, and a picture answers the row under the pointer.",
+      "signature": "the big list of names",
+      "suits": [
+        "studio",
+        "culture",
+        "care",
+        "professional",
+        "food",
+        "maker",
+        "hospitality"
+      ],
+      "seen": [
+        "Stedelijk Museum",
+        "Locomotive",
+        "Bulletproof",
+        "Snøhetta",
+        "Signal-A"
+      ],
+      "voice": "sans"
+    },
+    {
+      "id": "the-plain-facts",
+      "name": "The plain facts, set well",
+      "family": "facts",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "The page is little more than the menu or price list, the hours and the people behind it, set with great care in one or two sizes; one photograph, or none.",
+      "signature": "how little it needed",
+      "suits": [
+        "food",
+        "hospitality",
+        "trades",
+        "care",
+        "maker",
+        "professional"
+      ],
+      "seen": [
+        "Septime",
+        "St. JOHN"
+      ],
+      "ground": [
+        "light"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "facts-as-a-block",
+      "name": "Hours and prices, designed",
+      "family": "facts",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "picture-led"
+      ],
+      "idea": "Opening hours, the address, prices and sizes get their own large designed block with real type and space, high on the page, instead of a line in the footer.",
+      "signature": "the prices and hours, large",
+      "suits": [
+        "food",
+        "care",
+        "trades",
+        "hospitality",
+        "outdoor",
+        "maker",
+        "learning"
+      ],
+      "seen": [
+        "Septime",
+        "Pophams",
+        "Tartine",
+        "Heath Ceramics"
+      ]
+    },
+    {
+      "id": "one-motif",
+      "name": "One motif, all the way down",
+      "family": "motif",
+      "leads": "object",
+      "kinds": [
+        "minimal",
+        "expressive"
+      ],
+      "idea": "One drawn or photographed motif from the subject (a flower, a mark, a glow of light) appears on the first screen and returns in every section and the footer, at different sizes.",
+      "signature": "the motif",
+      "suits": [
+        "care",
+        "food",
+        "hospitality",
+        "maker",
+        "learning",
+        "shop",
+        "professional"
+      ],
+      "seen": [
+        "Klearmind",
+        "Dinamika",
+        "Neko",
+        "Coquelicots"
+      ]
+    },
+    {
+      "id": "drawing-beside-photographs",
+      "name": "Line drawings beside the photographs",
+      "family": "motif",
+      "leads": "picture",
+      "kinds": [
+        "picture-led",
+        "expressive"
+      ],
+      "idea": "Fine line drawings or engravings of the subject sit beside real photographs and overlap them a little, in one ink colour.",
+      "signature": "the drawings",
+      "suits": [
+        "food",
+        "hospitality",
+        "maker",
+        "care",
+        "learning",
+        "shop"
+      ],
+      "seen": [
+        "TÒPAS",
+        "Coquelicots",
+        "St. JOHN"
+      ],
+      "beside": true
+    },
+    {
+      "id": "small-instruments",
+      "name": "Small live details",
+      "family": "motif",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "The header carries small true details in tiny type (the local time, the city, whether they are open, the next free slot), and the rest of the page is spare.",
+      "signature": "it knew the time",
+      "suits": [
+        "studio",
+        "hospitality",
+        "food",
+        "care",
+        "trades",
+        "professional"
+      ],
+      "seen": [
+        "Experimental Jetset",
+        "Signal-A",
+        "Obys",
+        "Gil Huybrecht"
+      ]
+    },
+    {
+      "id": "name-returns-huge",
+      "name": "The name returns, huge",
+      "family": "motif",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "expressive",
+        "picture-led"
+      ],
+      "idea": "A calm page that ends on the business's name set as wide as the screen, or scattered down the page as outlined letters; the footer is a sign-off, not a list.",
+      "signature": "the giant name at the end",
+      "suits": [
+        "any"
+      ],
+      "seen": [
+        "Neko",
+        "OrthoFX",
+        "Klearmind",
+        "Terreno",
+        "Bulletproof",
+        "Our Legacy",
+        "Lune"
+      ]
+    },
+    {
+      "id": "address-as-ending",
+      "name": "The address, set huge",
+      "family": "motif",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "The page ends on the address, phone number and hours set very large as the final statement, with a small map or none.",
+      "signature": "the enormous address",
+      "suits": [
+        "hospitality",
+        "food",
+        "care",
+        "trades",
+        "studio",
+        "maker"
+      ],
+      "seen": [
+        "Locomotive",
+        "Septime"
+      ]
+    },
+    {
+      "id": "loose-collage",
+      "name": "A loose collage",
+      "family": "layout",
+      "leads": "picture",
+      "kinds": [
+        "expressive",
+        "picture-led"
+      ],
+      "idea": "No hero: photographs of different sizes sit in offset columns or a scattered arrangement around a small headline, overlapping the logo or each other.",
+      "signature": "the scattered pictures",
+      "suits": [
+        "studio",
+        "culture",
+        "maker",
+        "shop",
+        "hospitality",
+        "food"
+      ],
+      "seen": [
+        "Cipher",
+        "ViV",
+        "Snøhetta",
+        "twks",
+        "Obys"
+      ],
+      "needs": [
+        "photographs"
+      ],
+      "avoid": [
+        "care",
+        "professional"
+      ],
+      "beside": true
+    },
+    {
+      "id": "columns-across-the-top",
+      "name": "Columns across the top",
+      "family": "layout",
+      "leads": "words",
+      "kinds": [
+        "minimal"
+      ],
+      "idea": "Three to six plain words of navigation are spread across the top in columns of a strict grid; the content hangs from the same columns, with no accent colour.",
+      "signature": "the quiet grid",
+      "suits": [
+        "studio",
+        "professional",
+        "culture",
+        "maker",
+        "care",
+        "software"
+      ],
+      "seen": [
+        "Pentagram",
+        "Studio Dumbar",
+        "boc"
+      ],
+      "ground": [
+        "light"
+      ],
+      "voice": "sans"
+    },
+    {
+      "id": "one-object",
+      "name": "One object, shown large",
+      "family": "product",
+      "leads": "object",
+      "kinds": [
+        "picture-led",
+        "minimal"
+      ],
+      "idea": "A single physical product or object from the business, one that can be photographed, shown cleanly and very large on a plain ground; one type voice, and no colour beyond the ground and one accent. Never a price, a number or a document standing in for an object.",
+      "signature": "the object",
+      "suits": [
+        "shop",
+        "maker",
+        "food",
+        "outdoor",
+        "trades"
+      ],
+      "seen": [
+        "Teenage Engineering",
+        "Dialed",
+        "Vonder",
+        "Cowboy"
+      ]
+    },
+    {
+      "id": "packshots-on-colour",
+      "name": "Packshots on colour",
+      "family": "product",
+      "leads": "object",
+      "kinds": [
+        "expressive",
+        "picture-led"
+      ],
+      "idea": "Products are shown as clean packshots set straight onto full bands of strong colour, with a characterful serif or rounded voice and short, funny copy.",
+      "signature": "the products on bright colour",
+      "suits": [
+        "shop",
+        "food",
+        "maker"
+      ],
+      "seen": [
+        "Graza",
+        "Ghia",
+        "Nettie's Bees",
+        "Tartufo"
+      ],
+      "avoid": [
+        "care",
+        "professional"
+      ]
+    },
+    {
+      "id": "app-window",
+      "name": "The real app window",
+      "family": "software",
+      "leads": "object",
+      "kinds": [
+        "picture-led",
+        "minimal"
+      ],
+      "idea": "The real interface, cropped and floating on the page, is the picture; the headline sits left and low in a plain sans, on white or near-black.",
+      "signature": "the product itself, large",
+      "suits": [
+        "software"
+      ],
+      "seen": [
+        "Linear",
+        "Cursor",
+        "Attio",
+        "Tuple"
+      ],
+      "only": [
+        "software"
+      ],
+      "ground": [
+        "light",
+        "dark"
+      ],
+      "voice": "sans"
+    },
+    {
+      "id": "pieces-of-the-interface",
+      "name": "Pieces of the interface",
+      "family": "software",
+      "leads": "object",
+      "kinds": [
+        "minimal",
+        "expressive"
+      ],
+      "idea": "After a plain first screen, features are shown as a grid of unequal cells, each holding a cropped real piece of the interface at work, never an icon.",
+      "signature": "the little working pieces",
+      "suits": [
+        "software"
+      ],
+      "seen": [
+        "Linear",
+        "Raycast",
+        "Mercury",
+        "Reflect"
+      ],
+      "only": [
+        "software"
+      ]
+    },
+    {
+      "id": "software-in-serif",
+      "name": "Software with a serif voice",
+      "family": "software",
+      "leads": "words",
+      "kinds": [
+        "minimal",
+        "expressive"
+      ],
+      "idea": "A software product presented like a magazine: a serif headline on cream, the app window as an inset picture, and bands of strong colour further down.",
+      "signature": "software that felt warm",
+      "suits": [
+        "software"
+      ],
+      "seen": [
+        "Granola"
+      ],
+      "only": [
+        "software"
+      ],
+      "ground": [
+        "light"
+      ],
+      "voice": "serif"
+    },
+    {
+      "id": "working-diagram",
+      "name": "The diagram that works",
+      "family": "software",
+      "leads": "object",
+      "kinds": [
+        "expressive",
+        "minimal"
+      ],
+      "idea": "A live diagram or terminal showing the product doing its job stands where a picture would, in a monospace or technical voice.",
+      "signature": "watching it work",
+      "suits": [
+        "software"
+      ],
+      "seen": [
+        "Warp"
+      ],
+      "only": [
+        "software"
+      ]
+    },
+    {
+      "id": "figures-as-a-picture",
+      "name": "The figures, drawn",
+      "family": "facts",
+      "leads": "object",
+      "kinds": [
+        "expressive",
+        "picture-led"
+      ],
+      "idea": "The business's real prices or numbers are drawn to scale as one large shape that doubles as the picture, with a photograph of the place inside it.",
+      "signature": "the shape made of real numbers",
+      "suits": [
+        "care",
+        "software",
+        "professional",
+        "trades",
+        "outdoor"
+      ],
+      "seen": [],
+      "picked": true
+    },
+    {
+      "id": "facts-at-the-foot",
+      "name": "Three facts at the foot",
+      "family": "proof",
+      "leads": "picture",
+      "kinds": [
+        "minimal",
+        "picture-led"
+      ],
+      "idea": "The first screen is calm and nearly empty of claims; three true facts (a rating, a number, a year) sit in small type along its lower edge.",
+      "signature": "how quietly it proved itself",
+      "suits": [
+        "care",
+        "professional",
+        "hospitality",
+        "trades",
+        "software",
+        "learning"
+      ],
+      "seen": [
+        "Neko",
+        "Function",
+        "Cadogan Clinic"
+      ],
+      "beside": true
+    }
+  ]
+}

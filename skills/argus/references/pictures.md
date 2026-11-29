@@ -42,7 +42,7 @@ Software uses the product, with one mood photograph at most. A picture fetched a
 ## One set
 
 - **Find the best photograph first, then pull its photographer's series**, and choose every picture from one set if it has four usable ones; otherwise at most two shoots, grouped by section.
-- **One light**: the pictures share light, colour temperature, setting and distance. A set from one shoot needs no grade; mixed shoots may take one gentle grade (`photos.js grade <dir> --look warm|cool|mono|duotone`). A grade never darkens or softens a photograph so that its subject reads less clearly, and photographs of the product being sold are never graded.
+- **One light**: the pictures share light, colour temperature, setting and distance. A set from one shoot needs no grade; mixed shoots may take one gentle grade (`photos.js grade <dir> --look warm|cool|mono|duotone|dusk`). For pictures that carry light type, `--look dusk` keeps the colour and lowers the light, the same on every picture down the page (`heroes.md`, H16b2); mono and duotone are a style of their own, not a way to make a picture moody, and a sepia wash over colour photographs reads as an old print. A grade never darkens or softens a photograph until its subject is hard to read, and photographs of the product being sold are never graded.
 - **One person, one role:** the same model appears twice only as the same named person.
 - **The page's ground, ink and accent come from the main photograph** (`photos.js palette <file>`; `colour.md`, C2).
 
@@ -50,7 +50,7 @@ Software uses the product, with one mood photograph at most. A picture fetched a
 
 - **One crop family per set** (for example 3:2 wide and 4:5 tall); a grid shares one ratio. Set the focal point per image (`object-position`) and check every crop at every width.
 - **Give each picture a size where its subject reads**; never so small the subject is lost. Listings keep the subject whole.
-- **Text sits on a calm area** (sky, wall, floor), on a solid band, or beside the picture; never over faces or the subject. Check contrast against the actual pixels at every width. Prefer a real clear area to an overlay; a scrim is a gradient in the ink's hue on the text's side only, as light as passes 4.5:1.
+- **Text sits on a calm area** (sky, wall, floor), on a solid band, or beside the picture; never over faces or the subject. Check contrast against the actual pixels at every width. Prefer a real clear area; next an even grade of the whole picture that keeps its detail, or a soft gradient on the text's side, as light as passes 4.5:1. Do not box the words in a bar or panel (`heroes.md`, H16d, H16h).
 - **Captions are small and factual**; figures drawn on the picture follow `composure.md`, "Data on the picture".
 
 ## Delivery

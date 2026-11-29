@@ -147,6 +147,6 @@ test('roughs and the choosing page live in .argus/roughs/, never among the site\
   assert.match(directions, /Copy `assets\/compare\.html` to `\.argus\/roughs\/index\.html`/);
   assert.match(directions, /shot\.js \.argus\/roughs\/a\.html/);
   assert.doesNotMatch(directions, /`(work|roughs)\/[a-c]\.html/);
-  // Roughs are built in one thread by default; subagents are optional.
-  assert.match(directions, /in this thread, one after another/);
+  // Roughs are built at the same time where the tool has subagents, each a few minutes of work.
+  assert.match(directions, /at the same time when the tool has subagents/);
 });

@@ -162,3 +162,43 @@ test('hero-wordy: a first screen of paragraphs reports at P3; a statement, a lin
     assert.deepEqual(lines(run(file, '--check', '--no-shots', '--widths', '1440'), 'hero-wordy'), []);
   });
 });
+
+test('hero-split: words as a column beside or over a picture report at P3; words above a picture, a short cover line, or a form beside the headline do not', { skip }, () => {
+  const rule = RULES.find((r) => r.tool === 'check' && r.id === 'hero-split');
+  assert.ok(rule && rule.severity === 'P3' && rule.tier === 'advisory' && /heroes\.md/.test(rule.basis));
+  const page = (hero: string): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clinic</title><link rel="icon" href="data:,">
+<style>body{margin:0;font:18px/1.5 Georgia,serif;color:#1c1b1a;background:#fff}header{padding:18px 64px}h1{font-size:72px;line-height:1.05;margin:0 0 20px}.hero{position:relative;height:820px;overflow:hidden}img{display:block;object-fit:cover}</style></head>
+<body><header><strong>Harbour Clinic</strong> <a href="#book">Book</a></header>${hero}<section style="padding:64px;min-height:900px"><h2>What a first visit covers</h2><p>An hour with a senior doctor, your reports read beforehand.</p></section></body></html>`;
+  const words = '<h1>Care that sends you home each evening.</h1><p>Treatment in a quiet private suite, planned by a senior doctor.</p><a id="book" href="#">Book a consultation</a>';
+  const fires = (hero: string, yes: boolean): void => withPage(page(hero), (file) => {
+    const out = run(file, '--check', '--no-shots', '--widths', '1440');
+    assert.equal(lines(out, 'hero-split').length, yes ? 1 : 0, out);
+  });
+  // Two columns: words left, picture right.
+  fires(`<div class="hero" style="display:grid;grid-template-columns:1fr 1fr"><div style="padding:120px 64px">${words}</div><img src="app-banner.png" alt="The suite" style="width:100%;height:820px"></div>`, true);
+  // A full picture with the words as a column in its right half.
+  fires(`<div class="hero"><img src="app-banner.png" alt="The suite" style="position:absolute;inset:0;width:100%;height:100%"><div style="position:absolute;left:58%;top:140px;width:36%">${words}</div></div>`, true);
+  // Words across the top, the picture as a band below.
+  fires(`<div style="padding:64px;text-align:center">${words}</div><img src="app-banner.png" alt="The suite" style="width:100%;height:420px">`, false);
+  // A short cover line low on a full picture.
+  fires(`<div class="hero"><img src="app-banner.png" alt="The suite" style="position:absolute;inset:0;width:100%;height:100%"><div style="position:absolute;left:64px;bottom:48px;width:40%"><h1 style="font-size:44px;margin:0">Home each evening.</h1><a id="book" href="#">Book a consultation</a></div></div>`, false);
+  // A form beside the headline is the case a split answers.
+  fires(`<div class="hero" style="display:grid;grid-template-columns:1fr 1fr"><div style="padding:120px 64px">${words}</div><form style="height:500px;margin:80px 64px;background:url(app-banner.png)"><label>Name <input name="n"></label><button>Send</button></form></div>`, false);
+});
+
+test('pinned-steps: a stage pinned for a screen or more reports once at P3; a page of plain sections does not', { skip }, () => {
+  const rule = RULES.find((r) => r.tool === 'check' && r.id === 'pinned-steps');
+  assert.ok(rule && rule.severity === 'P3' && rule.tier === 'advisory' && /motion\.md/.test(rule.basis));
+  const page = (body: string): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clinic</title><link rel="icon" href="data:,">
+<style>body{margin:0;font:18px/1.5 Georgia,serif;color:#1c1b1a;background:#fff}header{padding:18px 64px}h1{font-size:72px;line-height:1.05;margin:0}section{padding:64px}</style></head>
+<body><header><strong>Harbour Clinic</strong> <a href="#book">Book</a></header><section style="min-height:700px"><h1>Care that sends you home each evening.</h1><a id="book" href="#">Book a consultation</a></section>${body}</body></html>`;
+  const steps = ['10am, you arrive', 'Morning, you meet your doctor', 'Through the day, treatment', 'By 6pm, you go home'].map((t) => `<div style="height:600px"><h3>${t}</h3><p>What happens, in a sentence.</p></div>`).join('');
+  withPage(page(`<section style="display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start"><div style="position:sticky;top:40px;height:520px;background:#eee"><h2>Your day</h2></div><div>${steps}</div></section>`), (file) => {
+    const out = run(file, '--check', '--no-shots', '--widths', '1440');
+    assert.equal(lines(out, 'pinned-steps').length, 1, out);
+    assert.match(lines(out, 'pinned-steps')[0] ?? '', /stays pinned for about \d+px/);
+  });
+  withPage(page(`<section><h2>Your day</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">${steps.replace(/height:600px/g, 'height:260px')}</div></section>`), (file) => {
+    assert.deepEqual(lines(run(file, '--check', '--no-shots', '--widths', '1440'), 'pinned-steps'), []);
+  });
+});

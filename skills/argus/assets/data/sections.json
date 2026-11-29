@@ -682,7 +682,7 @@
       "structure": "drawn-diagram",
       "layout": "A line drawing made for the subject (how it works, its parts, the route) across the content width, with labels set as real text beside the parts they name.",
       "generic": "Three icon cards in a row.",
-      "designed": "One stroke language, labels anchored to the real parts, the drawing completes once as it arrives (svg snippets: techniques to redraw).",
+      "designed": "One stroke language, labels anchored to the real parts, the drawing completes once as it arrives.",
       "fits": [
         "process",
         "how it works",

@@ -7,8 +7,22 @@ This file owns the motion level, the choreography (scenes, preloader, transition
 The owner chooses it in the question message (`ask.md`, question 4): moment recommended, showpiece recommended for the site types named below. Write it in `.argus/run.md`. When unsure, moment.
 
 - **Still** (only when the owner asked for no motion). Hover, focus and press states on every control and nothing else; set `data-argus-motion="still"` on `<html>`.
-- **Moment** (every business, service, SaaS, booking, clinic, shop and public-service page, and any page not named below). The baseline (`motion.md`, M0: an arrival, reveals as sections enter, controls that respond) and native scroll with **one** choreographed moment made for the subject: a pinned scene, a drawing that completes, a kinetic headline, or a WebGL treatment of the pictures. No smooth scroll, no preloader, no transition overlay. These visitors came to do something. An owner who wants "more wow" here gets a better moment, not a showpiece.
+- **Moment** (every business, service, SaaS, booking, clinic, shop and public-service page, and any page not named below). The page moves all the way down, quietly: smooth scroll (the Lenis starter; native scroll on touch), a heading that reveals in every section, pictures that open as they enter and drift or scale slowly as they pass, controls that respond, and **one** choreographed moment made for the subject: a pinned scene, a drawing that completes, or a treatment of the pictures. No preloader holding the page, no transition overlay, no custom cursor, no toy. These visitors came to do something, so nothing delays them; the motion is in how the page answers their scrolling.
 - **Showpiece** (portfolio, studio, launch, fashion, culture, product reveal, or an owner who asks for an award-style or immersive site). Smooth scroll, one to three pinned scenes, split-text reveals, a preloader only when there is something real to wait for (section 4), page transitions, at most one WebGL layer and one toy, and designed edges: menu, footer finale and 404. These visitors came to browse, and the impression is the product.
+
+## Temperament
+
+The level says how much moves. The temperament says how: how fast, how far, and which kinds. It comes from the visitor's state of mind, not from how impressive the owner wants to look, and it applies at every level. `deal.js` prints it from the trade (`--temper` to set it); say it in the question message as something you took from the brief, so the owner can correct it.
+
+| | Who | Speed and curve | What moves | Never |
+|---|---|---|---|---|
+| **Gentle** | Visitors who are worried or deciding something serious: a hospital, a cancer or fertility clinic, a hospice, therapy, a funeral director, law, finance, a charity, a public service | 0.8 to 1.4s, a soft ease-out (`cubic-bezier(.22,1,.36,1)`), travel under 24px, lines 0.08 to 0.12s apart | Headings rise line by line; pictures open by a slow mask or a fade and drift 2 to 4%; one quiet moment | Letters flying in, marquees, a custom cursor, horizontal scroll, a loader, bounce or spring, a pin longer than one screen, anything that makes the visitor wait or chase |
+| **Composed** | Most businesses: hotels, restaurants, property, architecture, food and drink, wellness, makers, shops, software | 0.6 to 1s, a strong ease-out (`cubic-bezier(.19,1,.22,1)`), lines 0.04 to 0.1s apart | Headings rise from a mask; pictures open by mask or clip and scale or drift 6 to 10% as they pass; one pinned scene of up to a screen and a half | Marquees, a custom cursor, a loader |
+| **Lively** | Visitors who came to browse and be entertained: a studio, a portfolio, fashion, a launch, music, games, a drinks or snack brand | 0.4 to 0.8s, the same strong ease-out, letters 0.01 to 0.02s apart | Letter and word reveals, marquees, a cursor that answers, horizontal and pinned scenes, as the level allows | Nothing beyond the floor below |
+
+A gentle showpiece exists (a retreat, a memorial, a hospital that asks for an immersive site): the scenes and smooth scroll of the level, at the gentle speed, with the gentle list of nevers. A lively moment exists too (a snack brand's landing page). When the brief and the trade disagree (a playful children's dentist), ask.
+
+From the motion of 25 recent award-winning business sites (2026): 18 of the 21 seen scrolling use smooth scroll; about 15 reveal headings from a mask, and every one repeats a single reveal idea down the page; 13 open pictures by mask or clip and 14 scale or drift them; 15 have a pinned scene. Reveals run 0.4 to 1s on strong ease-outs. Fourteen of 19 hold the page behind a loader for a median of five and a half seconds; this skill does not copy that.
 
 ## The floor holds at both levels
 

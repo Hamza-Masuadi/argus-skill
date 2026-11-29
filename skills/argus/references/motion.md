@@ -2,13 +2,13 @@
 
 Contents: **How much** · **Choosing** · **Snippets** · **Timing** · **Mechanisms** · **Limits** · **Verify**.
 
-For pages; apps use `app.md` ("Building screens", Feel). Layers and safety rules are in `craft.md`; nothing here overrides them. Motion is not dealt: you choose it, for the page's one or two moments, from this file and the tested snippets in `assets/snippets/` (the gallery is `index.html`). The motion level (moment or showpiece) and the choreography of scenes, preloader, transitions, WebGL and the toy, with their libraries, are in `showpiece.md`; this file owns timing, hovers, reveals and limits at both levels.
+For pages; apps use `app.md` ("Building screens", Feel). Layers and safety rules are in `craft.md`; nothing here overrides them. Motion is not dealt: you choose it, for the page's one or two moments, from this file and the knowledge base in `effects.md`. The motion level (moment or showpiece) and the choreography of scenes, preloader, transitions, WebGL and the toy, with their libraries, are in `showpiece.md`; this file owns timing, hovers, reveals and limits at both levels.
 
 Motion should help: show that something responded, where something came from, what changed. Good motion is usually small, but a page where nothing moves looks unfinished: unless the owner chose still, every page has the baseline below.
 
 ## How much
 
-**M0. Three levels, chosen by the owner** (`ask.md`, question 4; `showpiece.md`). **Still**: the owner asked for no motion; controls still answer (hover, focus, press), nothing else moves, and `<html data-argus-motion="still">` records it. **Moment**, the default for business pages: the baseline, which is an arrival for the first screen, reveals as sections enter (varied by content: a picture opens, a list steps in, a drawing completes; never one fade-up on everything), hover, focus and press on everything interactive that show or change something, and one choreographed moment tied to the page's idea. **Showpiece**: the baseline plus scenes, transitions and smooth scroll. "Quiet" or "minimal" decides how much moves at once and how loudly, never whether anything moves. Reduced motion always gets finished static states. Why: a page that never moves reads as a template.
+**M0. Three levels, chosen by the owner** (`ask.md`, question 4; `showpiece.md`). **Still**: the owner asked for no motion; controls still answer (hover, focus, press), nothing else moves, and `<html data-argus-motion="still">` records it. **Moment**, the default for business pages: the baseline, which is an arrival for the first screen, smooth scroll, a heading reveal in every section (one idea, repeated: lines rising from a mask), pictures that open as they enter and drift or scale slowly as they pass, other reveals varied by content (a list steps in, a rule draws, a drawing completes; never one fade-up on everything), hover, focus and press on everything interactive that show or change something, and one choreographed moment tied to the page's idea. **Showpiece**: the baseline plus scenes, transitions, and the rest in `showpiece.md`. **The temperament** (gentle, composed or lively; `showpiece.md`, "Temperament") sets the speed, the distance and which kinds of motion are allowed at any level: a cancer centre and a sneaker launch may both move all the way down, and must not move alike. "Quiet" or "minimal" decides how much moves at once and how loudly, never whether anything moves. Reduced motion always gets finished static states. Why: a page that never moves reads as a template.
 
 **M1. Size motion to the direction.** Minimal: quiet reveals, a short quiet arrival, two good hover states (a clear underline or fill on links and buttons, one useful change on pictures or rows), nothing following the pointer. Picture-led: the pictures may answer (a second picture on hover, a slow push-in, a muted loop in the opening with a pause control, `pictures.md`), type stays still. Expressive: an interaction from the subject and one scroll moment. Why: motion that fits the page is felt; motion beyond it is noticed.
 
@@ -28,17 +28,17 @@ Motion should help: show that something responded, where something came from, wh
 
 **M9. Navigation and buttons stay quiet:** a fill or colour change and a press state. Why: the more used, the less animated.
 
-**M10. A scroll moment (the subject changing state, a drawing that completes, a picture that grows, a ground that shifts, a sticky sequence) is an option** for picture-led and expressive pages; one per page is plenty (a showpiece may pin up to three, `showpiece.md`), and only where it explains something. Why: one moment is remembered; several are a theme park.
+**M10. A scroll moment (the subject changing state, a drawing that completes, a picture that grows, a ground that shifts) is an option** for picture-led and expressive pages; one per page is plenty, and only where it explains something. **A pinned (sticky) step sequence or a scroll timeline is never the moment by default:** it is built only when the owner asked for one or the level is showpiece (which may pin up to three, `showpiece.md`); the checker reports it (`pinned-steps`). A day, a process or a history is a plain row, a numbered list or one drawing that completes as it enters. Why: one moment is remembered; several are a theme park.
 
-## Snippets
+## Effects
 
-**M11. Judge effects by looking** in `assets/snippets/index.html`; each snippet's header says what it does, its cost, and its touch and keyboard handling. Why: a description is not the effect.
+**M11. Choose from `effects.md`,** a list of effects by name with what each is for; pick what this page needs, or none. Why: a wider vocabulary than habit gives.
 
-**M12. Copy only between the `argus:copy-start` and `argus:copy-end` markers** (CSS, HTML and script blocks), paste `motion-tokens.css` once into `:root`, map colours to the page's roles, and keep the reduced-motion, touch-gating and keyboard parts. Why: those are the tested part.
+**M12. Make it for the stack:** in a React project, the real component from a known library, restyled; elsewhere, built directly in CSS or GSAP. Paste `assets/motion-tokens.css` once into `:root` for the timing names. Keep the reduced-motion, touch and keyboard handling. Why: an effect left as shipped is recognised on sight.
 
-**M13. Adapt the content, not the mechanism;** note any structural change in `.argus/run.md` and re-capture (M39). Why: limits were measured as written.
+**M13. Judge it running** (M39), not from its description, and note it in `.argus/run.md`. Why: a description is not the effect.
 
-**M13a. The kit supports; the moments are made here.** The page's one or two moments (`ideas.md`) are made for this subject (`bespoke.md`); the snippets supply mechanics. The `svg` group are techniques to redraw in the subject's own shapes, never pasted as they are. Why: a kit effect taken whole looks like every other page built from the kit.
+**M13a. The moments are made here.** The page's one or two moments (`ideas.md`) are made for this subject (`bespoke.md`). Why: an effect taken whole looks like every other page that took it.
 
 ## Timing
 
@@ -66,7 +66,7 @@ Motion should help: show that something responded, where something came from, wh
 
 **M24. Scroll-linked motion is CSS** (`animation-timeline: view()` after the `animation` shorthand, in `@supports`, finished state elsewhere); once-only reveals use `craft.md`'s observer; GSAP only for multi-step timelines or pinning, reported. Why: no main-thread cost.
 
-**M25. No smooth scroll on business pages.** A showpiece site may use Lenis on GSAP's ticker, touch left native (`showpiece.md`, 1). Why: smoothing fights anchors, assistive tech and a visitor with a task.
+**M25. Smooth scroll is light and never in the way.** At moment and showpiece, Lenis on GSAP's ticker with a short, light setting (`showpiece.md`, 1); touch, reduced motion and keyboard paging stay native, in-page links land exactly, and a form, an app screen or a tool page is never smoothed. Why: smoothing done heavily fights anchors, assistive tech and a visitor with a task.
 
 **M26. A sticky scene, where used, is as tall as its steps,** 50-70vh apart, stage leaving with the last step, stacked on phones, scroll speed untouched (`flow.md`). Why: the empty tail was the worst real fault.
 
@@ -76,7 +76,7 @@ Motion should help: show that something responded, where something came from, wh
 
 **M29. List to detail uses a shared view transition** (`showpiece.md`, 5; the shared picture alone is fine at moment level); focus moves to the detail's heading. Why: it shows where the visitor went.
 
-**M30. Guarded exceptions (see each snippet):** headlines split by authored lines with an `aria-label`; variable-font weight on a few fixed-width words; real figures counted once, final value in the markup; canvas or WebGL only when the product is the object, or as a showpiece's one WebGL layer (`showpiece.md`, 6 and 7). Why: each breaks a general limit.
+**M30. Guarded exceptions:** headlines split by authored lines with an `aria-label`; variable-font weight on a few fixed-width words; real figures counted once, final value in the markup; canvas or WebGL only when the product is the object, or as a showpiece's one WebGL layer (`showpiece.md`, 6 and 7). Why: each breaks a general limit.
 
 ## Fit
 

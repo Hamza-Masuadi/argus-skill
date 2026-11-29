@@ -32,7 +32,7 @@ Fix or introduce colour (`colour.md`). List every colour in use and its job; mer
 
 ## animate
 
-Add the motion a page is missing, or remove motion with no purpose (`motion.md`; safety in `craft.md`). Size it to the direction and the motion level (`showpiece.md`: moment unless the site is a showpiece); Operate surfaces get feedback and state changes only. Choose effects from the snippet gallery or the showpiece starters and copy only their marked blocks; a scene, arrival or transition gets the motion capture (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each animation added or removed with its purpose, and that the no-script and reduced-motion versions were looked at.
+Add the motion a page is missing, or remove motion with no purpose (`motion.md`; safety in `craft.md`). Size it to the direction and the motion level (`showpiece.md`: moment unless the site is a showpiece); Operate surfaces get feedback and state changes only. Choose effects from `effects.md` (a showpiece scene from its starter, copying only the marked blocks); a scene, arrival or transition gets the motion capture (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each animation added or removed with its purpose, and that the no-script and reduced-motion versions were looked at.
 
 ## simplify
 

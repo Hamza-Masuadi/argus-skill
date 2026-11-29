@@ -21,7 +21,7 @@
  *   photos.js sheet <dir> [--out sheet.jpg] [--columns N]
  *   photos.js sharp <file|dir> [--width N]
  *   photos.js palette <file> [--json]
- *   photos.js grade <dir> --look mono|duotone|warm|cool [--ink #hex --paper #hex] [--out DIR]
+ *   photos.js grade <dir> --look mono|duotone|warm|cool|dusk [--ink #hex --paper #hex] [--out DIR]
  *   photos.js deliver <dir> [--widths 640,1024,1600,2400] [--sizes "..."] [--hero FILE] [--out DIR]
  *   photos.js cutout <file> [--out file.png] [--tolerance N] [--feather N] [--method auto|rembg|canvas]
  *
@@ -46,7 +46,7 @@ import { findBrowser, localJson, stopBrowser } from './shot';
 export type Orientation = 'landscape' | 'portrait' | 'square';
 export type Source = 'openverse' | 'wikimedia' | 'pexels' | 'unsplash' | 'pixabay' | 'europeana' | 'cleveland' | 'met' | 'nasa' | 'smithsonian';
 export type Command = 'search' | 'add' | 'series' | 'sheet' | 'sharp' | 'palette' | 'grade' | 'deliver' | 'cutout';
-export type Look = 'mono' | 'duotone' | 'warm' | 'cool';
+export type Look = 'mono' | 'duotone' | 'warm' | 'cool' | 'dusk';
 
 export interface Options {
   command: Command;
@@ -195,6 +195,7 @@ const DEFAULT_LOOK_COLOURS: Record<Look, { ink: string; paper: string }> = {
   duotone: { ink: '#1f2a44', paper: '#f1e6d2' },
   warm: { ink: '', paper: '' },
   cool: { ink: '', paper: '' },
+  dusk: { ink: '', paper: '' },
 };
 /**
  * photos.js sharp: the width a picture is measured at by default (about a half-screen picture on a
@@ -318,8 +319,8 @@ export function parseArgs(argv: string[]): Options {
       else o.bad.push('--creator (give a name)');
     } else if (a === '--look') {
       const v = String(argv[++i] ?? '').toLowerCase();
-      if (v === 'mono' || v === 'duotone' || v === 'warm' || v === 'cool') o.look = v;
-      else o.bad.push('--look ' + v + ' (mono, duotone, warm or cool)');
+      if (v === 'mono' || v === 'duotone' || v === 'warm' || v === 'cool' || v === 'dusk') o.look = v;
+      else o.bad.push('--look ' + v + ' (mono, duotone, warm, cool or dusk)');
     } else if (a === '--ink' || a === '--paper') {
       const v = String(argv[++i] ?? '');
       const h = hexColour(v);
@@ -384,8 +385,8 @@ export function parseArgs(argv: string[]): Options {
   if (command === 'sharp' && !widthGiven) o.width = SHARP_WIDTH;
   if (words.length > 1) o.bad.push('one ' + (command === 'series' ? 'address' : command === 'cutout' || command === 'palette' ? 'file' : command === 'sharp' ? 'file or folder' : 'folder') + ' only (also given: ' + words.slice(1).join(' ') + ')');
   o.target = words[0] ?? null;
-  if (command === 'grade' && !o.look && !o.help) o.bad.push('--look (mono, duotone, warm or cool) is needed');
-  if (command === 'grade' && (o.look === 'warm' || o.look === 'cool') && (o.ink || o.paper)) o.bad.push('--ink and --paper are for mono and duotone');
+  if (command === 'grade' && !o.look && !o.help) o.bad.push('--look (mono, duotone, warm, cool or dusk) is needed');
+  if (command === 'grade' && (o.look === 'warm' || o.look === 'cool' || o.look === 'dusk') && (o.ink || o.paper)) o.bad.push('--ink and --paper are for mono and duotone');
   return o;
 }
 
@@ -2313,6 +2314,9 @@ const PAGE_TOOLS = String.raw`(() => {
       const a = A.rgb(ink), b = A.rgb(paper); const lut = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
       for (let i = 0; i < 256; i++) { const t = (s(i / 255) - s0) / (s1 - s0); for (let ch = 0; ch < 3; ch++) lut[ch][i] = a[ch] + (b[ch] - a[ch]) * t; }
       for (let i = 0; i < d.length; i += 4) { const l = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); d[i] = lut[0][l]; d[i + 1] = lut[1][l]; d[i + 2] = lut[2][l]; }
+    } else if (look === 'dusk') {
+      // Colour kept, light lowered: saturation to 80%, a little contrast about the middle, then 76% light.
+      for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; for (let ch = 0; ch < 3; ch++) { const v = l + (d[i + ch] - l) * 0.8; d[i + ch] = (128 + (v - 128) * 1.06) * 0.76; } }
     } else {
       const m = look === 'warm' ? [1.05, 1, 0.92] : [0.94, 1, 1.05];
       for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; for (let ch = 0; ch < 3; ch++) d[i + ch] = (l + (d[i + ch] - l) * 0.85) * m[ch]; }
@@ -2594,13 +2598,14 @@ function fail(lines: string[], code: number): number {
 
 /** What a grade does, in a line, for credits.json and the report. */
 export function gradeNote(look: Look, ink: string | null, paper: string | null): { look: Look; ink?: string; paper?: string } {
-  if (look === 'warm' || look === 'cool') return { look };
+  if (look === 'warm' || look === 'cool' || look === 'dusk') return { look };
   const d = DEFAULT_LOOK_COLOURS[look];
   return { look, ink: ink ?? d.ink, paper: paper ?? d.paper };
 }
 
 /** The ImageMagick arguments for one grade (the optional faster path). */
 export function magickGradeArgs(input: string, output: string, g: { look: Look; ink?: string; paper?: string }): string[] {
+  if (g.look === 'dusk') return [input, '-modulate', '76,80,100', '-brightness-contrast', '0x6', '-quality', '90', output];
   if (g.look === 'warm' || g.look === 'cool') {
     const m = g.look === 'warm' ? '1.05 0 0 0 1 0 0 0 0.92' : '0.94 0 0 0 1 0 0 0 1.05';
     return [input, '-modulate', '100,85,100', '-color-matrix', m, '-quality', '90', output];
@@ -3189,7 +3194,7 @@ export const USAGES: Record<Command, string[]> = {
     '(default 4).',
   ],
   grade: [
-    'Usage: node photos.js grade <dir> --look mono|duotone|warm|cool [--ink #hex --paper #hex] [--out DIR] [--json]',
+    'Usage: node photos.js grade <dir> --look mono|duotone|warm|cool|dusk [--ink #hex --paper #hex] [--out DIR] [--json]',
     '',
     'Applies one grade to every photograph in the folder so mixed stock reads as one shoot, writing',
     'new files into --out (default <dir>/<look>) and noting the grade, with each credit, in that',
@@ -3198,6 +3203,8 @@ export const USAGES: Record<Command, string[]> = {
     '            to an off-white): one colour story across the set, colour kept in type and grounds',
     '  duotone   the same ramp with stronger colours (defaults #1f2a44 to #f1e6d2)',
     '  warm/cool saturation down to 85% and a slight warm or cool cast',
+    '  dusk      the colour kept and the light lowered (76% light, 80% saturation): evening or low light,',
+    '            so light type reads on the picture without a bar, panel or sepia wash',
     'Uses ImageMagick when magick is installed (--engine magick|browser to choose), else the browser.',
     'Never grade photographs of the product being sold.',
   ],
@@ -3237,7 +3244,7 @@ function usage(command: Command = 'search', all = command === 'search'): void {
       '  node photos.js sheet <dir>                             a contact sheet of a folder',
       '  node photos.js sharp <file|dir> [--width N]            flag likely soft or dark photographs',
       '  node photos.js palette <file>                          5-8 dominant colours; ground, ink and accent from them',
-      '  node photos.js grade <dir> --look mono|duotone|warm|cool   one grade for the whole set',
+      '  node photos.js grade <dir> --look mono|duotone|warm|cool|dusk   one grade for the whole set',
       '  node photos.js deliver <dir>                           AVIF/WebP/JPEG at page widths, with <picture> markup',
       '  node photos.js cutout <file>                           remove a plain background',
       '  node photos.js video "<words>"                         free-licence stock video for an opening (video --help)',

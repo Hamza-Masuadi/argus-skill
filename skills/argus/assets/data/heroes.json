@@ -1,9 +1,9 @@
 {
   "about": "Argus hero compositions, from research/heroes.md. reach: stock = makeable with stock photographs; cutout = needs a cut-out (photos.js cutout, or stock shot on a plain ground); commission = needs 3D, an illustrator or a shoot an agent cannot make (stock video is within reach: photos.js video); out = out of scope for a business page. modes: which --picture modes it fits: photographs; video (a muted loop opens the page; dealt only with --picture video, --needs video, or a trade where being there is the offer); product (the product's own interface stands in for any picture the hero needs); type (picture-free heroes only). family groups compositions so dealt directions differ. kinds: which direction kinds it suits (minimal, picture-led, expressive); deal.js deals each direction a hero of its kind. structure: the shape of the first screen (side-by-side, full-bleed, type-first, stacked, centred-object, list-board, collage, tool, drawn-scene); the three dealt directions get three different structures, and recently built structures are leaned away from. loud: a composition that draws attention to itself; never dealt with --tone calm. avoid: kinds of business it fails for; never dealt to them.",
   "rules": {
-    "groups": "About five groups on the first screen: the header, the headline with its subhead, the action with one reassurance line, one proof line when the owner gave proof, and the picture. A form, or the one card holding it, counts as one. The checker counts each text block more than 14px from the next as its own group, so five measure up to seven; hero-crowded prompts above seven.",
+    "groups": "About five groups on the first screen: the header, the headline with its subhead, the action with one reassurance line, one proof line when the owner gave proof, and the picture. A form, or the one card holding it, counts as one. The checker counts each text block more than 14px from the next as its own group, so five measure up to seven; hero-crowded prompts above seven. A whole-screen picture or artwork opening holds less: the name, three or four links, one action, the headline and at most one short line; the rest goes in the first section below.",
     "clear": "Nothing covers, cuts across or collides with a form, a price, the action or running text; a moving band never passes over or behind them.",
-    "faces": "Never set a headline over a face or over a busy or blurred part of a picture; text sits on a calm area, a solid panel or beside the picture.",
+    "faces": "Never set a headline over a face or over a busy or blurred part of a picture. Words go directly on the picture's calm area, or on a picture graded evenly darker or lighter so they read; a solid bar, panel or card laid over or under the picture to hold the words is the weaker answer, kept for when the picture has no calm area and cannot be graded.",
     "sharp": "Every photograph is sharp, well lit and its subject clear at the size shown; otherwise choose another or go without one.",
     "action": "The action is visible and works at 390 and at 1440."
   },
@@ -177,14 +177,15 @@
         "hotels",
         "interiors"
       ],
-      "fails": "A centred headline on a dark overlay; the photo becomes a background.",
+      "fails": "Type too small to say what this is at a glance; a second block of words added in the middle until the picture becomes a background.",
       "pictureFree": false,
       "examples": [
         "Casa Momo"
       ],
       "kinds": [
         "picture-led"
-      ]
+      ],
+      "whole": true
     },
     {
       "id": "full-bleed-video",
@@ -247,7 +248,8 @@
         "consultancy",
         "b2b",
         "agency"
-      ]
+      ],
+      "whole": true
     },
     {
       "id": "split-device-straddle",
@@ -944,7 +946,8 @@
       "kinds": [
         "expressive"
       ],
-      "loud": true
+      "loud": true,
+      "whole": true
     },
     {
       "id": "playable",
@@ -1080,37 +1083,51 @@
     },
     {
       "id": "photo-with-headline",
-      "name": "Photograph with a headline",
+      "name": "The whole screen is the photograph, words on it",
       "family": "photo-led",
       "structure": "full-bleed",
       "modes": [
         "photographs"
       ],
       "reach": "stock",
-      "layout": "One excellent, sharp photograph fills most of the first screen; a modest headline, one line and the action sit on its calm area (sky, wall, water, floor; moved there with object-position per width), with at most a light gradient scrim on that side sized to pass 4.5:1, or on a solid panel beside or below it; never over a face or the subject.",
+      "layout": "One excellent photograph fills the entire first screen, edge to edge and behind the header (which is transparent on it). The headline is set large directly on the picture's calm area (sky, wall, water, floor; held there with object-position per width), with one line and the action under it. Nothing segments the screen: no bar, no panel, no card, no second column. If the words do not read, grade the whole picture a little darker or lighter, or choose another picture; do not box the words.",
       "arrival": "The photograph is present from the first frame; the text fades up after it.",
       "pointer": "None on the photograph.",
       "firstScroll": "The photograph scrolls away normally; the first section continues in the same light.",
-      "build": ".hero{position:relative;min-height:88vh} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)} .hero .panel{position:relative;max-width:32rem}",
+      "build": ".hero{position:relative;height:100svh} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)} header{position:absolute;inset:0 0 auto;background:none} .hero .words{position:absolute;left:var(--gutter);bottom:12vh;max-width:18ch;font-size:clamp(3rem,7vw,7.5rem)}",
       "needs": [
         "full-bleed-photo"
       ],
       "suits": [
+        "hotels",
         "hospitality",
         "travel",
-        "food",
         "places",
         "property",
+        "food",
+        "restaurant",
         "fashion",
         "outdoor",
+        "venues",
+        "events",
+        "architecture",
+        "interiors",
+        "spa",
+        "retreat",
+        "clinic",
+        "care",
+        "health",
+        "wine",
+        "craft",
         "services"
       ],
-      "fails": "Text over a busy, blurred or dark area, or over a face; a dark overlay flattening the picture to make text read.",
+      "fails": "Text over a face or a busy area; a solid bar, panel or card holding the words; a picture so short or so boxed that it reads as a banner; a headline so small the picture looks unclaimed.",
       "pictureFree": false,
       "examples": [],
       "kinds": [
         "picture-led"
-      ]
+      ],
+      "whole": true
     },
     {
       "id": "headline-then-photo",
@@ -1270,7 +1287,7 @@
       "arrival": "The drawing draws once, path by path, under about a second; the text is there from the start.",
       "pointer": "Optional: parts of the drawing answer hover and focus with their name.",
       "firstScroll": "The drawing completes or changes state as it leaves (bespoke.md).",
-      "build": "Inline SVG with pathLength=\"1\", one stroke width and cap, colours from the page tokens; see the svg snippets for techniques to redraw.",
+      "build": "Inline SVG with pathLength=\"1\", one stroke width and cap, colours from the page tokens.",
       "needs": [
         "type-only"
       ],
@@ -1526,6 +1543,154 @@
         "minimal",
         "picture-led"
       ]
+    },
+    {
+      "family": "photo-led",
+      "structure": "full-bleed",
+      "modes": [
+        "photographs"
+      ],
+      "reach": "stock",
+      "pointer": "None on the picture.",
+      "firstScroll": "The picture scrolls away normally; the next section keeps its light and colour.",
+      "needs": [
+        "full-bleed-photo"
+      ],
+      "suits": [
+        "hotels",
+        "hospitality",
+        "travel",
+        "places",
+        "property",
+        "food",
+        "restaurant",
+        "fashion",
+        "outdoor",
+        "venues",
+        "events",
+        "architecture",
+        "interiors",
+        "spa",
+        "retreat",
+        "clinic",
+        "care",
+        "health",
+        "wine",
+        "craft",
+        "services"
+      ],
+      "pictureFree": false,
+      "examples": [],
+      "kinds": [
+        "picture-led"
+      ],
+      "whole": true,
+      "id": "picture-title-centred",
+      "name": "Whole-screen picture, the title centred on it",
+      "layout": "One atmospheric picture fills the entire first screen behind a transparent header: taken at dusk or in low light, or graded evenly darker, so it is one tone. The title sits in the centre in two short lines of contrasting voice (for example an italic line over a line in capitals, or a small line over a large one), in a light or regular weight, white or the picture's palest colour. One small sentence sits near the foot. The action lives in the header. Nothing else: no bar, panel, card or badge row.",
+      "arrival": "The picture is there from the first frame and settles slightly; the two title lines rise one after the other.",
+      "build": ".hero{position:relative;height:100svh;display:grid;place-items:center;text-align:center;color:#fff} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.9)} .hero h1{position:relative;font-weight:300;font-size:clamp(2.5rem,5.5vw,6rem);line-height:1.05} .hero .foot{position:absolute;bottom:6vh;max-width:36ch;font-size:.95rem}",
+      "fails": "A bright, busy midday picture under the title; a heavy black sheet that turns the picture to mud (grade it, keep its detail); a title of one voice at one size; extra buttons, badges or a bar added under the title."
+    },
+    {
+      "family": "picture-type",
+      "structure": "picture-type",
+      "modes": [
+        "photographs"
+      ],
+      "reach": "stock",
+      "pointer": "None on the picture.",
+      "firstScroll": "The picture scrolls away normally; the next section keeps its light and colour.",
+      "needs": [
+        "full-bleed-photo"
+      ],
+      "suits": [
+        "hotels",
+        "hospitality",
+        "travel",
+        "places",
+        "property",
+        "food",
+        "restaurant",
+        "fashion",
+        "outdoor",
+        "venues",
+        "events",
+        "architecture",
+        "interiors",
+        "spa",
+        "retreat",
+        "clinic",
+        "care",
+        "health",
+        "wine",
+        "craft",
+        "services"
+      ],
+      "pictureFree": false,
+      "examples": [],
+      "kinds": [
+        "expressive",
+        "picture-led"
+      ],
+      "whole": true,
+      "id": "picture-name-foot",
+      "name": "Whole-screen picture, the name along the foot",
+      "layout": "One photograph fills the entire first screen behind a transparent header. The business's name or a headline of two to four words runs along the foot of the picture at very large size (about the full width of the screen), sitting on the picture itself; one line saying what this is and the action sit small in a top or bottom corner. Nothing segments the screen.",
+      "arrival": "The picture is present at once; the large line rises from below the foot edge, letter by letter or as one.",
+      "build": ".hero{position:relative;height:100svh} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .hero h1{position:absolute;left:var(--gutter);right:var(--gutter);bottom:2vh;font-size:clamp(4rem,15vw,17rem);line-height:.9;letter-spacing:-.03em;white-space:nowrap}",
+      "fails": "The lower third of the picture is busy, so the large line cannot be read; the line wraps to three rows at phone width; a band of colour put behind the line."
+    },
+    {
+      "family": "artwork",
+      "structure": "drawn-scene",
+      "modes": [
+        "photographs",
+        "type",
+        "product"
+      ],
+      "reach": "made",
+      "pointer": "Optional: the scene shifts a few pixels in depth with the pointer.",
+      "firstScroll": "The picture scrolls away normally; the next section keeps its light and colour.",
+      "needs": [
+        "illustration"
+      ],
+      "suits": [
+        "culture",
+        "food",
+        "travel",
+        "games",
+        "kids",
+        "festival",
+        "music",
+        "software",
+        "product",
+        "brand",
+        "drink",
+        "events",
+        "education",
+        "health",
+        "hotels",
+        "restaurant",
+        "clinic",
+        "bakery",
+        "shop",
+        "wine",
+        "outdoor",
+        "craft"
+      ],
+      "pictureFree": false,
+      "examples": [],
+      "kinds": [
+        "expressive"
+      ],
+      "whole": true,
+      "id": "artwork-whole",
+      "name": "Whole-screen artwork, words on it",
+      "layout": "One piece of artwork made for this business fills the entire first screen behind a transparent header: a painted, drawn, rendered or generated scene in one style and one palette, composed with an empty region for the words. The headline is set large directly on that region, with one line and the action. Nothing segments the screen: no bar, panel, card or second column, and no screenshot or photograph pasted on top.",
+      "arrival": "The artwork is the first paint; one part of it moves slowly (light, weather, a figure) while the headline rises.",
+      "build": ".hero{position:relative;height:100svh} .hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .hero .words{position:absolute;inset:auto auto 12vh var(--gutter);max-width:16ch;font-size:clamp(3rem,7vw,7.5rem)}",
+      "fails": "Clip-art, mixed styles or the look of an untouched generated image (odd hands, melted detail, mush lettering); artwork that could sit on any site; words boxed in a panel because the artwork left them no room."
     }
   ]
 }

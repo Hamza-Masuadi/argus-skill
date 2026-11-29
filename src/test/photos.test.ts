@@ -946,6 +946,9 @@ test('grades: the colours recorded, and the ImageMagick arguments for the faster
   assert.deepEqual(gradeNote('mono', null, null), { look: 'mono', ink: '#1b1a18', paper: '#f4f2ee' });
   assert.deepEqual(gradeNote('duotone', '#000000', null), { look: 'duotone', ink: '#000000', paper: '#f1e6d2' });
   assert.deepEqual(gradeNote('warm', '#000000', '#ffffff'), { look: 'warm' });
+  assert.deepEqual(gradeNote('dusk', null, null), { look: 'dusk' });
+  assert.deepEqual(magickGradeArgs('in.jpg', 'out.jpg', { look: 'dusk' }), ['in.jpg', '-modulate', '76,80,100', '-brightness-contrast', '0x6', '-quality', '90', 'out.jpg']);
+  assert.deepEqual(parseArgs(['grade', 'pics', '--look', 'dusk']).bad, []);
   assert.deepEqual(magickGradeArgs('in.jpg', 'out.jpg', { look: 'warm' }), ['in.jpg', '-modulate', '100,85,100', '-color-matrix', '1.05 0 0 0 1 0 0 0 0.92', '-quality', '90', 'out.jpg']);
   const mono = magickGradeArgs('in.jpg', 'out.jpg', gradeNote('mono', null, null));
   assert.ok(mono.includes('gradient:#1b1a18-#f4f2ee') && mono.includes('-clut') && mono.includes('3x50%'));

@@ -393,7 +393,13 @@ test('--motion: the level comes from the trade unless asked, labels the deal, an
   assert.equal(deal(lib, opts({ trade: ['bakery'] })).motion, 'moment');
   const show = cli(['directions', '--trade', 'studio', '--seed', '1']);
   assert.equal(show.code, 0);
-  assert.equal(show.out.split('\n').filter((l) => /showpiece\.md/.test(l)).length, 1);
+  // Two lines point to showpiece.md: the level, and the temperament.
+  assert.equal(show.out.split('\n').filter((l) => /showpiece\.md/.test(l)).length, 2);
+  assert.match(show.out, /Temperament lively/);
+  assert.match(cli(['directions', '--trade', 'cancer clinic', '--seed', '1']).out, /Temperament gentle/);
+  assert.match(cli(['directions', '--trade', 'hotel', '--seed', '1']).out, /Temperament composed/);
+  assert.match(cli(['directions', '--trade', 'hotel', '--temper', 'gentle', '--seed', '1']).out, /Temperament gentle/);
+  assert.equal(cli(['directions', '--temper', 'wild']).code, 1);
   assert.match(show.out, /Motion level: showpiece \(from the trade\)/);
   assert.match(cli(['directions', '--trade', 'bakery', '--seed', '1']).out, /Motion level: moment \(from the trade\)/);
   assert.match(cli(['directions', '--trade', 'bakery', '--motion', 'showpiece', '--seed', '1']).out, /Motion level: showpiece\. /);
@@ -540,4 +546,74 @@ test('the minimal direction\'s ground varies across light, mid, dark and colour 
     const x = deal(lib, opts({ seed, taste: 'light' })).directions.find((dir) => dir.kind === 'minimal')!;
     assert.equal(x.ground.family, 'light', seed);
   }
+});
+
+test('pinned step sequences and timelines are dealt only when asked (--allow sticky-steps, --allow timeline)', () => {
+  const habit = (x: { sections: { id: string }[] }, cls: string): boolean => x.sections.some((s) => sectionClass(lib.sections.find((y) => y.id === s.id)!) === cls);
+  let withSticky = 0, withTimeline = 0;
+  for (const trade of [[], ['clinic'], ['hotel'], ['saas'], ['heritage', 'process']]) {
+    for (const seed of seeds(20, 'habit' + trade.join('-'))) {
+      for (const x of deal(lib, opts({ seed, trade })).directions) {
+        assert.ok(!habit(x, 'sticky-steps') && !habit(x, 'timeline'), `${seed}: ${x.sections.map((s) => s.id).join(',')}`);
+      }
+      if (deal(lib, opts({ seed, trade, allow: ['sticky'] })).directions.some((x) => habit(x, 'sticky-steps'))) withSticky++;
+      const t = deal(lib, opts({ seed, trade, allow: ['timeline'] })).directions;
+      assert.ok(!t.some((x) => habit(x, 'sticky-steps')), seed);
+      if (t.some((x) => habit(x, 'timeline'))) withTimeline++;
+    }
+  }
+  assert.ok(withSticky > 0 && withTimeline > 0, `${withSticky} ${withTimeline}`);
+  assert.match(deal(lib, opts({ seed: 'n' })).notes.join('\n'), /No pinned step sequence or timeline/);
+});
+
+// ---- concepts ------------------------------------------------------------------
+
+test('concepts carry the fields the dealer reads, and no id clashes with another library', () => {
+  const concepts = lib.concepts ?? [];
+  assert.ok(concepts.length >= 35);
+  const others = new Set([...lib.heroes, ...lib.sections, ...lib.pairings, ...lib.faces, ...lib.nav, ...lib.footers].map((x) => x.id));
+  const seen = new Set<string>();
+  for (const c of concepts) {
+    assert.ok(c.name && c.family && c.idea && c.signature && c.suits.length && c.kinds.length, c.id);
+    assert.ok(['words', 'picture', 'object'].includes(c.leads), c.id);
+    // Every look has a real precedent, or an owner picked it.
+    assert.ok((c.seen?.length ?? 0) > 0 || c.picked, c.id);
+    assert.ok(c.kinds.every((k) => (KINDS as readonly string[]).includes(k)), c.id);
+    assert.ok(!seen.has(c.id) && !others.has(c.id), c.id);
+    seen.add(c.id);
+  }
+});
+
+test('every direction is dealt a concept: different families in a set, fit for the trade, tone and level', () => {
+  for (const s of seeds(12)) {
+    const d = deal(lib, opts({ seed: s, n: 5, trade: ['hospital'], tone: 'calm' }));
+    const cs = d.directions.map((x) => x.concept!);
+    assert.equal(new Set(cs.map((c) => c.id)).size, 5);
+    assert.equal(new Set(cs.map((c) => c.family)).size, 5);
+    for (const c of cs) {
+      assert.ok(!c.loud && !c.showpiece && !c.only, c.id);
+      assert.ok(!(c.avoid ?? []).includes('care'), c.id);
+    }
+    assert.equal(d.directions[0]!.record[0], cs[0]!.id);
+  }
+  const still = deal(lib, opts({ seed: 'st', n: 5, trade: ['bakery'], motion: 'still' }));
+  assert.ok(still.directions.every((x) => !x.concept!.moves));
+  const typeOnly = deal(lib, opts({ seed: 'ty', n: 5, trade: ['saas'], picture: 'type' }));
+  assert.ok(typeOnly.directions.every((x) => !(x.concept!.needs ?? []).includes('photographs')));
+});
+
+test('a concept shown before is not dealt again while others are left, and runs differ', () => {
+  let h = emptyHistory();
+  const shown = new Set<string>();
+  for (let i = 0; i < 5; i++) {
+    const d = deal(lib, opts({ seed: 'run' + i, n: 3, trade: ['hotel'] }), h);
+    for (const x of d.directions) {
+      assert.ok(!shown.has(x.concept!.id), `${x.concept!.id} dealt twice`);
+      shown.add(x.concept!.id);
+    }
+    h = addBuild(h, { concepts: d.directions.map((x) => x.concept!.id) }, '2026-11-27');
+  }
+  assert.equal(shown.size, 15);
+  const fresh = seeds(10).map((s) => deal(lib, opts({ seed: s, n: 5, trade: ['hotel'] })).directions.map((x) => x.concept!.id));
+  assert.ok(new Set(fresh.flat()).size >= 15);
 });

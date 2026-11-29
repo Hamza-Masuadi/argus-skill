@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2 - 2026-11-29
+
+- **Whole-screen first screens.** The picture-led and expressive directions now open on one photograph, video or piece of artwork filling the whole screen, with the words set on it: no bar, band, panel, card or second column. The dealer prints this as a rule the build must follow, and a rough that breaks it is rebuilt. Three new first screens: a centred title on a graded picture, the name set huge along the foot of a picture, and a drawn scene in place of a photograph.
+- **Each direction gets an idea.** A new library of 40 first-screen ideas, each noted with where it has been seen working; the dealer gives one to every direction.
+- **Pictures keep the page.** When a picture leads the first screen, photographs cover about half the page below it, in screen-tall sections that reach the edges, with prices, questions and forms in short sections between. A new guide, `compose.md`, sets out how a screen is decided, step by step, with worked cases.
+- **Motion fits the business.** Every deal now carries a temperament taken from the trade: **gentle** for health, care, legal and money, **composed** for most businesses, **lively** for studios, fashion, launches and the like. It sets the speed, the distance and the kinds of movement allowed; `--temper gentle|composed|lively` overrides it, and the question message says which was taken.
+- **More movement at the default level.** A page at **moment** now moves all the way down: light smooth scroll, a heading reveal in every section, pictures that open and drift, and one choreographed moment. Still no preloader, transition overlay, custom cursor or toy at this level.
+- **A dark grade that keeps the colour.** `photos grade --look dusk` lowers a picture's light and a little of its saturation so words read on it, without a sepia or duotone wash.
+- **Effects are a knowledge base.** `effects.md` lists about seventy effects by name, each with what it is for and where it goes wrong. In a React project the agent installs the real component from a known open library and restyles it; elsewhere it builds the technique directly. The 49 snippet files and their gallery are removed.
+- **You choose how many directions.** The question message asks how many directions to see before the build (three by default). A pinned scroll sequence or a timeline is dealt only when asked for.
+- **Two new advisory checks**: `hero-split` (words in one half of the first screen, a picture in the other) and `pinned-steps` (a stage that stays pinned for a screen or more).
+- 93 checks and 125 rules in all.
+
 ## 0.5.1 - 2026-11-26
 
 - **It always asks, and waits.** However detailed the brief, new work sends its one question message first: what it took from the brief, then what only you can decide (likes and dislikes, what would be wrong, pictures, how much motion). Only "don't ask", "just build" or an unattended run skips it, and the run file records which.

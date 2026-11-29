@@ -35,7 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.USAGE = exports.monoAsked = exports.splitAsked = exports.OPT_IN_CLASSES = exports.ONCE_PER_SET = exports.NO_ALIASES = exports.localDate = exports.sectionClass = exports.heroClass = exports.emptyHistory = exports.HISTORY_KINDS = exports.isVideoHero = exports.beingThere = exports.motionFor = exports.SHOWPIECE_TRADES = exports.NO_FOOTAGE = exports.BEING_THERE = exports.MAX_DIRECTIONS = exports.HISTORY_CAP = exports.HISTORY_DECAY = exports.HISTORY_PENALTY = exports.HISTORY_WINDOW = exports.RESTRAINED_SETTING = exports.KIND_GROUNDS = exports.KIND_SAYS = exports.KINDS = exports.loudPairing = exports.SERIF_CLASSES = exports.GROUNDS = exports.SHAPES = void 0;
+exports.USAGE = exports.monoAsked = exports.splitAsked = exports.sectionClassesAsked = exports.OPT_IN_SECTION_CLASSES = exports.OPT_IN_CLASSES = exports.ONCE_PER_SET = exports.NO_ALIASES = exports.CONCEPT_WINDOW = exports.sectorsOf = exports.SECTORS = exports.localDate = exports.sectionClass = exports.heroClass = exports.emptyHistory = exports.HISTORY_KINDS = exports.isVideoHero = exports.beingThere = exports.motionFor = exports.temperFor = exports.LIVELY_TRADES = exports.GENTLE_TRADES = exports.SHOWPIECE_TRADES = exports.NO_FOOTAGE = exports.BEING_THERE = exports.MAX_DIRECTIONS = exports.HISTORY_CAP = exports.HISTORY_DECAY = exports.HISTORY_PENALTY = exports.HISTORY_WINDOW = exports.RESTRAINED_SETTING = exports.KIND_GROUNDS = exports.KIND_SAYS = exports.KINDS = exports.loudPairing = exports.SERIF_CLASSES = exports.GROUNDS = exports.SHAPES = void 0;
 exports.rng = rng;
 exports.dataDir = dataDir;
 exports.loadLibrary = loadLibrary;
@@ -61,7 +61,7 @@ exports.main = main;
  * and its structure class, a type pairing, a ground, a shape and candidate
  * sections; no two directions share a hero, a structure class, a face or a ground
  * family while choices remain. Motion is not dealt: the builder chooses it from
- * motion.md and the snippet gallery for the page's one or two moments.
+ * motion.md and effects.md for the page's one or two moments.
  *
  * The owner's words come first: --no, --taste, --tone and --trade are filters.
  * Two habits are never dealt unless asked: a side-by-side first screen (text beside a
@@ -74,7 +74,7 @@ exports.main = main;
  *
  *   node deal.js directions --n 3 --tone calm --trade bakery [--history .argus/history.json]
  *   node deal.js directions --keep <ids> --n 2 ...   re-deal the others away from a kept direction
- *   node deal.js list <fonts|pairings|heroes|sections|nav|footers|grounds|shapes> [--tag X]
+ *   node deal.js list <concepts|fonts|pairings|heroes|sections|nav|footers|grounds|shapes> [--tag X]
  *   node deal.js show <id>
  *   node deal.js record --history .argus/history.json <ids...>
  */
@@ -164,6 +164,16 @@ exports.NO_FOOTAGE = ['saas', 'software', 'app', 'devtool', 'developer', 'api', 
 const hasWord = (trade, list) => trade.flatMap((t) => t.toLowerCase().split(/[^a-z]+/)).filter(Boolean).some((x) => list.some((w) => x === w || norm(x) === w || (w.length >= 5 && x.startsWith(w))));
 /** Trades whose visitors browse and for whom the impression is the product: their default motion level is showpiece (showpiece.md). */
 exports.SHOWPIECE_TRADES = ['studio', 'portfolio', 'agency', 'fashion', 'launch', 'culture'];
+exports.GENTLE_TRADES = ['hospital', 'clinic', 'care', 'cancer', 'oncology', 'hospice', 'therapy', 'therapist', 'counselling', 'mental', 'health', 'medical', 'doctor', 'dentist', 'dental', 'surgery', 'fertility', 'funeral', 'memorial',
+    'charity', 'legal', 'law', 'lawyer', 'solicitor', 'finance', 'bank', 'insurance', 'accountant', 'accounting', 'tax', 'pension', 'government', 'council', 'school', 'nursery', 'vet', 'pharmacy'];
+exports.LIVELY_TRADES = ['studio', 'portfolio', 'agency', 'fashion', 'launch', 'music', 'festival', 'game', 'games', 'kids', 'toy', 'streetwear', 'sneaker', 'nightclub', 'club', 'esports', 'drink', 'snack'];
+const temperFor = (trade, asked) => asked ?? (hasWord(trade, exports.GENTLE_TRADES) ? 'gentle' : hasWord(trade, exports.LIVELY_TRADES) ? 'lively' : 'composed');
+exports.temperFor = temperFor;
+const TEMPER_LINE = {
+    gentle: 'gentle: slow and soft. 0.8 to 1.4s, soft ease-out, travel under 24px, lines not letters, pictures open by a slow mask or fade and drift a few per cent; never a marquee, a custom cursor, horizontal scroll, a loader, bounce or spring, or a pin longer than one screen',
+    composed: 'composed: unhurried and rich. 0.6 to 1s, strong ease-out, headings rise line by line from a mask, pictures open by mask or clip and scale or drift slowly as they pass, one pinned scene; no marquee, no custom cursor, no loader',
+    lively: 'lively: quick and playful. 0.4 to 0.8s, strong ease-out, letter and word reveals, marquees, a cursor that answers, horizontal and pinned scenes within the level',
+};
 /** The motion level for a deal: as asked, else showpiece for a showpiece trade, else moment. */
 const motionFor = (trade, asked) => asked ?? (hasWord(trade, exports.SHOWPIECE_TRADES) ? 'showpiece' : 'moment');
 exports.motionFor = motionFor;
@@ -247,7 +257,10 @@ function loadLibrary(dir = dataDir()) {
     const fonts = readJson(path.join(dir, 'fonts.json'));
     const heroes = readJson(path.join(dir, 'heroes.json'));
     const sections = readJson(path.join(dir, 'sections.json'));
+    const conceptsFile = path.join(dir, 'concepts.json');
+    const concepts = fs.existsSync(conceptsFile) ? readJson(conceptsFile).concepts : [];
     return {
+        concepts,
         faces: fonts.faces,
         pairings: fonts.pairings,
         heroes: heroes.heroes,
@@ -259,8 +272,8 @@ function loadLibrary(dir = dataDir()) {
     };
 }
 /** structures holds pattern classes as hero/<class> and section/<class>. */
-exports.HISTORY_KINDS = ['faces', 'pairings', 'heroes', 'grounds', 'shapes', 'sections', 'structures'];
-const emptyHistory = () => ({ faces: [], pairings: [], heroes: [], grounds: [], shapes: [], sections: [], structures: [] });
+exports.HISTORY_KINDS = ['faces', 'pairings', 'heroes', 'grounds', 'shapes', 'sections', 'structures', 'concepts'];
+const emptyHistory = () => ({ faces: [], pairings: [], heroes: [], grounds: [], shapes: [], sections: [], structures: [], concepts: [] });
 exports.emptyHistory = emptyHistory;
 /** The pattern class of a hero or section. */
 const heroClass = (h) => h.structure ?? h.family;
@@ -367,9 +380,9 @@ function classify(ids, lib) {
                 list.push(id);
         }
     };
-    const prefixes = { face: 'faces', pairing: 'pairings', hero: 'heroes', ground: 'grounds', shape: 'shapes', section: 'sections', structure: 'structures' };
+    const prefixes = { face: 'faces', pairing: 'pairings', hero: 'heroes', ground: 'grounds', shape: 'shapes', section: 'sections', structure: 'structures', concept: 'concepts' };
     for (const raw of ids) {
-        const m = /^(face|pairing|hero|ground|shape|section|structure):(.+)$/.exec(raw);
+        const m = /^(face|pairing|hero|ground|shape|section|structure|concept):(.+)$/.exec(raw);
         const id = m?.[2] ?? raw;
         const p = lib.pairings.find((x) => x.id === id);
         const h = lib.heroes.find((x) => x.id === id);
@@ -390,6 +403,8 @@ function classify(ids, lib) {
             push('sections', id, true);
             push('structures', 'section/' + (0, exports.sectionClass)(sec), true);
         }
+        else if ((lib.concepts ?? []).some((x) => x.id === id))
+            push('concepts', id, true);
         else if (exports.GROUNDS.some((x) => x.id === id))
             push('grounds', id, true);
         else if (exports.SHAPES.some((x) => x.id === id))
@@ -412,6 +427,28 @@ function addBuild(h, add, date) {
 /** Today's date where the user is, as YYYY-MM-DD. */
 const localDate = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 exports.localDate = localDate;
+/** Sector words the concepts are tagged with, and the trade words that belong to each. */
+exports.SECTORS = {
+    care: ['hospital', 'clinic', 'dental', 'dentist', 'health', 'healthcare', 'medical', 'doctor', 'therapy', 'physio', 'vet', 'care', 'pharmacy', 'cancer', 'oncology', 'hospice', 'surgery', 'optician'],
+    professional: ['law', 'legal', 'lawyer', 'accountant', 'accounting', 'tax', 'finance', 'bank', 'insurance', 'consulting', 'consultancy', 'fintech', 'advisor', 'notary'],
+    software: ['saas', 'software', 'app', 'devtool', 'developer', 'api', 'platform', 'tool', 'crm', 'analytics', 'b2b'],
+    hospitality: ['hotel', 'hospitality', 'resort', 'restaurant', 'cafe', 'bar', 'pub', 'travel', 'tour', 'spa', 'retreat', 'cabin', 'venue', 'wedding', 'inn'],
+    food: ['bakery', 'food', 'wine', 'brewery', 'farm', 'coffee', 'butcher', 'vineyard', 'restaurant', 'cafe', 'deli', 'grocer'],
+    maker: ['craft', 'maker', 'workshop', 'furniture', 'ceramics', 'pottery', 'bike', 'bicycle', 'jewellery', 'tailor', 'joinery'],
+    shop: ['shop', 'store', 'retail', 'ecommerce', 'fashion', 'product', 'brand'],
+    studio: ['studio', 'agency', 'portfolio', 'design', 'architect', 'photographer', 'freelance', 'motion'],
+    trades: ['plumber', 'builder', 'electrician', 'garage', 'roofing', 'cleaning', 'logistics', 'freight', 'removals', 'landscaping', 'repair', 'mechanic'],
+    culture: ['museum', 'gallery', 'event', 'festival', 'music', 'theatre', 'film', 'culture', 'magazine', 'launch'],
+    learning: ['school', 'course', 'education', 'university', 'nonprofit', 'charity', 'community', 'nursery', 'training'],
+    outdoor: ['kayak', 'surf', 'ski', 'climb', 'hike', 'sail', 'dive', 'camp', 'fitness', 'gym', 'yoga', 'outdoor', 'sport', 'adventure'],
+};
+/** The sectors a trade belongs to. */
+const sectorsOf = (trade) => Object.keys(exports.SECTORS).filter((k) => hasWord(trade, [k, ...exports.SECTORS[k]]));
+exports.sectorsOf = sectorsOf;
+/** How many deals back a concept already shown is kept out while others remain. */
+exports.CONCEPT_WINDOW = 40;
+/** What leads a first screen of each hero structure class, to match a concept's lead. */
+const CLASS_LEADS = { 'type-first': 'words', 'full-bleed': 'picture', 'picture-type': 'picture', collage: 'picture', stacked: 'picture', 'side-by-side': 'picture', 'centred-object': 'object', tool: 'object', 'drawn-scene': 'object', 'list-board': 'object' };
 /** Sections that are variants of one thing share a topic (faq-split, faq-index). */
 const topic = (id) => (id.startsWith('faq-') ? 'faq' : id);
 /** The kinds for a deal: as asked, else one of each in order, or for one direction the kind the tone suggests. */
@@ -467,6 +504,15 @@ exports.ONCE_PER_SET = ['side-by-side', 'sticky-steps'];
  * beside the headline); then to one direction at most.
  */
 exports.OPT_IN_CLASSES = ['side-by-side'];
+/**
+ * Section structure classes never dealt unless asked: a pinned (sticky) step sequence and a timeline
+ * are what every generated page reaches for, and the owner's standing preference is not to get
+ * them by default. Asked for with --allow sticky-steps or --allow timeline.
+ */
+exports.OPT_IN_SECTION_CLASSES = ['sticky-steps', 'timeline'];
+/** The opt-in section classes the owner asked for. */
+const sectionClassesAsked = (o) => expandNo(o.allow ?? []).filter((x) => exports.OPT_IN_SECTION_CLASSES.includes(x));
+exports.sectionClassesAsked = sectionClassesAsked;
 /** Is a side-by-side first screen asked for? */
 const splitAsked = (o) => expandNo(o.allow ?? []).includes('side-by-side') || !!o.needs?.includes('form-in-hero');
 exports.splitAsked = splitAsked;
@@ -557,7 +603,21 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
         safePairings = lib.pairings.filter((p) => ![p.display, p.text, p.accent].some((f) => f && faceById.get(f)?.overused));
     }
     // Sections: the trade's avoid list and the tone are filters; --no too. The finale always stays.
-    const sectionsOk = lib.sections.filter((x) => x.id === 'cta-finale' || !(ruledOut(x.id, [(0, exports.sectionClass)(x), x.family], o.no) || meets(x.avoid, trade) || (calm && x.loud)));
+    const askedSections = (0, exports.sectionClassesAsked)(o);
+    const sectionsOk = lib.sections.filter((x) => x.id === 'cta-finale' || !((exports.OPT_IN_SECTION_CLASSES.includes((0, exports.sectionClass)(x)) && !askedSections.includes((0, exports.sectionClass)(x))) || ruledOut(x.id, [(0, exports.sectionClass)(x), x.family], o.no) || meets(x.avoid, trade) || (calm && x.loud)));
+    // Concepts: every one that fits the business, the tone, the pictures and the motion level; drawn with
+    // their own random stream, so the rest of a deal is the same with or without them.
+    const cr = rng(o.seed + ':concepts');
+    const tradeWords = [...trade, ...(0, exports.sectorsOf)(trade)];
+    const level = (0, exports.motionFor)(trade, o.motion);
+    const shownConcepts = recency(hs, 'concepts', exports.CONCEPT_WINDOW);
+    let concepts = (lib.concepts ?? []).filter((c) => !ruledOut(c.id, [c.family], o.no) && !meets(c.avoid, tradeWords) && (!c.only || meets(c.only, tradeWords)) && !(calm && c.loud)
+        && !(c.showpiece && level !== 'showpiece') && !(c.moves && level === 'still') && !(c.needs?.includes('photographs') && (o.picture === 'type' || o.picture === 'product')));
+    if (tradeWords.length)
+        concepts = prefer(concepts, (c) => !c.suits.includes('any') && !meets(c.suits, tradeWords), 4 * n);
+    const conceptPool = concepts.length;
+    const usedConcepts = new Set();
+    const usedConceptFamilies = new Set();
     const dirs = [];
     const used = { heroes: new Set(), families: new Set(), heroClasses: new Set(), sectionClasses: new Map(), displayClasses: new Set(), textClasses: new Set(), faces: new Set(), grounds: new Set(), groundFamilies: new Set(), shapes: new Set(), sections: new Map(), nav: new Set(), footers: new Set(), lightSerif: 0 };
     // A kept direction (the owner's pick) counts as already dealt: the others are dealt away from it.
@@ -591,6 +651,12 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
             used.lightSerif++;
         for (const id of k.shapes ?? [])
             used.shapes.add(id);
+        for (const id of k.concepts ?? []) {
+            usedConcepts.add(id);
+            const c = (lib.concepts ?? []).find((x) => x.id === id);
+            if (c)
+                usedConceptFamilies.add(c.family);
+        }
         for (const id of k.sections ?? []) {
             const sec = lib.sections.find((x) => x.id === id);
             if (sec)
@@ -635,11 +701,38 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
             pool = prefer(pool, exports.isVideoHero);
         else if (o.picture === 'video')
             pool = prefer(pool, (h) => !(0, exports.isVideoHero)(h));
+        // With photographs to show, the picture-led direction is one image filling the whole screen with the
+        // words on it: the opening owners pick most, and the one a builder segments into bars and panels if left to it.
+        if (kind === 'picture-led' && !showpiece && o.picture !== 'type' && o.picture !== 'product' && !hasWord(trade, exports.NO_FOOTAGE))
+            pool = prefer(pool, (h) => !h.whole);
         const opening = (h) => (kind === 'picture-led' && (0, exports.beingThere)(trade) && o.picture !== 'product' && ((0, exports.heroClass)(h) === 'full-bleed' || (0, exports.isVideoHero)(h)) ? 3 : 0);
-        const hero = pick(pool, (h) => 2 * overlap(h.suits, trade) + formFit(h) + toneFit(h) + showFit(h) + opening(h) + (o.picture === 'type' && h.pictureFree ? 2 : 0) + (o.picture === 'product' && h.needs.includes('product-ui') ? 1.5 : 0) + (h.reach === 'stock' ? 0.5 : 0) + hist(usedHeroHist, h.id) + hist(usedClassHist, 'hero/' + (0, exports.heroClass)(h)), r, noise);
+        // One piece of artwork filling the screen is the expressive direction's commonest strong opening.
+        if (kind === 'expressive' && !showpiece && o.picture !== 'type' && o.picture !== 'product' && !hasWord(trade, exports.NO_FOOTAGE))
+            pool = prefer(pool, (h) => !h.whole);
+        const artFit = (h) => 0 * h.id.length;
+        const hero = pick(pool, (h) => 2 * overlap(h.suits, trade) + formFit(h) + toneFit(h) + showFit(h) + opening(h) + artFit(h) + (o.picture === 'type' && h.pictureFree ? 2 : 0) + (o.picture === 'product' && h.needs.includes('product-ui') ? 1.5 : 0) + (h.reach === 'stock' ? 0.5 : 0) + hist(usedHeroHist, h.id) + hist(usedClassHist, 'hero/' + (0, exports.heroClass)(h)), r, noise);
         used.heroes.add(hero.id);
         used.families.add(hero.family);
         used.heroClasses.add((0, exports.heroClass)(hero));
+        // Concept: one not shown in this project before while any is left, of a family no other direction has,
+        // of this kind where it can be; among those, close to pure chance.
+        let concept;
+        if (concepts.length) {
+            let cp = concepts.filter((c) => !usedConcepts.has(c.id));
+            if (!cp.length)
+                cp = concepts;
+            cp = prefer(cp, (c) => usedConceptFamilies.has(c.family));
+            cp = prefer(cp, (c) => shownConcepts.has(c.id));
+            cp = prefer(cp, (c) => !c.kinds.includes(kind), 8);
+            // A whole-screen image takes a concept a picture can carry alone, not one that needs a second element beside it.
+            if (hero.whole)
+                cp = prefer(cp, (c) => !!c.beside);
+            if (hero.whole)
+                cp = prefer(cp, (c) => c.leads !== 'picture', 2);
+            concept = pick(cp, (c) => (CLASS_LEADS[(0, exports.heroClass)(hero)] === c.leads ? 1 : 0), cr, 4);
+            usedConcepts.add(concept.id);
+            usedConceptFamilies.add(concept.family);
+        }
         // Ground: of its kind, within the taste, the tone and --no; a family no other direction has while any is left.
         const byTaste = (g) => (o.taste === 'light' ? g.family === 'light' : o.taste === 'dark' ? g.family === 'dark' || g.family === 'colour' : true);
         const groundOk = (g) => byTaste(g) && !(calm && g.loud) && !ruledOut(g.id, [g.family], o.no);
@@ -651,6 +744,12 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
             if (!grounds.length)
                 grounds = [...exports.GROUNDS];
             notes.push(`Direction ${label} (${kind}): none of its usual grounds fits the taste, tone and --no; dealt from those that do.`);
+        }
+        if (concept?.ground) {
+            // The look fixes the ground: any ground of its families that the taste, tone and --no allow.
+            const fit = exports.GROUNDS.filter((g) => groundOk(g) && concept.ground.includes(g.family ?? '') && !used.groundFamilies.has(g.family ?? ''));
+            if (fit.length)
+                grounds = fit;
         }
         grounds = prefer(grounds, (g) => used.groundFamilies.has(g.family ?? ''));
         grounds = prefer(grounds, (g) => used.grounds.has(g.id));
@@ -675,6 +774,8 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
         const serifDisplay = (p) => exports.SERIF_CLASSES.includes(faceById.get(p.display).classification);
         if (ground.family === 'light' && used.lightSerif >= 1)
             pp = prefer(pp, serifDisplay);
+        else if (concept?.voice)
+            pp = prefer(pp, (p) => serifDisplay(p) !== (concept.voice === 'serif'));
         pp = prefer(pp, (p) => used.displayClasses.has(faceById.get(p.display).classification));
         pp = prefer(pp, (p) => used.textClasses.has(faceById.get(p.text).classification));
         const tone = TONE_CLASS[o.tone] ?? {};
@@ -748,9 +849,13 @@ function deal(lib, given, history = (0, exports.emptyHistory)(), global = (0, ex
         used.nav.add(nav.id);
         const footer = pick(prefer(lib.footers, (x) => used.footers.has(x.id)), (x) => overlap(x.fits, trade), r, noise);
         used.footers.add(footer.id);
-        const record = [pairing.id, hero.id, ground.id, shape.id, ...chosen.filter((x) => x.id !== 'cta-finale').map((x) => x.id)];
-        dirs.push({ label, kind, hero, pairing, faces: accent ? { display, text, accent } : { display, text }, typeSetting, shape, ground, sections: chosen, nav, footer, record });
+        const record = [...(concept ? [concept.id] : []), pairing.id, hero.id, ground.id, shape.id, ...chosen.filter((x) => x.id !== 'cta-finale').map((x) => x.id)];
+        dirs.push({ label, kind, ...(concept ? { concept } : {}), hero, pairing, faces: accent ? { display, text, accent } : { display, text }, typeSetting, shape, ground, sections: chosen, nav, footer, record });
     }
+    if (conceptPool)
+        notes.push(`Concepts are looks taken from real, admired sites; these were drawn at random from the ${conceptPool} that fit this business${shownConcepts.size ? ', leaving out those this project was shown before' : ''}. The concept is the idea of the whole site; the hero, type, ground and shape are how it could be carried, and give way to it where they disagree. Record every concept you SHOW, picked or not (deal.js record), so the next deal draws others.`);
+    if (askedSections.length < exports.OPT_IN_SECTION_CLASSES.length)
+        notes.push('No pinned step sequence or timeline section was dealt unless asked for (--allow sticky-steps, --allow timeline): the owner\'s standing preference. Steps and dates are a plain numbered list, a row or one drawing.');
     if (!splitOk)
         notes.push('No side-by-side first screen was dealt (text beside a picture, device or drawing): the owner\'s standing preference. Only --allow side-by-side or --needs form-in-hero deals one, to one direction at most.');
     const rules = Object.values(lib.heroRules ?? {}).filter((v) => typeof v === 'string');
@@ -791,11 +896,20 @@ function printDeal(d, history) {
         const s = x.pairing.setting;
         out.push('');
         out.push(`Direction ${x.label}  ${x.kind}: ${exports.KIND_SAYS[x.kind]}`);
+        if (x.concept) {
+            out.push(`  Concept   ${x.concept.id}: ${x.concept.name}  [${x.concept.family}; ${x.concept.leads} lead]`);
+            out.push(`            ${x.concept.idea}`);
+            out.push(`            remembered for: ${x.concept.signature}`);
+            if (x.concept.seen?.length)
+                out.push(`            built this way: ${x.concept.seen.join(', ')} (for the manner only; never copy a site)`);
+        }
         out.push(`  Hero      ${x.hero.id}: ${x.hero.name}  [structure ${(0, exports.heroClass)(x.hero)}; needs ${x.hero.needs.join(', ')}]`);
         out.push(`            ${x.hero.layout}`);
         if (o.picture === 'product' && !x.hero.needs.every((nd) => ['product-ui', 'type-only', 'live-data'].includes(nd)))
             out.push('            (the product\'s own interface stands in for the pictures this hero names)');
         out.push(`            fails when: ${x.hero.fails}`);
+        if (x.hero.whole)
+            out.push('  Whole     Built as dealt: the image is 100% of the first screen, behind a transparent header, and the words are on it. No bar, band, panel, card, frame or second picture on this screen, whatever the concept asks: its second element goes in the first section below. On the screen: the name, three or four links, one action, a headline of ten words at most, one short line. If the words do not read, keep the colour of the picture and lower its light (photos.js grade --look dusk), the same on every picture down the page; no sepia or duotone wash, and do not box the words. heroes.md, H16b2 to H16h.');
         out.push(`  Type      ${x.pairing.id}: ${x.pairing.why}`);
         out.push(`            display ${faceLine(x.faces.display)} ${x.typeSetting}`);
         out.push(`            text    ${faceLine(x.faces.text)} at ${s.bodySize}px`);
@@ -820,7 +934,9 @@ function printDeal(d, history) {
         ? 'Motion level: still (the owner\'s choice). Hover, focus and press states only; set data-argus-motion="still" on <html> (showpiece.md, "Pick the level").'
         : d.motion === 'showpiece'
             ? `Motion level: showpiece${o.motion ? '' : ' (from the trade)'}. Plan its scenes, transitions, WebGL layer, toy and a preloader only if something real must load, from showpiece.md; nothing motion is dealt.`
-            : `Motion level: moment${o.motion ? '' : ' (from the trade)'}. The baseline (an arrival, sections that enter, controls that respond) and one choreographed moment (showpiece.md, "Pick the level"; motion.md, M0); nothing motion is dealt.`);
+            : `Motion level: moment${o.motion ? '' : ' (from the trade)'}. The page moves all the way down: smooth scroll, a heading reveal in every section, pictures that open and drift, and one choreographed moment. The baseline (an arrival, sections that enter, controls that respond) and one choreographed moment (showpiece.md, "Pick the level"; motion.md, M0); nothing motion is dealt.`);
+    if (d.motion !== 'still')
+        out.push(`Temperament ${TEMPER_LINE[(0, exports.temperFor)(o.trade ?? [], o.temper)]}${o.temper ? '' : ' (from the trade; the owner may change it)'}. showpiece.md, "Temperament".`);
     out.push('After the build, record what was BUILT, not what was dealt (build.md, "The record").');
     if (d.notes.length) {
         out.push('');
@@ -847,6 +963,8 @@ function rows(lib, what) {
             return lib.nav.map((x) => ({ id: x.id, line: `${x.name} | ${x.fits.join(', ')}`, tags: x.fits, entry: x }));
         case 'footers':
             return lib.footers.map((x) => ({ id: x.id, line: `${x.name} | ${x.fits.join(', ')}`, tags: x.fits, entry: x }));
+        case 'concepts':
+            return (lib.concepts ?? []).map((c) => ({ id: c.id, line: `${c.name} | ${c.family} | ${c.leads} lead | ${c.kinds.join('/')} | ${c.suits.join(', ')}${c.avoid ? ' | not for ' + c.avoid.join(', ') : ''}${c.showpiece ? ' | showpiece' : ''}${c.loud ? ' | loud' : ''} | ${c.signature}`, tags: [c.family, c.leads, ...c.kinds, ...c.suits], entry: c }));
         case 'grounds':
             return exports.GROUNDS.map((g) => ({ id: g.id, line: `${g.name} | ${g.family}${g.loud ? ' | loud' : ''} | ${g.does}`, tags: [g.family ?? ''], entry: g }));
         case 'shapes':
@@ -855,7 +973,7 @@ function rows(lib, what) {
             return null;
     }
 }
-const LISTS = ['fonts', 'pairings', 'heroes', 'sections', 'nav', 'footers', 'grounds', 'shapes'];
+const LISTS = ['concepts', 'fonts', 'pairings', 'heroes', 'sections', 'nav', 'footers', 'grounds', 'shapes'];
 /** Find an id in every library. */
 function find(lib, id) {
     for (const kind of LISTS) {
@@ -914,6 +1032,8 @@ exports.USAGE = [
     '      --global-history[=FILE]  also read a cross-project history (default',
     '                         ~/.argus/history.json). Off unless given, or ARGUS_GLOBAL_HISTORY',
     '                         is set (a file, or 1 for the default)',
+    '      --temper T         gentle, composed or lively: how fast, how far and what kinds of motion;',
+    '                         default from --trade (gentle for care, legal, finance; lively for studios)',
     '      --motion M         still, moment or showpiece (showpiece.md): labels the deal; default',
     `                         showpiece for a ${exports.SHOWPIECE_TRADES.join('/')} trade, else moment.`,
     '                         A showpiece lets picture-led and expressive directions lean louder',
@@ -931,7 +1051,7 @@ exports.USAGE = [
     '      With --global-history (or ARGUS_GLOBAL_HISTORY) library ids also go into the',
     '      cross-project history.',
 ].join('\n');
-const VALUE_FLAGS = ['allow', 'motion', 'n', 'tone', 'taste', 'picture', 'kinds', 'trade', 'kind', 'needs', 'no', 'history', 'seed', 'tag', 'data', 'keep'];
+const VALUE_FLAGS = ['allow', 'motion', 'temper', 'n', 'tone', 'taste', 'picture', 'kinds', 'trade', 'kind', 'needs', 'no', 'history', 'seed', 'tag', 'data', 'keep'];
 const BOOL_FLAGS = ['json', 'help', 'no-cutout', 'no-global-history', 'self-host', 'video', 'global-history'];
 function parseArgs(argv) {
     const p = { cmd: '', rest: [], flags: {}, bools: new Set() };
@@ -1006,6 +1126,9 @@ function main(argv, now = new Date()) {
         const motion = (p.flags.motion ?? null);
         if (motion && !['still', 'moment', 'showpiece'].includes(motion))
             return fail('--motion is still, moment or showpiece');
+        const temper = (p.flags.temper ?? null);
+        if (temper && !['gentle', 'composed', 'lively'].includes(temper))
+            return fail('--temper is gentle, composed or lively');
         const n = p.flags.n ? Number(p.flags.n) : 3;
         if (!Number.isInteger(n) || n < 1 || n > exports.MAX_DIRECTIONS)
             return fail(`--n is a whole number from 1 to ${exports.MAX_DIRECTIONS}`);
@@ -1048,6 +1171,7 @@ function main(argv, now = new Date()) {
             selfHost: p.bools.has('self-host'),
             keep,
             motion,
+            temper,
             allow: csv(p.flags.allow),
         };
         const d = deal(lib, opts, history, global);
@@ -1065,7 +1189,7 @@ function main(argv, now = new Date()) {
         const what = p.rest[0] ?? '';
         const list = rows(lib, what);
         if (!list)
-            return fail(`list what? One of: ${LISTS.join(', ')}${what === 'effects' ? '. Effects are no longer dealt: open assets/snippets/index.html.' : ''}`);
+            return fail(`list what? One of: ${LISTS.join(', ')}${what === 'effects' ? '. Effects are no longer dealt: read references/effects.md.' : ''}`);
         const tag = p.flags.tag?.toLowerCase();
         const kept = tag ? list.filter((r) => r.id.includes(tag) || r.tags.some((t) => t.toLowerCase().includes(tag))) : list;
         if (json)

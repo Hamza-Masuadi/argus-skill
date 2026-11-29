@@ -3033,6 +3033,69 @@
   });
 
   // ---- hero and layout ---------------------------------------------------------------------
+  // The words in one half of the first screen and a picture in the other: the habit opening.
+  rule('hero-split', () => {
+    if (vw < 1024 || !design) return;
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity, chars = 0;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = (node.textContent ?? '').trim();
+      const el = node.parentElement;
+      if (!text || !el || el.closest('script, style, noscript, template, svg, canvas, [aria-hidden="true"], [role="img"], [data-mock], form') || inHeader(el) || !isVisible(el)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      // A skip link parked off screen or clipped to a pixel is not part of the composition.
+      if (r.width < 4 || r.height < 4 || r.top >= vh || r.bottom <= 0 || r.right <= 0 || r.left >= vw || el.closest('a[href^="#"]:not(:focus)')?.matches('.skip, .skip-link, [class*="skip"], .sr-only, .visually-hidden')) continue;
+      left = Math.min(left, r.left); right = Math.max(right, r.right);
+      top = Math.min(top, Math.max(0, r.top)); bottom = Math.max(bottom, Math.min(vh, r.bottom));
+      chars += text.length;
+    }
+    if (chars < 20 || right <= left) return;
+    // A form or tool beside the headline is the one case a split answers (heroes.md, H11).
+    const first = Array.from(document.querySelectorAll('form, [data-mock], [role="application"]')).some((el) => { const r = el.getBoundingClientRect(); return isVisible(el) && r.top < vh * 0.8 && r.bottom > 0 && r.height > 120; });
+    if (first) return;
+    const inLeft = right <= vw * 0.58, inRight = left >= vw * 0.42;
+    if (!inLeft && !inRight) return;
+    // A short caption low on a full picture is a cover, not a split: the words must stand as a column.
+    if (bottom - top < vh * 0.35) return;
+    const x0 = inLeft ? Math.max(right, vw * 0.5) : 0, x1 = inLeft ? vw : Math.min(left, vw * 0.5);
+    let covered = 0;
+    for (const el of Array.from(document.querySelectorAll('img, video, picture, canvas, svg, [style*="background-image"], [class]'))) {
+      if (inHeader(el) || !isVisible(el)) continue;
+      const tag = el.tagName.toLowerCase();
+      if (!['img', 'video', 'canvas', 'svg'].includes(tag) && !/url\(/.test(getComputedStyle(el).backgroundImage)) continue;
+      const r = el.getBoundingClientRect();
+      const w = Math.min(r.right, x1) - Math.max(r.left, x0), h = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (w > 120 && h > 120) covered = Math.max(covered, w * h);
+    }
+    dbg('hero-split text ' + Math.round(left) + '-' + Math.round(right) + ' picture ' + Math.round(covered));
+    if (covered >= (x1 - x0) * vh * 0.3) {
+      add('hero-split', 'P3', null, 'The first screen at ' + vw + 'px reads as a split: the words stand as a column in the ' + (inLeft ? 'left' : 'right') + ' half with a picture or drawing filling the other. ' +
+        'That is the opening every generated page falls into, and it is built only when the owner asked for it or a form or tool must sit beside the headline (heroes.md, H11). ' +
+        'Otherwise recompose: the words across or over the picture, above it, below it, or the picture as a band; fine to keep when the owner asked.');
+    }
+  });
+
+  // A stage pinned while a column of steps scrolls past it: the habit section.
+  rule('pinned-steps', () => {
+    if (vw < 1024 || !design) return;
+    for (const el of Array.from(document.querySelectorAll('body *'))) {
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'sticky' || inHeader(el) || el.closest('nav, aside, form, [data-mock]')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height < vh * 0.3 || r.width < vw * 0.2) continue;
+      let box: Element | null = el.parentElement;
+      while (box && box !== document.body && box.getBoundingClientRect().height < r.height + 4) box = box.parentElement;
+      if (!box || box === document.body) continue;
+      const travel = box.getBoundingClientRect().height - r.height;
+      if (travel < vh) continue;
+      add('pinned-steps', 'P3', el, 'A stage about ' + Math.round(r.height) + 'px tall stays pinned for about ' + Math.round(travel) + 'px of scrolling at ' + vw + 'px while steps pass beside or over it. ' +
+        'A pinned step sequence or scroll timeline is built only when the owner asked for one or the page is a showpiece (motion.md, M10); otherwise the same content is a plain row, a numbered list or one drawing that needs no pinning. Fine to keep when asked for.');
+      return;
+    }
+  });
+
   // Too many separate things on the first screen.
   rule('hero-crowded', () => {
     if (vw < 1280 || !design) return;

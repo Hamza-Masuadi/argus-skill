@@ -6,9 +6,9 @@ Read with `motion.md` and `craft.md`; their limits and safety rules hold here. N
 
 ## The principle
 
-**Made here means the one or two moments, not every section.** A page carries one idea; the moments (`ideas.md`) are where it gets rich, and those are drawn or built for this subject rather than taken whole from the kit. Everything else stays plain and well set, with the kit's supporting effects: hovers, reveals, timing, the reduced-motion and touch handling. A page where every section has its own drawn prop or trade costume has not been made bespoke; it has lost its product.
+**Made here means the one or two moments, not every section.** A page carries one idea; the moments (`ideas.md`) are where it gets rich, and those are drawn or built for this subject rather than taken whole from a library. Everything else stays plain and well set, with the supporting effects: hovers, reveals, timing, the reduced-motion and touch handling. A page where every section has its own drawn prop or trade costume has not been made bespoke; it has lost its product.
 
-The `svg` snippets (`assets/snippets/svg-*.html`) are techniques to redraw for a moment, not decorations to paste or slots to fill: use as many as the moments need, often one, sometimes none. Keep the mechanism; draw the subject's own thing. Why: the same few kit moments on every site make sites look generated, and so does a prop on every section.
+The drawn effects in `effects.md` are techniques for a moment, not decorations to paste or slots to fill: use as many as the moments need, often one, sometimes none. Draw the subject's own thing. Why: the same few moments on every site make sites look generated, and so does a prop on every section.
 
 ## Drawing for the subject
 
@@ -19,7 +19,7 @@ The `svg` snippets (`assets/snippets/svg-*.html`) are techniques to redraw for a
 - One stroke width, one `stroke-linecap` and `stroke-linejoin` (round or square, not both) across every drawing on the page.
 - A small palette from the page's tokens (`currentColor` and one or two roles); no new colours.
 - Size the `viewBox` to the drawing and set stroke widths in its units.
-- **Never put `vector-effect: non-scaling-stroke` on a path drawn with `pathLength` dashes**: the dash lengths stop matching and the line will not draw (a test enforces this in the snippets). Use one or the other on a path.
+- **Never put `vector-effect: non-scaling-stroke` on a path drawn with `pathLength` dashes**: the dash lengths stop matching and the line will not draw. Use one or the other on a path.
 - Write paths by hand or tidy them: whole numbers, no editor cruft, `fill: none` set once.
 
 ## Animating SVG

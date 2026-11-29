@@ -33,7 +33,7 @@ Build against names, not raw values, so the page inherits one system and the nex
 | Accent and status | `accent`, `accent-press`, `accent-on-ink`; `success`, `warning`, `danger`, each with a readable text pairing |
 | Type | `font-display`, `font-body`, `font-data` only if figures align; sizes `fs-hero` to `fs-label` (`type.md`, T12) |
 | Space and shape | the space scale (`layout.md`, L6); `radius-control`, `radius-surface`, `radius-frame` if the subject gives one |
-| Depth and motion | `shadow-mid`, `shadow-high` where depth helps; the names in `assets/snippets/motion-tokens.css` |
+| Depth and motion | `shadow-mid`, `shadow-high` where depth helps; the names in `assets/motion-tokens.css` |
 
 **C8. Tokens in OKLCH, fallbacks first, derived roles after:**
 

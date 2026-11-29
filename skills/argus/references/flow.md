@@ -10,11 +10,11 @@ For new Persuade and Read pages, opened at the section plan (`build.md`). The us
 
 **The ground carries the thread.** Keep one ground the whole way down, or change it deliberately by chapter (a dark band for the proof, a tint for the prices). Check text contrast on every ground. Alternating plain and tint bands for no reason read as separate blocks.
 
-The snippet `scroll-ground-shift.html` eases the ground from chapter to chapter.
+A ground shift (`effects.md`) eases the ground from chapter to chapter.
 
 **A thread.** One motif from the first screen runs through, in any kind of direction: a shape from the subject in drawings, rules and marks; the product photographed again in use; an object that changes state section by section (an order moving from placed to packed to sent).
 
-**Section variety.** No two neighbouring sections share a layout. Name each section's layout in the section plan, from the dealt sections (`deal.js list sections`) or this list:
+**Section variety.** Plan the page's volume first (`compose.md`, "Down the page"): loud, quiet and dense in a run, written in the section plan. No two neighbouring sections share a layout. Name each section's layout from the dealt sections (`deal.js list sections`) or this list:
 
 - full-bleed picture with text on its calm area
 - a drawing made for the subject, labelled (`bespoke.md`)
@@ -25,8 +25,8 @@ The snippet `scroll-ground-shift.html` eases the ground from chapter to chapter.
 - quote set large
 - working device (the product or the kit object, live)
 - table, index or price board, rows split by rules
-- text beside a photograph
-- sticky side with a scrolling list, where each step changes what is pinned
+- text beside a photograph (below the first screen, and not section after section)
+- sticky side with a scrolling list, where each step changes what is pinned (only when the owner asked for one, or a showpiece: `motion.md`, M10)
 
 Each is one option, chosen for the content's shape (`ideas.md`, "The habit check"); none is the safe default. "Heading left, paragraph right" is used at most once on a page; a run of consistent ruled sections is fine when chosen.
 

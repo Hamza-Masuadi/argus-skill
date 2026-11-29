@@ -11,10 +11,12 @@ Start only once the first screen, built alone, has passed its bar (`first-screen
 Before building, write one row per section:
 
 ```
-Section | Answers | Its one thing (kit) | Layout | Words | Motion
+Section | Answers | Its one thing (kit) | Volume | Layout | Words | Motion
 ```
 
-- **The plan makes the whole argument**, in the order in `convert.md`, "The order of the argument", with proof and the answered objections beside the claims they support. The last section returns to the opening picture or motif, with the action.
+- **Volume first** (`compose.md`, "Down the page"): mark each row loud, quiet or dense; no three neighbours alike.
+- **A picture-led page plans its pictures here** (`compose.md`, "pictures keep the page"): the Layout cell of each picture section names the photograph, its crop and the share of the screen it takes; add the shares up before building, and replan if they come to under half the page below the first screen.
+- **The plan makes the whole argument**, in the order in `convert.md`, "The order of the argument", with proof and the answered objections beside the claims they support.
 - **One idea, one or two moments** (`ideas.md`). The plan marks the moments; every other section is well set in the first screen's type, colour and spacing. A ruled list, a clear price table or a calm FAQ is a right answer; a costume per section is a fault.
 - **Layouts are named and neighbours differ**, chosen by the content's shape from the dealt sections and `flow.md`.
 - **The frame does not compete.** Navigation, buttons and body text serve; colour, material, detail and motion go where the eye is meant to stop. That is not a rule for a pale or sparse page: a page may be dense, dark or saturated, as long as the moments lead.
@@ -24,7 +26,7 @@ Section | Answers | Its one thing (kit) | Layout | Words | Motion
 
 ## The motion plan
 
-Written now, by you, in `run.md`; nothing is dealt. **Name the level the owner chose** (`showpiece.md`, "Pick the level"): **still**, **moment** or **showpiece**. Unless still, the plan has the baseline, one line each (`motion.md`, "How much"): the first screen's arrival; the reveals, varied by content (a picture opens, a list steps in, a rule draws, a drawing completes), never one fade-up everywhere; the hover, focus and press of every kind of control, each showing or changing something; and the page's choreographed moment, tied to its idea and made for this subject (`bespoke.md`). Mechanics come from the snippet gallery (`assets/snippets/index.html`) or a starter (`assets/showpiece/`). A quiet direction moves less at once and more softly; it still moves. Nothing moving crosses content, and reduced motion gets finished static states. If the owner chose still, set `data-argus-motion="still"` on `<html>`.
+Written now, by you, in `run.md`; nothing is dealt. **Name the level the owner chose** (`showpiece.md`, "Pick the level"): **still**, **moment** or **showpiece**. Unless still, the plan has the baseline, one line each (`motion.md`, "How much"): the first screen's arrival; the reveals, varied by content (a picture opens, a list steps in, a rule draws, a drawing completes), never one fade-up everywhere; the hover, focus and press of every kind of control, each showing or changing something; and the page's choreographed moment, tied to its idea and made for this subject (`bespoke.md`). Effects are chosen from `effects.md` and made for the project's stack; a showpiece scene starts from a starter (`assets/showpiece/`). A quiet direction moves less at once and more softly; it still moves. Nothing moving crosses content, and reduced motion gets finished static states. If the owner chose still, set `data-argus-motion="still"` on `<html>`.
 
 A **showpiece** plan also lists, one line each and each from its starter: the scenes (one to three, with their beats), the preloader (or why none), the page transitions, the one WebGL layer (or none) and the toy (or none), with the floor and budget in `showpiece.md`, "The floor holds at both levels".
 
@@ -62,4 +64,4 @@ After the loop: complete `DESIGN.md` with what was built (final tokens and value
 
 - **Whole**: `finish.md`, at the finishing pass; `showpiece.md`, for a showpiece.
 - **In part**: `showpiece.md`, "Pick the level", for every page; `composure.md`, at the section plan, the sections it names; `flow.md`, "Section variety" and "The scroll test"; `layout.md`, "Space" and "Sections"; `motion.md`, "How much" and "Choosing"; `bespoke.md`, for the moments; `pictures.md`, "Delivery"; `verify.md`, "A round"; `convert.md`, "The content pass"; `faults.md`; `craft.md`, "The header and the footer".
-- **Query**: `deal.js show <id>` and `deal.js list sections --tag <x>`; `assets/snippets/index.html`.
+- **Query**: `deal.js show <id>` and `deal.js list sections --tag <x>`.

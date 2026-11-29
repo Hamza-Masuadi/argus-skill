@@ -69,7 +69,7 @@ The browser starts with software WebGL allowed; if WebGL is still missing, a not
 
 ## The checker
 
-`check.js` runs inside a rendered page; `shot.js --check` runs it for you at each width (`npx argus-skill check <url>` does the same). With a browser tool, evaluate the file's text in the page. `node "<skill>/scripts/rules.js"` lists them with their tiers: 91 checker rules and 32 source rules, 123 in all, 33 of them floor rules.
+`check.js` runs inside a rendered page; `shot.js --check` runs it for you at each width (`npx argus-skill check <url>` does the same). With a browser tool, evaluate the file's text in the page. `node "<skill>/scripts/rules.js"` lists them with their tiers: 93 checker rules and 32 source rules, 125 in all, 33 of them floor rules.
 
 - **Floor rules** (every P0 and P1, and text under 12px) are never waived, in any style: contrast, sideways overflow, collapsed columns, covered content, text running into text or a drawn line (`text-collision`), a canvas over a picture showing nothing (`blank-canvas`), clipped text, missing names and labels, missing alt, blocked zoom, a form that opens an email client, motion with no reduced-motion rule, endless motion or video with no pause. Fix them, or show the finding is a false alarm.
 - **Advisory rules** (P2, P3 and tells) are prompts to look: fix what is cheap and wrong; keep what was chosen, with its reason in the report. The flow and composure prompts (`blank-band`, `repeated-layout`, `lopsided-section`, `narrow-content`, `hero-crowded`, `hero-wordy`) are settled by looking; each message says when it is fine.

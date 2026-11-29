@@ -117,6 +117,7 @@
 
   const VIEWS = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
   const TAGS = { wildcard: "Wildcard", pick: "Argus's pick" };
+  // A direction with "image" instead of "file" is a generated sketch of its first screen, shown as a picture.
   const grid = document.getElementById("grid");
   const statusLine = document.getElementById("status");
   const fallback = document.getElementById("fallback");
@@ -185,10 +186,14 @@
   function label(i) { return "direction " + letter(i) + (items[i].name ? ', "' + items[i].name + '"' : ""); }
 
   function normalise(list) {
-    return list.filter(function (d) { return d && typeof d.file === "string" && d.file.trim(); }).map(function (d) {
+    return list.filter(function (d) { return d && ((typeof d.file === "string" && d.file.trim()) || (typeof d.image === "string" && d.image.trim())); }).map(function (d) {
+      const image = typeof d.image === "string" ? d.image.trim() : "";
+      const file = typeof d.file === "string" && d.file.trim() ? d.file.trim() : image;
       return {
-        file: d.file.trim(),
-        name: typeof d.name === "string" && d.name.trim() ? d.name.trim() : d.file.trim(),
+        file: file,
+        image: image,
+        remembered: typeof d.remembered === "string" ? d.remembered : "",
+        name: typeof d.name === "string" && d.name.trim() ? d.name.trim() : file,
         idea: typeof d.idea === "string" ? d.idea : "",
         palette: Array.isArray(d.palette) ? d.palette.filter(function (c) { return typeof c === "string" && CSS.supports("color", c); }) : [],
         type: typeof d.type === "string" ? d.type : "",
@@ -282,6 +287,7 @@
   function fit(card) {
     const box = card.querySelector(".preview");
     const screen = box.querySelector(".screen");
+    if (!screen) return; // a sketch: a picture at its own shape
     const frame = screen.querySelector("iframe");
     const v = VIEWS[view];
     const avail = box.clientWidth;
@@ -339,7 +345,14 @@
       const h = el("h2", null, d.name);
       h.id = "name-" + i;
       body.appendChild(h);
+      if (d.image) tagrow.appendChild(el("span", "tag", "Sketch"));
       if (d.idea) body.appendChild(el("p", "idea", d.idea));
+      if (d.remembered) {
+        const p = el("p", "meta");
+        p.appendChild(el("strong", null, "Remembered for "));
+        p.appendChild(document.createTextNode(d.remembered));
+        body.appendChild(p);
+      }
       if (d.palette.length) {
         const ul = el("ul", "swatches");
         ul.setAttribute("aria-label", "Palette");
@@ -406,6 +419,20 @@
       grid.appendChild(card);
       fit(card);
       if (observer) observer.observe(box);
+      if (d.image) {
+        // A sketch: the picture fills the preview at its own shape; nothing is framed.
+        const img = new Image();
+        img.alt = "Sketch of direction " + letter(i) + ": " + d.name;
+        img.style.cssText = "display:block;width:100%;height:auto";
+        img.addEventListener("error", function () { missing(box, [d.image]); });
+        img.src = d.image;
+        open.href = d.image;
+        if (observer) observer.unobserve(box);
+        box.innerHTML = "";
+        box.style.height = "auto";
+        box.appendChild(img);
+        return;
+      }
       firstThatLoads(tried).then(function (url) {
         if (!url) return missing(box, tried);
         open.href = url;
