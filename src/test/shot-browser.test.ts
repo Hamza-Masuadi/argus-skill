@@ -14,9 +14,9 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { findBrowser, decodePng } from '../scripts/shot';
+import { findBrowser, decodePng, notFoundNote } from '../scripts/shot';
 
 const root = path.join(__dirname, '..', '..');
 const shot = path.join(root, 'skills', 'argus', 'scripts', 'shot.js');
@@ -294,6 +294,22 @@ test('--tap text= prefers whole words and exact text over a contained letter, so
   assert.match(s.out, /p#pressed "Pressed menu-link"/);
 });
 
+test('--tap text= finds a summary whose text is in a child span, and taps a target already on screen without scrolling', { skip }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-summary-'));
+  try {
+    const file = path.join(dir, 'page.html');
+    fs.writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pinned</title><link rel="icon" href="data:,">
+<style>body{margin:0;font:18px/1.5 system-ui,sans-serif}.scene{height:3000px}.pin{position:sticky;top:0;height:100vh}summary{padding:12px}#pressed{font-size:9px}</style></head>
+<body><div class="scene"><div class="pin"><h1>A pinned scene</h1><details><summary><span class="label">Read the whole story</span></summary><p>More.</p></details><p id="pressed">Not pressed yet</p></div></div>
+<script>document.querySelector('summary').addEventListener('click', () => { document.getElementById('pressed').textContent = 'Pressed at scroll ' + Math.round(scrollY); });</script></body></html>`);
+    const r = run(file, '--check', '--no-shots', '--widths', '1440', '--tap', 'text=Read the whole story');
+    assert.match(r.out, /^Tapped at 1440px: text=Read the whole story$/m, r.out);
+    assert.match(r.out, /p#pressed "Pressed at scroll 0"/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('contrast skips text under a blend mode, noting it as not measurable, and still reports plain faint text', { skip }, () => {
   const { out } = run(fixture('blend-headline.html'), '--check', '--no-shots', '--widths', '1440');
   assert.deepEqual(lines(out, 'contrast').filter((l) => l.includes('h1#flip')), []);
@@ -330,4 +346,37 @@ test('--full shows a scroll-driven reveal finished, and writes the slices joined
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a server\'s own 404 page is named as such, with the site\'s 404.html to open directly', { skip }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-404-'));
+  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html lang="en"><head><title>Harbour</title></head><body><h1>Harbour</h1></body></html>');
+  fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><html lang="en"><head><title>Page not found - Harbour</title></head><body><h1>Lost?</h1></body></html>');
+  // Like python3 -m http.server: files as they are, and its own error page for anything missing.
+  const serve = `const http=require('http'),fs=require('fs'),path=require('path');const root=${JSON.stringify(dir)};
+const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0])==='/'?'index.html':decodeURIComponent(q.url.split('?')[0]));
+if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync(f));}
+else if(q.url==='/custom-missing'){r.writeHead(404,{'content-type':'text/html'});r.end(fs.readFileSync(path.join(root,'404.html')));}
+else{r.writeHead(404,{'content-type':'text/html'});r.end('<!DOCTYPE HTML><html><head><title>Error response</title></head><body><h1>Error response</h1><p>Error code: 404</p></body></html>');}});
+s.listen(0,'127.0.0.1',()=>console.log(s.address().port));`;
+  const server = spawn(process.execPath, ['-e', serve], { stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const port = await new Promise<number>((resolve, reject) => {
+      server.stdout.once('data', (d: Buffer) => resolve(Number(String(d).trim())));
+      server.once('exit', () => reject(new Error('the test server stopped')));
+    });
+    const shotAt = (p: string): string => spawnSync(process.execPath, [shot, `http://127.0.0.1:${port}${p}`, '--widths', '1440', '--out', path.join(dir, 'out')], { cwd: dir, encoding: 'utf8', timeout: 120000 }).stdout;
+    const out = shotAt('/404');
+    assert.match(out, /note: The server answered 404 for \/404 with its own error page \("Error response"\).*open.*node shot\.js 404\.html/);
+    // A host that serves the site's 404.html for a missing address: nothing to say.
+    assert.doesNotMatch(shotAt('/custom-missing'), /answered 404/);
+    // A page that is there: nothing to say.
+    assert.doesNotMatch(shotAt('/'), /answered 404/);
+  } finally {
+    server.kill();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(notFoundNote('file:///x/404', 404, ''), null);
+  assert.equal(notFoundNote('http://127.0.0.1:1/a', 200, ''), null);
+  assert.match(notFoundNote('http://127.0.0.1:1/nothing-here', 404, 'Error response', os.tmpdir()) ?? '', /open its file directly/);
 });

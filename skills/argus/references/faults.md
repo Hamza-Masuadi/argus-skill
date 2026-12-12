@@ -44,6 +44,7 @@ Mostly in work that read as correct in code. Look for these on the captures.
 - Proof far from its claim, or written by Argus; a vague or changing action label; prices without their fees.
 - Sample labels scattered beside figures and photographs instead of one footer line.
 - A half-empty screen with nothing strong in it, or a thin strip for an ending.
+- A product on the first screen that looks usable but is not, with the working one further down: the same thing twice. Show the real one at a size that works, or one honest piece of it working and the tool one scroll down.
 - The form small beside a huge headline; the action a jump link to a form far below.
 - Chosen depth stripped: a glow, gradient or texture the direction chose, removed as if it were a default.
 

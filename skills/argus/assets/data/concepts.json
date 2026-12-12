@@ -1,5 +1,5 @@
 {
-  "about": "Whole-site looks taken from real, admired websites (research/real-sites, 108 sites looked at in November 2026): what the site is built around and what a visitor would remember. seen names sites that are built this way; picked marks one an owner chose in testing. Dealt at random by deal.js, filtered by the business; always made from the business's own things, never copied from a site named here. family groups looks that would read alike, so one set never holds two of a family. suits/avoid/only use sector words (care, professional, software, hospitality, food, maker, shop, studio, trades, culture, learning, outdoor) or any. needs: photographs. loud: never with a calm tone. ground and voice, where the look fixes them: the ground families (light, mid, dark, colour) and the heading voice (serif or sans) the dealer leans to.",
+  "about": "Whole-site looks taken from real, admired websites (research/real-sites, 108 sites looked at in November 2026): what the site is built around and what a visitor would remember. seen names sites that are built this way; picked marks one an owner chose in testing. Dealt at random by deal.js, filtered by the business; always made from the business's own things, never copied from a site named here. family groups looks that would read alike, so one set never holds two of a family. suits/avoid/only use sector words (care, professional, software, hospitality, food, maker, shop, studio, trades, culture, learning, outdoor) or any. needs: photographs. loud: never with a calm tone. ground and voice, where the look fixes them: the ground families (light, mid, dark, colour) and the heading voice (serif or sans) the dealer leans to. firstScreen, where the leads field cannot say it: type (no picture on the first screen: never dealt with a hero that shows a photograph, artwork or drawing) or picture (the first screen needs a picture: never dealt with a picture-free hero); a concept that leads with a picture needs one without saying so. onPicture: whether the concept may open on a hero whose one picture fills the whole first screen with the words on it; absent, only a concept that needs a picture may, so a look led by type, flat colour, a list or an object never gets one. true marks a look that keeps its idea on such a picture (a heading voice, a header detail, an ending); false marks one that needs a picture but not one filling the screen. colourNote: how the look's several colours, or its committed ground, relate as one set (colour.md, C23). prices: the first screen leads with a price list, an offer table or a figure; at most one direction in a set leads that way. needs: artwork means drawn or generated artwork made for the business (dealt only with --picture artwork or --needs illustration). weight: the display weight range the look asks for (a light or regular look, never bold); the dealer prints it in place of the pairing's weight and prefers a display face that can be set that light.",
   "concepts": [
     {
       "id": "place-full-bleed",
@@ -56,7 +56,11 @@
       "needs": [
         "photographs"
       ],
-      "voice": "serif"
+      "voice": "serif",
+      "weight": [
+        300,
+        400
+      ]
     },
     {
       "id": "headline-then-room",
@@ -67,7 +71,7 @@
         "minimal",
         "picture-led"
       ],
-      "idea": "On a warm off-white ground, a centred serif headline with one italic word, two pill actions and one quiet line of proof. A wide photograph of the business's own room, with rounded corners, starts just above the fold.",
+      "idea": "On a warm off-white ground, a centred serif headline, two pill actions and one quiet line of proof. A wide photograph of the business's own room, with rounded corners, starts just above the fold.",
       "signature": "the calm headline over their real room",
       "suits": [
         "care",
@@ -88,7 +92,9 @@
       "ground": [
         "light"
       ],
-      "voice": "serif"
+      "voice": "serif",
+      "firstScreen": "picture",
+      "onPicture": false
     },
     {
       "id": "rooms-are-the-page",
@@ -259,7 +265,7 @@
       "kinds": [
         "picture-led"
       ],
-      "idea": "Styled but unposed photographs of real patients, guests or staff lead, never stock smiles. A serif headline with one word in a rust or coloured italic; three facts in small type along the foot of the first screen.",
+      "idea": "Styled but unposed photographs of real patients, guests or staff lead, never stock smiles. A plain serif headline; three facts in small type along the foot of the first screen.",
       "signature": "the people looked real",
       "suits": [
         "care",
@@ -319,6 +325,7 @@
       ],
       "idea": "Each section is filled edge to edge with one strong flat colour from a small set, with large type on it and photographs or line drawings set straight onto the colour.",
       "signature": "the blocks of colour",
+      "colourNote": "One family at two or three lightness steps of one hue, or near hues at one chroma, plus at most one contrast section; photographs on each colour take one grade that leans toward it (colour.md, C23).",
       "suits": [
         "food",
         "hospitality",
@@ -349,6 +356,7 @@
       ],
       "idea": "The whole site sits on one committed colour that is not white or cream (blush pink, ochre, deep green), with a large serif and almost nothing else coloured.",
       "signature": "the colour of the whole site",
+      "colourNote": "The ground is the dominant colour and carries body text at 4.5:1; the ink and accent relate to it by hue or lightness, never a second strong hue at equal weight (colour.md, C23).",
       "suits": [
         "care",
         "food",
@@ -408,8 +416,8 @@
       "kinds": [
         "minimal"
       ],
-      "idea": "A warm cream or bone ground with near-black type and a single accent colour used on one or two things only: the main button and one italic word.",
-      "signature": "the one coloured word",
+      "idea": "A warm cream or bone ground with near-black type and a single accent colour used on one or two things only: the main button and one mark that returns (a rule, a numeral, the logo).",
+      "signature": "the one accent, used sparingly",
       "suits": [
         "care",
         "professional",
@@ -439,6 +447,7 @@
       ],
       "idea": "The page changes ground in full-width bands as chapters: cream, then near-black, then one bright colour, then black. No cards; each band holds one idea.",
       "signature": "the changes of colour",
+      "colourNote": "The bright band is the one strong hue; the other bands are light and dark neutrals leaning toward it, so the chapters read as one set (colour.md, C23).",
       "suits": [
         "software",
         "shop",
@@ -465,6 +474,7 @@
       ],
       "idea": "The first screen is a full photograph; everything after it sits on one deep colour taken from that photograph, with light type.",
       "signature": "the photograph opening into the dark",
+      "colourNote": "The deep colour is the photograph's own darkest large area; an accent on it relates to that hue, or is the photograph's one contrast colour used small (colour.md, C23).",
       "suits": [
         "professional",
         "software",
@@ -496,6 +506,7 @@
       ],
       "idea": "No picture on the first screen: a poster of type on a coloured, slightly grained ground, the lines set large and tight, with the action as one plain line.",
       "signature": "the poster",
+      "colourNote": "One ground colour, with the ink and the action related to it by lightness; a second hue, if any, stays small (colour.md, C23).",
       "suits": [
         "care",
         "studio",
@@ -513,7 +524,8 @@
       "ground": [
         "colour",
         "mid"
-      ]
+      ],
+      "firstScreen": "type"
     },
     {
       "id": "giant-cropped-type",
@@ -566,59 +578,10 @@
         "Locomotive",
         "Signal-A"
       ],
-      "voice": "sans"
-    },
-    {
-      "id": "one-italic-word",
-      "name": "One italic word",
-      "family": "type",
-      "leads": "words",
-      "kinds": [
-        "minimal",
-        "picture-led"
-      ],
-      "idea": "Every heading on the site is the same serif with exactly one word in italic or in the accent colour: one voice held from the first screen to the last.",
-      "signature": "the italic word in every heading",
-      "suits": [
-        "care",
-        "professional",
-        "hospitality",
-        "food",
-        "learning",
-        "maker"
-      ],
-      "seen": [
-        "Dentologie",
-        "Function",
-        "Neko",
-        "Mont Rural"
-      ],
-      "voice": "serif"
-    },
-    {
-      "id": "two-faces-one-line",
-      "name": "Two typefaces in one line",
-      "family": "type",
-      "leads": "words",
-      "kinds": [
-        "expressive",
-        "minimal"
-      ],
-      "idea": "Headlines mix a firm sans with a thin italic serif or a hand script for one or two words, the same way each time.",
-      "signature": "the mixed lettering",
-      "suits": [
-        "food",
-        "hospitality",
-        "studio",
-        "shop",
-        "maker",
-        "culture"
-      ],
-      "seen": [
-        "Oimachi",
-        "Vander",
-        "Terreno",
-        "TÒPAS"
+      "voice": "sans",
+      "weight": [
+        300,
+        400
       ]
     },
     {
@@ -675,7 +638,8 @@
       "ground": [
         "light"
       ],
-      "voice": "serif"
+      "voice": "serif",
+      "prices": true
     },
     {
       "id": "facts-as-a-block",
@@ -702,7 +666,8 @@
         "Pophams",
         "Tartine",
         "Heath Ceramics"
-      ]
+      ],
+      "prices": true
     },
     {
       "id": "one-motif",
@@ -755,7 +720,10 @@
         "Coquelicots",
         "St. JOHN"
       ],
-      "beside": true
+      "beside": true,
+      "needs": [
+        "artwork"
+      ]
     },
     {
       "id": "small-instruments",
@@ -780,7 +748,8 @@
         "Signal-A",
         "Obys",
         "Gil Huybrecht"
-      ]
+      ],
+      "onPicture": true
     },
     {
       "id": "name-returns-huge",
@@ -805,7 +774,8 @@
         "Bulletproof",
         "Our Legacy",
         "Lune"
-      ]
+      ],
+      "onPicture": true
     },
     {
       "id": "address-as-ending",
@@ -828,7 +798,8 @@
       "seen": [
         "Locomotive",
         "Septime"
-      ]
+      ],
+      "onPicture": true
     },
     {
       "id": "loose-collage",
@@ -916,7 +887,9 @@
         "Dialed",
         "Vonder",
         "Cowboy"
-      ]
+      ],
+      "firstScreen": "picture",
+      "onPicture": false
     },
     {
       "id": "packshots-on-colour",
@@ -929,6 +902,7 @@
       ],
       "idea": "Products are shown as clean packshots set straight onto full bands of strong colour, with a characterful serif or rounded voice and short, funny copy.",
       "signature": "the products on bright colour",
+      "colourNote": "The bands are one family at a shared chroma on a lightness ladder, with at most one contrast band, each checked against the packshot set on it (colour.md, C23).",
       "suits": [
         "shop",
         "food",
@@ -943,7 +917,9 @@
       "avoid": [
         "care",
         "professional"
-      ]
+      ],
+      "firstScreen": "picture",
+      "onPicture": false
     },
     {
       "id": "app-window",
@@ -972,7 +948,9 @@
         "light",
         "dark"
       ],
-      "voice": "sans"
+      "voice": "sans",
+      "firstScreen": "picture",
+      "onPicture": false
     },
     {
       "id": "pieces-of-the-interface",
@@ -1009,6 +987,7 @@
       ],
       "idea": "A software product presented like a magazine: a serif headline on cream, the app window as an inset picture, and bands of strong colour further down.",
       "signature": "software that felt warm",
+      "colourNote": "The bands of strong colour are one hue at two lightness steps or near hues at one chroma, related to the accent, never several equal primaries (colour.md, C23).",
       "suits": [
         "software"
       ],
@@ -1063,7 +1042,13 @@
         "outdoor"
       ],
       "seen": [],
-      "picked": true
+      "picked": true,
+      "firstScreen": "picture",
+      "prices": true,
+      "needs": [
+        "artwork"
+      ],
+      "onPicture": false
     },
     {
       "id": "facts-at-the-foot",

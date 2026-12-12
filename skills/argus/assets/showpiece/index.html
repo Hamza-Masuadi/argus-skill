@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argus showpiece starters</title>
-<meta name="description" content="Nine tested starters for choreographed motion: smooth scroll, pinned scenes, split text, preloader, page transitions, WebGL pictures, shader grounds, a horizontal gallery, kinetic type and one toy.">
+<meta name="description" content="Ten tested starters for choreographed motion: smooth scroll, pinned scenes (with or without a library), split text, preloader, page transitions, WebGL pictures, shader grounds, a horizontal gallery, kinetic type and one toy.">
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; background: #fafaf8; color: #1b1b1a; font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -37,6 +37,7 @@ a { color: inherit; text-underline-offset: .2em; }
     <thead><tr><th>Starter</th><th>What it does</th><th>Level</th><th>Needs</th></tr></thead>
     <tbody>
       <tr><td><a href="smooth-scroll-scene.html">smooth-scroll-scene</a></td><td>Lenis on GSAP's ticker, one pinned scene in three beats</td><td>showpiece (scene alone: moment)</td><td>Lenis (vendored), GSAP + ScrollTrigger (CDN)</td></tr>
+      <tr><td><a href="sticky-scene.html">sticky-scene</a></td><td>One pinned scene with no library: a sticky stage and one scroll progress value as a CSS property</td><td>moment or showpiece</td><td>nothing</td></tr>
       <tr><td><a href="split-headline.html">split-headline</a></td><td>Line-masked headline reveal with an overlapping arrival</td><td>moment or showpiece</td><td>GSAP + SplitText (CDN)</td></tr>
       <tr><td><a href="preloader.html">preloader</a></td><td>Waits for fonts and the hero picture (3s cap), hands off into the hero</td><td>showpiece</td><td>GSAP (CDN)</td></tr>
       <tr><td><a href="transition.html">transition</a> + <a href="transition-project.html">project</a></td><td>Cross-document view transition with a shared picture</td><td>showpiece (shared picture alone: moment)</td><td>nothing; serve over http</td></tr>

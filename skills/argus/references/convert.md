@@ -7,7 +7,7 @@ For Persuade pages. A page converts when a stranger understands the offer at onc
 The headline and the subhead together say three things: what this is, for whom or where, and the outcome the visitor gets. A visitor gives a new page a few seconds, and one who cannot say what it is leaves.
 
 - **Clarity beats cleverness.** A belief line may be the headline only if the subhead names the category and the place or audience in its first five words ("Piano tuning across Bristol, ..."). Otherwise the headline names the thing: a line the visitor has to decode costs the seconds the page has.
-- **The "only we" test.** Could a rival put their name on the claim unchanged? Add the specific: the price, the place, the hour, the rule or the number only they have. This is the swap test (`first-screen.md`, the bar) applied to each sentence.
+- **The "only we" test.** Could a rival put their name on the claim unchanged? Add the specific: the price, the place, the hour, the rule or the number only they have.
 
 ## Words
 
@@ -18,12 +18,10 @@ The headline and the subhead together say three things: what this is, for whom o
 
 ## Proof
 
-Proof makes a claim believable. It is asked for in the question message (`ask.md`, question 4): the rating and number of reviews, three to five real reviews word for word with first name and date, years trading and customers or jobs served, accreditations or registrations, guarantees and policies, press, and named staff.
+Proof makes a claim believable; it is asked for in the question message, never written.
 
 - **Beside the claim it supports.** Proof works where the doubt arises: the review about speed beside the speed claim, the guarantee under the price. A band of testimonials far from any claim does less.
-- **On the first screen, one proof line near the action is the default** (the rating and its count, say), when the owner gave proof; on a full-bleed picture opening it may sit just below the fold. Quotes, counts, a second rating and second links go below (`first-screen.md`).
 - **Connective detail** (a qualification, a schedule) comes from the owner too, or is a marked stand-in: an invented detail is as false as an invented review.
-- **Never write a quote, rating, count or statistic the owner did not give**, for a real business.
 - **When a real business has given none**, use proof true by construction (a stated policy, a published price, the product working on a real example) or omit it; never "reviews coming soon". List what to collect under "Before launch".
 - **An invented demo business**, all sample data, may carry sample reviews and figures so the design can be judged with them in place, said once in the footer. Never on a page for a real business, even as a placeholder: placeholders ship.
 
@@ -32,7 +30,7 @@ Proof makes a claim believable. It is asked for in the question message (`ask.md
 Name the top three reasons this visitor would not act, from the answers or inferred from the kind of business: a price surprise, discomfort, time, lock-in, the safety of their money or data, "will it work for me?". Answer each in two places:
 
 - **In the sentence beside the claim**: "[claim], even if [objection]". "A fixed price before we start, even if the job takes longer." "Cancel any time, even in the first month."
-- **In a short questions block near the action**: three to six questions in the visitor's words, each answered in one or two plain sentences, open or in plain disclosure rows, beside a side that carries something, or full width (`flow.md`).
+- **In a short questions block near the action**: three to six questions in the visitor's words, each answered in one or two plain sentences, open or in plain disclosure rows.
 
 ## The action
 
@@ -46,12 +44,11 @@ Name the top three reasons this visitor would not act, from the answers or infer
 - **Show the total**, every mandatory fee in it. A fee that appears only at checkout is unlawful in several places and costs trust everywhere.
 - **A "was" price needs a real earlier price** the business actually charged.
 - Where the price depends on the job, show how it is worked out and a real starting price or range, not "Get a quote" alone.
-
 - **Urgency is true and live** ("only 2 left" from the real system) or absent; no pre-ticked extras, no confirm-shaming, no cancellation harder than signing up.
 
 ## The order of the argument
 
-This is the one order of the page, used by the section plan (`build.md`). A default, to adapt:
+The order of the visitor's questions, used by the section plan; not a template of sections. Several answers can share a section, and the kit's idea carries each one. A default, to adapt:
 
 1. The offer and the action.
 2. Proof.
@@ -64,17 +61,13 @@ This is the one order of the page, used by the section plan (`build.md`). A defa
 
 Adapt it to how much the visitor already knows: those comparing get the offer and the price sooner, on a shorter page; those who do not yet see the problem get the problem first, in their words, on a longer page. Echo the wording of where they came from (a search, an ad) in the headline.
 
-This is the order of the visitor's questions, not a template of sections. Several answers can share a section, and the kit's idea carries each one (`build.md`).
-
 ## The content pass
 
-Before the reviewer sees a Persuade page, go through this list from the rendered page, and fix what fails in the same round:
+Before the reviewer sees a Persuade page, check the rendered page against this card, and fix what fails in the same round:
 
-- A stranger can say, after five seconds, what it is, for whom or where, and the outcome.
+- After five seconds, a stranger can say what it is, for whom or where, and the outcome.
 - Every claim has its proof beside it, or is cut.
-- Three objections are answered, beside their claims and in the questions block; nothing on this list was cut to save words, only moved into a table or disclosure.
-- There is one action, in the same words everywhere, with its reassurance line under it; the owner's proof, if any, is near it.
+- Three objections are answered, beside their claims and in the questions block; none was cut to save words.
+- One action, the same words everywhere, its reassurance line under it, the owner's proof (if any) near it.
 - Every price is the total, with its condition.
-- Nothing is invented for a real business: every quote, rating, count, figure and connective detail (a qualification, a schedule) came from the owner or is a marked stand-in, and what is missing is listed under "Before launch".
-
-
+- Every quote, rating, count, figure and connective detail came from the owner or is a marked stand-in; what is missing is listed under "Before launch".

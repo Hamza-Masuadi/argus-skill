@@ -27,7 +27,7 @@ For Persuade and Read pages (tools: `product.md`). Continuity, density and the f
 
 At most three widths a page: prose, content or wide, full. Why: few repeated x-positions make a page read as designed.
 
-**L2. Inside content, a 12-column grid,** `grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px)`, items on shared column lines, positions repeating row to row (a product's picture, name and buy button in the same places). Why: repetition makes rows a grid.
+**L2. Inside content, a 12-column grid,** `grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px)`, items on shared column lines, positions repeating row to row (a product's picture, name and buy button in the same places); a count that leaves one item alone on the last row is changed, or that item spans (`grid-orphan`). Why: repetition makes rows a grid.
 
 **L3. Align across rows with subgrid:** `.item { grid-row: span 3; display: grid; grid-template-rows: subgrid; }`. Why: titles and prices line up across a row.
 
@@ -53,7 +53,7 @@ Why: rhythm needs contrast in space, not a uniform 80px.
 
 **L7. Section padding 64-96px; a breath section of up to about 240px is an option** where one strong statement, figure or picture needs room. A full-screen picture or drawing replaces the padding, edge to edge. Why: varied space paces a long page.
 
-**L8. Sections separate by space, a change of layout or ground, or a rule and air** (a 1px ink line at 15% spanning `wide`). Space inside a group is smaller than between groups, more above a heading than below. Why: grouping by space is what makes a page scannable.
+**L8. Sections separate by space, a change of layout or ground, or a rule and air** (a 1px ink line at 15% spanning `wide`). Space inside a group is smaller than between groups, more above a heading than below (`heading-proximity`). Why: grouping by space is what makes a page scannable.
 
 ## Objects and layers
 

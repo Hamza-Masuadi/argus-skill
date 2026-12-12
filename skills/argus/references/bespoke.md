@@ -46,6 +46,8 @@ If the shapes cannot be made compatible, cross-fade two drawings instead.
 
 **The thing the page is about changes state as you scroll:** the dough rises, the tide table fills, the route is travelled, the frame is brazed joint by joint. That is the bespoke scroll moment; a stack of cards is a kit mechanic, right only where the content is a stack.
 
+**A process drawn as a line, ruler or track with steps or times along it is a timeline**, whether it scrolls or not, and is built only when the owner asked for one (`--allow timeline`). A sequence that matters is told in a sentence or a short ruled list, and the moment is made from the subject's own object or picture instead (for a repair shop, the wheel spun true on the stand).
+
 - Animate `transform`, `opacity` and `stroke-dashoffset`; never width, height, top or margin.
 - Prefer a CSS scroll timeline. When script is needed: passive listeners, one `requestAnimationFrame` loop that stops when settled or off screen, rects cached on resize, `contain: layout paint` on the scene.
 - Reduced motion shows the finished state: the risen loaf, the full table. Content is never removed.

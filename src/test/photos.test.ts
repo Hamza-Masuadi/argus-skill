@@ -38,10 +38,12 @@ import {
 import {
   planSources, openverseFile, pexelsCollectionUrl, pexelsPhotoUrl, pixabayUrl, parsePixabay, europeanaUrl, parseEuropeana, clevelandUrl, parseCleveland,
   metSearchUrl, metObjectUrl, parseMetObject, nasaUrl, parseNasa, smithsonianUrl, parseSmithsonian, licenceFromUrl, filterOf, sameKey, providerBreakdown,
-  seriesTarget, parseUnsplashUserPage, unsplashUserFromPhotoPage, groupByAuthor, pictureMarkup, budgetLine, gradeNote, magickGradeArgs, sheetHtml, listImages,
+  seriesTarget, parseUnsplashUserPage, unsplashUserFromPhotoPage, groupByAuthor, pictureMarkup, budgetLine, shownWidth, gradeNote, magickGradeArgs, sheetHtml, listImages,
   creditFor, COMMONS_RATED, USAGES, sharpVerdict, SHARP_WIDTH, SOFT_BELOW, DARK_BELOW, avifProblem,
   dominantColours, paletteRoles, contrastRatio, rgbToOklab, labToOklch, oklchToHex,
+  groundFamily, harmonisedSet, mergeHues, lightnessLadder, hueDistance, hexToOklch,
 } from '../scripts/photos';
+import { queryForms, mergeFormResults, formLines, RETRY_FLOOR, byCreator, namedAfter, nameLink, hasCredit, fileHash } from '../scripts/photos';
 import { encodePng, findBrowser } from '../scripts/shot';
 
 test('arguments: the search words, a capped count, the folder and the orientation', () => {
@@ -967,8 +969,39 @@ test('deliver writes <picture> markup with AVIF, WebP and JPEG, real sizes and t
   ].join('\n'));
   assert.match(pictureMarkup('', variants, '#000', '100vw', true), /fetchpriority="high" decoding/);
   assert.doesNotMatch(pictureMarkup('', variants, '#000', '100vw', true), /loading="lazy"/);
-  assert.equal(budgetLine(variants, false), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - over the budget 120 KB from 2400w; serve at most 1600w at this size, or crop');
+  // A picture shown full width at some screen width (100vw below 64rem) is held to the full-width budget.
+  assert.equal(budgetLine(variants, false, '(min-width: 64rem) 50vw, 100vw'), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - all within the full-width budget 250 KB');
+  // Shown at most 800px wide, 1600w covers a 2x screen and fits the budget.
+  assert.equal(budgetLine(variants, false, '800px'), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - over the budget 120 KB from 2400w; shown up to about 800px wide (sizes "800px"), it needs 1600w on a 2x screen, so serve up to 1600w, or crop');
+  // Shown 900px wide, 1600w is too small for a 2x screen: keep the wider file.
+  assert.equal(budgetLine(variants, false, '900px'), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - over the budget 120 KB from 2400w; shown up to about 900px wide (sizes "900px"), it needs 1800w on a 2x screen: keep 2400w (200 KB) and bring its bytes down (--max-kb, a tighter crop or a quieter picture) rather than serve a narrower file');
   assert.equal(budgetLine(variants, true), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - all within the hero budget 250 KB');
+  // sizes it cannot read: advisory, never an order to serve smaller.
+  assert.equal(budgetLine(variants, false, 'calc(100vw - 2rem)'), '640w 30 KB avif, 1600w 110 KB avif, 2400w 200 KB avif - over the budget 120 KB from 2400w; 1600w is enough only where the picture is shown at most 800px wide (2x screens); shown wider, keep the wider file and bring its bytes down (--max-kb, a tighter crop or a quieter picture) rather than serve a narrower file. Pass --sizes to have this worked out');
+});
+
+test('deliver never advises a full-bleed picture smaller than it is shown: a 100vw picture is held to the full-width budget, and over it, keeps its width', () => {
+  assert.equal(shownWidth('100vw'), 1440);
+  assert.equal(shownWidth('(min-width: 64rem) 50vw, 100vw'), 1024);
+  assert.equal(shownWidth('(max-width: 600px) 100vw, 480px'), 600);
+  assert.equal(shownWidth('40rem'), 640);
+  assert.equal(shownWidth('calc(100vw - 2rem)'), null);
+  const v = (w: number, kb: number) => ({ file: `a-${w}.webp`, format: 'webp', width: w, height: Math.round(w * 0.6), bytes: kb * 1024 });
+  // The reported case: a full-bleed photograph whose 640w file alone fits 120 KB.
+  const heavy = [v(640, 110), v(1024, 190), v(1600, 330), v(2400, 560)];
+  for (const sizes of ['100vw', undefined]) {
+    const line = sizes ? budgetLine(heavy, false, sizes) : budgetLine(heavy, false);
+    assert.doesNotMatch(line, /serve at most|serve up to (640|1024|1600)w/, line);
+    assert.equal(line, '640w 110 KB webp, 1024w 190 KB webp, 1600w 330 KB webp, 2400w 560 KB webp - over the full-width budget 250 KB from 1600w; shown up to about 1440px wide (sizes "100vw"), it needs 2400w on a 2x screen: keep 2400w (560 KB) and bring its bytes down (--max-kb, a tighter crop or a quieter picture) rather than serve a narrower file');
+  }
+  // Within the full-width budget at the width it needs: no complaint about the 120 KB budget for other pictures.
+  assert.equal(budgetLine([v(640, 60), v(2400, 240)], false, '100vw'), '640w 60 KB webp, 2400w 240 KB webp - all within the full-width budget 250 KB');
+  // No suggested width is ever below the shown width times two, capped at the widest file.
+  for (const sizes of ['100vw', '50vw', '600px', '(min-width: 64rem) 50vw, 100vw', '320px']) {
+    const shown = shownWidth(sizes)!;
+    const m = /(?:serve up to|keep) (\d+)w/.exec(budgetLine(heavy, false, sizes));
+    if (m) assert.ok(Number(m[1]) >= Math.min(shown * 2, 2400), sizes + ': ' + m[0]);
+  }
 });
 
 // A minimal AVIF box structure: ftyp, meta (hdlr, iprp/ipco with the given properties), mdat.
@@ -1030,7 +1063,7 @@ test('sharp takes a file or a folder and a display width; its flags are warnings
 
 const browserSkip = findBrowser() ? false : 'no Chrome-family browser installed';
 
-test('sharp flags a flat, dark picture and passes a detailed, well-lit one; deliver needs no credits.json', { skip: browserSkip }, async () => {
+test('sharp flags a flat, dark picture and passes a detailed, well-lit one; deliver needs no credits.json but names every uncredited picture', { skip: browserSkip }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-sharp-'));
   const printed: string[] = [];
   const real = console.log;
@@ -1078,13 +1111,22 @@ test('sharp flags a flat, dark picture and passes a detailed, well-lit one; deli
       return Buffer.concat([len, td, crc]);
     };
     fs.writeFileSync(path.join(dir, 'grey.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
-    assert.equal(await main(['deliver', dir, '--widths', '640']), 0);
+    // Every picture is delivered, but none has a credit: each is named and the exit code is 3.
+    assert.equal(await main(['deliver', dir, '--widths', '640']), 3);
     assert.ok(fs.existsSync(path.join(dir, 'credits.json')));
+    assert.match(printed.join('\n'), /WARNING: 3 delivered pictures have no credit in .*credits\.json:\n  detailed\.png\n  flat\.png\n  grey\.png\n/);
+    assert.match(printed.join('\n'), /"own": true/);
     // Every AVIF written is non-empty, branded avif, and sound; WebP and JPEG are always there.
     const web = fs.readdirSync(path.join(dir, 'web'));
     for (const f of web.filter((x) => x.endsWith('.avif'))) assert.equal(avifProblem(fs.readFileSync(path.join(dir, 'web', f))), null, f);
     for (const stem of ['detailed', 'flat', 'grey']) for (const ext of ['webp', 'jpg']) assert.ok(web.includes(`${stem}-640.${ext}`), `${stem}-640.${ext} in ${web.join(', ')}`);
-    assert.match(printed.join('\n'), /No credit recorded for this file \(fine for the owner's own photograph/);
+    assert.match(printed.join('\n'), /grey\.png .*\n  NO CREDIT for this file/);
+    // Marked as the owner's own, they need no source: deliver exits 0.
+    const credits = JSON.parse(fs.readFileSync(path.join(dir, 'credits.json'), 'utf8')) as Array<Record<string, unknown>>;
+    fs.writeFileSync(path.join(dir, 'credits.json'), JSON.stringify(credits.map((c) => ({ ...c, own: true }))));
+    printed.length = 0;
+    assert.equal(await main(['deliver', dir, '--widths', '640']), 0, printed.join('\n'));
+    assert.doesNotMatch(printed.join('\n'), /WARNING|NO CREDIT/);
   } finally {
     console.log = real;
     fs.rmSync(dir, { recursive: true, force: true });
@@ -1119,6 +1161,73 @@ test('palette: OKLCH round-trips, contrast is WCAG 2, and the dominant colours c
   assert.deepEqual(parseArgs(['palette', 'hero.jpg', '--json']).bad, []);
   assert.equal(parseArgs(['palette', 'hero.jpg']).command, 'palette');
   assert.match(USAGES.palette.join(' '), /ground/);
+});
+
+/** A swatch from a hex colour and a share, as dominantColours returns them. */
+const sw = (hex: string, share: number) => ({ hex, oklch: hexToOklch(hex), share });
+
+test('palette: hex, OKLab and OKLCH round-trip, and hue distance wraps round the wheel', () => {
+  for (const hex of ['#b3341f', '#1f4e9c', '#f3f1ea', '#16140f', '#f1ce2b', '#7a7a7a']) assert.equal(oklchToHex(hexToOklch(hex)), hex);
+  assert.equal(hueDistance(350, 10), 20);
+  assert.equal(hueDistance(30, 262), 128);
+  assert.equal(hueDistance(90, 90), 0);
+});
+
+test('palette: the ground follows the picture, neutral unless it is really warm, dark when dark', () => {
+  // Greys with the faint warm cast most photographs have, and a cool sky: neutral near-white, not beige.
+  const mixed = groundFamily([sw('#453b38', 0.2), sw('#6f6966', 0.2), sw('#908681', 0.2), sw('#bcc9dd', 0.15), sw('#e6cd79', 0.05), sw('#2a2422', 0.2)]);
+  assert.equal(mixed.kind, 'neutral', mixed.why);
+  const roles = paletteRoles([sw('#453b38', 0.2), sw('#6f6966', 0.2), sw('#908681', 0.2), sw('#bcc9dd', 0.15), sw('#e6cd79', 0.05), sw('#2a2422', 0.2)]);
+  assert.ok(roles.ground.oklch.c <= 0.005 && roles.ground.oklch.l >= 0.95, JSON.stringify(roles.ground));
+  const cool = groundFamily([sw('#c9d7d4', 0.4), sw('#5f7f8f', 0.3), sw('#1b2025', 0.3)]);
+  assert.equal(cool.kind, 'neutral');
+  // A loaf on a wooden board: warm everywhere, so a light tint in its hue.
+  const warm = [sw('#dfceac', 0.3), sw('#b88346', 0.25), sw('#724f30', 0.25), sw('#33281e', 0.2)];
+  assert.equal(groundFamily(warm).kind, 'tint');
+  const tinted = paletteRoles(warm).ground;
+  assert.ok(tinted.oklch.c >= 0.008 && tinted.oklch.c <= 0.02 && tinted.oklch.h > 40 && tinted.oklch.h < 100, JSON.stringify(tinted));
+  // Mostly dark: a dark ground.
+  assert.equal(groundFamily([sw('#040306', 0.5), sw('#201b19', 0.2), sw('#a39689', 0.3)]).kind, 'dark');
+});
+
+test('palette --set: near hues merge, at most one far hue, a clear lightness ladder', () => {
+  const groups = mergeHues([sw('#b3341f', 0.2), sw('#9e3b2e', 0.1), sw('#c56e0d', 0.1)]);
+  assert.equal(groups.length, 2, JSON.stringify(groups));
+  assert.equal(groups[0]!.from.length, 2);
+  for (const n of [2, 3, 4, 5]) {
+    const ladder = lightnessLadder(0.5, n);
+    assert.equal(ladder.length, n);
+    for (let i = 1; i < n; i++) assert.ok(ladder[i]! - ladder[i - 1]! >= 0.1 - 1e-9, ladder.join());
+    assert.ok(ladder[0]! >= 0.26 && ladder[n - 1]! <= 0.93 && ladder.includes(0.5), ladder.join());
+  }
+  assert.ok(lightnessLadder(0.9, 4).every((l) => l <= 0.93));
+  // Red leads; blue and teal are both far from it: only one stays, as the contrast.
+  const set = harmonisedSet([sw('#b3341f', 0.3), sw('#1f4e9c', 0.2), sw('#14857a', 0.15), sw('#c98a2b', 0.15), sw('#16140f', 0.2)], 4);
+  assert.equal(set.colours[0]!.role, 'dominant');
+  assert.equal(set.colours.filter((c) => c.role === 'contrast').length, 1);
+  assert.equal(set.left.length, 1, JSON.stringify(set.left));
+  const ls = set.colours.map((c) => c.oklch.l).sort((x, y) => x - y);
+  for (let i = 1; i < ls.length; i++) assert.ok(ls[i]! - ls[i - 1]! >= 0.1, ls.join());
+  for (const c of set.colours) assert.ok(c.onInk > 1 && c.onWhite > 1 && ['ink', 'white', 'large text only', 'none'].includes(c.text));
+  // Too few hues: the rest are lightness steps of the dominant.
+  const one = harmonisedSet([sw('#c58936', 0.5), sw('#33281e', 0.5)], 3);
+  assert.deepEqual(one.colours.map((c) => c.role), ['dominant', 'step', 'step']);
+  assert.ok(one.colours.every((c) => hueDistance(c.oklch.h, one.colours[0]!.oklch.h) < 6));
+});
+
+test('palette --set: a primary red and a primary blue come back as a dominant and a demoted second', () => {
+  const set = harmonisedSet([sw('#b3341f', 0.3), sw('#1f4e9c', 0.3), sw('#16140f', 0.2), sw('#f3f1ea', 0.2)], 2, '#16140f');
+  const [a, b] = set.colours as [typeof set.colours[0], typeof set.colours[0]];
+  assert.equal(a.role, 'dominant');
+  assert.ok(a.oklch.h < 60 || a.oklch.h > 340, 'the red leads: ' + JSON.stringify(a));
+  assert.equal(b.role, 'contrast');
+  assert.ok(b.oklch.c <= a.oklch.c * 0.8, `the blue is muted below the red: ${a.oklch.c} vs ${b.oklch.c}`);
+  assert.ok(Math.abs(a.oklch.l - b.oklch.l) >= 0.1, 'and set a lightness step away');
+  assert.ok(set.notes.some((n) => /keep it small/.test(n)));
+  assert.deepEqual(parseArgs(['palette', 'hero.jpg', '--set', '4']).set, 4);
+  assert.match(parseArgs(['palette', 'hero.jpg', '--set', '9']).bad.join(), /--set 9 \(2 to 5\)/);
+  assert.match(parseArgs(['sharp', 'hero.jpg', '--set', '3']).bad.join(), /--set/);
+  assert.match(USAGES.palette.join(' '), /--set N/);
 });
 
 test('palette reads a picture in the browser and prints roles with contrast ratios', { skip: browserSkip }, async () => {
@@ -1216,6 +1325,232 @@ test('deliver --max-kb writes every file under the budget and keeps the credit o
     assert.equal(credits.length, 1);
     assert.equal(credits[0]?.['file'], 'renamed.png');
     assert.equal(credits[0]?.['author'], 'Someone');
+  } finally {
+    console.log = real;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---- long queries, --creator, credits through resize and grade ------------------------------
+
+test('a long query has shorter forms: without small words, then the three and two most specific words', () => {
+  assert.equal(RETRY_FLOOR, 8);
+  assert.deepEqual(queryForms('mechanic truing a bicycle wheel in a workshop'), [
+    'mechanic truing a bicycle wheel in a workshop', 'mechanic truing bicycle wheel workshop', 'mechanic bicycle wheel', 'mechanic bicycle',
+  ]);
+  // The subject before the setting ("before the oven"), things before actions ("scoring").
+  assert.deepEqual(queryForms('baker scoring dough before the oven'), ['baker scoring dough before the oven', 'baker scoring dough oven', 'baker dough oven', 'baker dough']);
+  // An -ing word that is a thing stays a thing.
+  assert.deepEqual(queryForms('wedding cake on a table'), ['wedding cake on a table', 'wedding cake table', 'wedding cake']);
+  // Short queries have one form; repeats are dropped; punctuation does not count as a word.
+  assert.deepEqual(queryForms('cabin'), ['cabin']);
+  assert.deepEqual(queryForms('red  barn'), ['red barn']);
+  assert.deepEqual(queryForms('the harbour'), ['the harbour', 'harbour']);
+  assert.deepEqual(queryForms('a woman, smiling, at a bakery counter'), ['a woman, smiling, at a bakery counter', 'woman smiling bakery counter', 'smiling bakery counter', 'bakery counter']);
+  assert.deepEqual(queryForms(''), ['']);
+});
+
+const cand = (name: string, source: Candidate['source'] = 'openverse'): Candidate => ({
+  source, title: name, author: 'A', pageUrl: 'https://example.org/' + name, imageUrl: 'https://img.example.org/' + name + '.jpg', licence: 'CC0', licenceUrl: '', width: 2000, height: 1500,
+});
+
+test('the results of several forms merge without repeats, the full words first, and say which form found what', () => {
+  const [a, b, c, d] = [cand('a'), cand('b', 'wikimedia'), cand('c'), cand('d', 'wikimedia')];
+  const m = mergeFormResults([
+    { form: 'full words here', lists: [[a!], [b!]] },
+    { form: 'short words', lists: [[a!, c!], [d!]] },
+    { form: 'two words', lists: [[], []] },
+  ]);
+  assert.deepEqual(m.candidates.map((x) => x.title), ['a', 'b', 'd', 'c']);
+  assert.deepEqual(m.perForm, [{ form: 'full words here', found: 2, added: 2 }, { form: 'short words', found: 3, added: 2 }, { form: 'two words', found: 0, added: 0 }]);
+  assert.equal(m.formOf.get(sameKey(c!)), 'short words');
+  assert.equal(m.formOf.get(sameKey(a!)), 'full words here');
+  const lines = formLines(m.perForm, [{ credit: { search: 'short words' } }, { credit: { search: 'full words here' } }, { credit: { search: 'short words' } }], 'full words here');
+  assert.deepEqual(lines.map((l) => l.line), ['"full words here" (as given): found 2; 1 saved', '"short words": found 3, 2 not found before; 2 saved', '"two words": found nothing']);
+});
+
+/** Openverse and Commons answers by the words asked: `byQuery` maps a query to Openverse results. */
+function bySearchWords(byQuery: Record<string, Array<Record<string, unknown>>>) {
+  return (url: string): Response => {
+    const u = new URL(url);
+    if (u.hostname === 'api.openverse.org') {
+      const results = byQuery[u.searchParams.get('q') ?? ''] ?? [];
+      return json({ result_count: results.length, page_count: 1, results });
+    }
+    if (u.hostname === 'commons.wikimedia.org') return json({});
+    return new Response(png(2048, 1365), { headers: { 'content-type': 'image/png' } });
+  };
+}
+const ov = (title: string, creator = 'W') => ({ title, url: `https://pd.w.org/${encodeURIComponent(title)}.png`, foreign_landing_url: 'https://wordpress.org/photos/photo/' + encodeURIComponent(title) + '/', creator, license: 'cc0', width: 2048, height: 1365, source: 'wordpress' });
+
+test('a long query that finds too few is tried again in shorter forms; the output names the form that worked', async () => {
+  const r = await runMocked(['mechanic truing a bicycle wheel in a workshop', '--count', '3'], bySearchWords({
+    'mechanic bicycle wheel': [ov('Wheel one'), ov('Wheel two'), ov('Wheel three')],
+    'mechanic bicycle': [ov('Never asked')],
+  }), { PEXELS_API_KEY: undefined, PIXABAY_API_KEY: undefined });
+  try {
+    assert.equal(r.code, 0, r.out);
+    const asked = [...new Set(r.requests.map((q) => new URL(q.url)).filter((u) => u.hostname === 'api.openverse.org').map((u) => u.searchParams.get('q')))];
+    // The forms are tried in turn and the search stops once it has enough: the two-word form is never asked.
+    assert.deepEqual(asked, ['mechanic truing a bicycle wheel in a workshop', 'mechanic truing bicycle wheel workshop', 'mechanic bicycle wheel']);
+    assert.match(r.out, /The full words found under 3 usable pictures .*so shorter forms were tried:\n  "mechanic truing a bicycle wheel in a workshop" \(as given\): found nothing\n  "mechanic truing bicycle wheel workshop": found nothing\n  "mechanic bicycle wheel": found 3, 3 not found before; 3 saved/);
+    assert.match(r.out, /as "mechanic bicycle wheel" did/);
+    const credits = JSON.parse(fs.readFileSync(path.join(r.dir, 'credits.json'), 'utf8')) as Array<Record<string, unknown>>;
+    assert.deepEqual(credits.map((c) => c['search']), ['mechanic bicycle wheel', 'mechanic bicycle wheel', 'mechanic bicycle wheel']);
+    assert.ok(credits.every((c) => String(c['file']).startsWith('mechanic-bicycle-wheel-')));
+  } finally {
+    fs.rmSync(r.dir, { recursive: true, force: true });
+  }
+  // What the full words found comes first; a shorter form only adds.
+  const r2 = await runMocked(['baker scoring dough before the oven', '--count', '3', '--json'], bySearchWords({
+    'baker scoring dough before the oven': [ov('Scoring')],
+    'baker scoring dough oven': [ov('Scoring'), ov('Loaf')],
+    'baker dough oven': [ov('Oven')],
+  }), { PEXELS_API_KEY: undefined, PIXABAY_API_KEY: undefined });
+  try {
+    assert.equal(r2.code, 0, r2.out);
+    const j = JSON.parse(r2.out) as { saved: Array<{ title: string; search: string }>; queryForms: Array<{ form: string; found: number; added: number; saved: number }> };
+    assert.deepEqual(j.saved.map((x) => x.title + ' / ' + x.search), ['Scoring / baker scoring dough before the oven', 'Loaf / baker scoring dough oven', 'Oven / baker dough oven']);
+    assert.deepEqual(j.queryForms.map((f) => [f.form, f.found, f.added, f.saved]), [
+      ['baker scoring dough before the oven', 1, 1, 1], ['baker scoring dough oven', 2, 1, 1], ['baker dough oven', 1, 1, 1],
+    ]);
+  } finally {
+    fs.rmSync(r2.dir, { recursive: true, force: true });
+  }
+  // Enough from the full words: no other form is asked, and nothing about forms is printed.
+  const r3 = await runMocked(['old stone harbour wall', '--count', '2'], bySearchWords({ 'old stone harbour wall': [ov('One'), ov('Two'), ov('Three')] }), { PEXELS_API_KEY: undefined, PIXABAY_API_KEY: undefined });
+  try {
+    assert.equal(r3.code, 0, r3.out);
+    assert.ok(r3.requests.filter((q) => q.url.includes('api.openverse.org')).every((q) => new URL(q.url).searchParams.get('q') === 'old stone harbour wall'));
+    assert.doesNotMatch(r3.out, /shorter forms/);
+  } finally {
+    fs.rmSync(r3.dir, { recursive: true, force: true });
+  }
+});
+
+test('search --creator keeps that photographer only: Openverse matches any word of the name, the others are left out and named', async () => {
+  assert.deepEqual(byCreator([{ author: 'John Smith' }, { author: 'John Price' }, { author: ' john  smith ' }], 'John Smith').map((c) => c.author), ['John Smith', ' john  smith ']);
+  assert.equal(byCreator([{ author: 'X' }], null).length, 1);
+  const r = await runMocked(['harbour', '--creator', 'John Smith', '--count', '5'], (url) => {
+    const u = new URL(url);
+    if (u.hostname === 'api.openverse.org') {
+      assert.equal(u.searchParams.get('creator'), 'John Smith');
+      return json({ result_count: 4, page_count: 1, results: [ov('A', 'John Smith'), ov('B', 'John Price'), ov('C', 'Louis Smith'), ov('D', 'John Smith')] });
+    }
+    if (u.hostname === 'pd.w.org') return new Response(png(2048, 1365), { headers: { 'content-type': 'image/png' } });
+    assert.fail('only Openverse is asked with --creator: ' + url.slice(0, 60));
+  }, { PEXELS_API_KEY: undefined, PIXABAY_API_KEY: undefined });
+  try {
+    assert.equal(r.code, 0, r.out);
+    const credits = JSON.parse(fs.readFileSync(path.join(r.dir, 'credits.json'), 'utf8')) as Array<Record<string, unknown>>;
+    assert.deepEqual(credits.map((c) => c['author']), ['John Smith', 'John Smith']);
+    assert.match(r.out, /--creator "John Smith": Openverse also returned 2 by other photographers whose names share a word \((John Price, Louis Smith|Louis Smith, John Price)\); left out/);
+    assert.match(USAGES.search.join('\n'), /--creator NAME  one photographer on Openverse, by exact name/);
+  } finally {
+    fs.rmSync(r.dir, { recursive: true, force: true });
+  }
+});
+
+/** A small PNG header of a size, with a tag so two files of one size differ in bytes. */
+const pngFile = (file: string, w: number, h: number, tag: string): void => fs.writeFileSync(file, Buffer.concat([Buffer.from(png(w, h)), Buffer.from(tag)]));
+const loafCredit = (file: string) => ({ file, title: 'A loaf', author: 'A Baker', source: 'openverse' as const, sourcePage: 'https://example.org/loaf', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', width: 2000, height: 1500, search: 'loaf' });
+const creditsIn = (dir: string): Array<Record<string, unknown>> => JSON.parse(fs.readFileSync(path.join(dir, 'credits.json'), 'utf8')) as Array<Record<string, unknown>>;
+
+test('credits survive a resize and a rename: by name, by the new bytes, by sameAs, and from the folder a copy came from', () => {
+  assert.ok(namedAfter('loaf-1600.jpg', 'loaf.jpg') && namedAfter('loaf.webp', 'loaf.png') && namedAfter('loaf@2x.jpg', 'loaf.jpg') && namedAfter('hero-3fa2c1.jpg', 'bread-a-loaf-3fa2c1.jpg'));
+  assert.ok(!namedAfter('loafer.jpg', 'loaf.jpg') && !namedAfter('hero.jpg', 'loaf.jpg') && !namedAfter('hero-cafe12.jpg', 'loaf.jpg'));
+  assert.equal(nameLink('loaf.jpg', ['loaf-1.jpg', 'loaf-2.jpg']), null, 'two candidates: no guess');
+  assert.ok(hasCredit({ licence: 'CC0', sourcePage: 'x' }) && hasCredit({ own: true }) && !hasCredit({ file: 'x', colour: '#000' }) && !hasCredit(undefined));
+  // Two names for one photograph, both on disk, keep both credits.
+  const one = { ...loafCredit('a.jpg'), id: 'same' };
+  assert.equal(mergeCredits([one], [{ ...one, file: 'b.jpg' }], () => true).length, 2);
+  assert.equal(mergeCredits([one], [{ ...one, file: 'b.jpg' }], () => false).length, 1);
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-carry-'));
+  try {
+    // 1. Resized (new bytes) and renamed with a suffix: found by its name, since its bytes changed.
+    const dir = path.join(root, 'pics');
+    fs.mkdirSync(dir);
+    pngFile(path.join(dir, 'bread-a-loaf-3fa2c1.png'), 2000, 1500, 'original');
+    writeCredits(dir, [loafCredit('bread-a-loaf-3fa2c1.png')]);
+    fs.rmSync(path.join(dir, 'bread-a-loaf-3fa2c1.png'));
+    pngFile(path.join(dir, 'bread-a-loaf-3fa2c1-1600.png'), 1600, 1200, 'resized');
+    let r = reconcileCredits(dir, ['bread-a-loaf-3fa2c1-1600.png']);
+    assert.deepEqual(r.renamed, [['bread-a-loaf-3fa2c1.png', 'bread-a-loaf-3fa2c1-1600.png']]);
+    assert.equal(creditsIn(dir)[0]?.['sha256'], fileHash(path.join(dir, 'bread-a-loaf-3fa2c1-1600.png')), 'the hash is of the new bytes');
+    // 2. Then renamed to anything at all: found by those bytes.
+    fs.renameSync(path.join(dir, 'bread-a-loaf-3fa2c1-1600.png'), path.join(dir, 'hero.png'));
+    r = reconcileCredits(dir, ['hero.png']);
+    assert.deepEqual(r.renamed, [['bread-a-loaf-3fa2c1-1600.png', 'hero.png']]);
+    // 3. Changed in place (same name), then renamed: the in-place change is recorded first, so the rename is followed.
+    pngFile(path.join(dir, 'hero.png'), 1200, 900, 'smaller');
+    reconcileCredits(dir, ['hero.png']);
+    fs.renameSync(path.join(dir, 'hero.png'), path.join(dir, 'top.png'));
+    assert.deepEqual(reconcileCredits(dir, ['top.png']).renamed, [['hero.png', 'top.png']]);
+    assert.equal(creditsIn(dir)[0]?.['author'], 'A Baker');
+    // 4. A crop under a derived name is not the same photograph: never matched by name.
+    pngFile(path.join(dir, 'top-crop.png'), 1000, 1000, 'crop');
+    assert.deepEqual(reconcileCredits(dir, ['top.png', 'top-crop.png']).linked, []);
+    // 5. A resized copy beside the original takes a copy of its credit, with its own file and hash.
+    pngFile(path.join(dir, 'top_800.png'), 800, 600, 'eight hundred');
+    r = reconcileCredits(dir, ['top.png', 'top-crop.png', 'top_800.png']);
+    assert.deepEqual(r.linked, [['top.png', 'top_800.png']]);
+    const copy = creditsIn(dir).find((c) => c['file'] === 'top_800.png');
+    assert.equal(copy?.['author'], 'A Baker');
+    assert.equal(copy?.['derivedFrom'], 'top.png');
+    assert.equal(copy?.['sha256'], fileHash(path.join(dir, 'top_800.png')));
+    // 6. "sameAs": a copy under an unrelated name, linked by hand to the file it was made from.
+    pngFile(path.join(dir, 'banner.png'), 1600, 1200, 'banner');
+    fs.writeFileSync(path.join(dir, 'credits.json'), JSON.stringify([...creditsIn(dir), { file: 'banner.png', sameAs: 'top.png' }]));
+    r = reconcileCredits(dir, ['top.png', 'top-crop.png', 'top_800.png', 'banner.png']);
+    assert.deepEqual(r.linked, [['top.png', 'banner.png']]);
+    assert.ok(hasCredit(creditsIn(dir).find((c) => c['file'] === 'banner.png')));
+    // 7. Copied into the site's own folder (same bytes, or resized under a derived name): credited from where it came.
+    const site = path.join(root, 'site', 'img');
+    fs.mkdirSync(site, { recursive: true });
+    fs.copyFileSync(path.join(dir, 'top.png'), path.join(site, 'loaf.png'));
+    pngFile(path.join(site, 'top-wide.png'), 1600, 1200, 'site copy');
+    r = reconcileCredits(site, ['loaf.png', 'top-wide.png'], [path.join(root, 'site'), dir]);
+    assert.deepEqual(r.linked, [['../../pics/top.png', 'loaf.png'], ['../../pics/top.png', 'top-wide.png']]);
+    assert.ok(creditsIn(site).every((c) => c['author'] === 'A Baker' && c['licence'] === 'CC BY 4.0'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('deliver --credits is read, and names a missing path as a usage error', async () => {
+  assert.deepEqual(parseArgs(['deliver', 'pics', '--credits', 'photos-candidates', '--credits', 'x/credits.json']).creditsFrom, ['photos-candidates', 'x/credits.json']);
+  assert.match(parseArgs(['deliver', 'pics', '--credits']).bad[0] ?? '', /--credits/);
+  assert.match(USAGES.deliver.join('\n'), /exits 3/);
+});
+
+test('a graded picture, renamed, keeps its credit through deliver; a picture with none is named and deliver exits 3', { skip: browserSkip }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-graded-'));
+  const printed: string[] = [];
+  const real = console.log;
+  try {
+    const w = 640;
+    const h = 480;
+    const data = Buffer.alloc(w * h * 3);
+    for (let i = 0; i < data.length; i++) data[i] = (i * 7 + (i % 3) * 50) & 255;
+    fs.writeFileSync(path.join(dir, 'bakery-loaf-3fa2c1.png'), encodePng({ width: w, height: h, channels: 3, data }));
+    writeCredits(dir, [loafCredit('bakery-loaf-3fa2c1.png')]);
+    console.log = (...a: unknown[]) => void printed.push(a.join(' '));
+    assert.equal(await main(['grade', dir, '--look', 'warm', '--engine', 'browser']), 0, printed.join('\n'));
+    const warm = path.join(dir, 'warm');
+    // The graded file's credit carries the graded file's own hash, so a rename is followed.
+    assert.equal(creditsIn(warm)[0]?.['sha256'], fileHash(path.join(warm, 'bakery-loaf-3fa2c1.png')));
+    fs.renameSync(path.join(warm, 'bakery-loaf-3fa2c1.png'), path.join(warm, 'hero.png'));
+    printed.length = 0;
+    assert.equal(await main(['deliver', warm, '--widths', '640']), 0, printed.join('\n'));
+    assert.match(printed.join('\n'), /Credit for bakery-loaf-3fa2c1\.png kept: the file is now hero\.png/);
+    assert.equal(creditsIn(warm).find((c) => c['file'] === 'hero.png')?.['author'], 'A Baker');
+    // A picture dropped in with no credit: delivered, named in a warning, exit 3.
+    fs.writeFileSync(path.join(warm, 'stray.png'), encodePng({ width: 320, height: 200, channels: 3, data: Buffer.alloc(320 * 200 * 3, 90) }));
+    printed.length = 0;
+    assert.equal(await main(['deliver', warm, '--widths', '640']), 3);
+    assert.match(printed.join('\n'), /WARNING: 1 delivered picture has no credit in .*credits\.json:\n  stray\.png\n/);
+    assert.ok(fs.existsSync(path.join(warm, 'web', 'stray-320.jpg')) || fs.readdirSync(path.join(warm, 'web')).some((f) => f.startsWith('stray-')), 'still delivered');
   } finally {
     console.log = real;
     fs.rmSync(dir, { recursive: true, force: true });

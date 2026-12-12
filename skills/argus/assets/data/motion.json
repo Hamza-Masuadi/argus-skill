@@ -1,0 +1,666 @@
+{
+  "about": "Argus motion library: reveal ideas dealt per direction by deal.js, so pages do not all arrive and reveal the same way. kind: arrival (how the first screen arrives), headings (how section headings reveal), pictures (how pictures open), lists (how rows, prices and steps come in). Options differ in direction and mechanism, not only timing; the temperament sets the timing (gentle 0.8-1.4s and travel under 24px, composed 0.6-1s, lively 0.4-0.8s; assets/motion-tokens.css). tempers: the temperaments it suits (gentle, composed, lively); levels: the motion levels it is dealt at (moment, showpiece; nothing is dealt at still). rise: the rise-from-below option of its kind; there is one per kind, and a direction never gets it for both headings and pictures. needsPicture: an arrival that opens a picture, never dealt to a picture-free first screen. Every option animates only transform, opacity, clip-path or mask; nothing blurs, flashes, bounces hard or moves text across text. Content shows without script: the start state is set only when script has added a class to <html> and (prefers-reduced-motion: no-preference) matches; an observer always watches a wrapper or the section and animates a child, because a fully clipped or hidden element never counts as intersecting; no arrival delays, fades in or moves the action or a form; build says the reduced-motion end state.",
+  "motion": [
+    {
+      "id": "arrival-rise-in-order",
+      "kind": "arrival",
+      "rise": true,
+      "name": "Rises in reading order",
+      "sees": "The headline lines, then the line under it, rise a short way from below and settle, one after another; the action is there and still from the first frame.",
+      "build": "Headline lines and the subhead from translateY(16-24px) and opacity 0 to none and 1, staggered by --stagger-line, the picture already there; the action and any form take no part. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: everything in place at once.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "arrival-picture-first",
+      "kind": "arrival",
+      "name": "The picture first, then the words",
+      "sees": "The picture comes up out of the ground colour and settles very slightly; only then does the headline appear in place over it. The action is there from the first frame.",
+      "build": "Picture: opacity 0 to 1 and scale(1.04) to 1 over --t-page; headline: opacity only, starting as the picture finishes. No travel on the words; the action and any form are never animated. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: picture and words shown together, no scale.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ],
+      "needsPicture": true
+    },
+    {
+      "id": "arrival-words-then-picture",
+      "kind": "arrival",
+      "name": "Words first, the picture opens under them",
+      "sees": "The headline is there at once, still; the picture beneath it opens upward from its lower edge like a blind being raised.",
+      "build": "Headline has no animation. Picture: clip-path inset(100% 0 0 0) to inset(0) over --t-page with --ease-out. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the picture is simply shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ],
+      "needsPicture": true
+    },
+    {
+      "id": "arrival-still-then-detail",
+      "kind": "arrival",
+      "name": "Still, with one small detail",
+      "sees": "The first screen is simply there; one small true detail moves once, such as a rule under the headline drawing itself or the open-now dot appearing. The action itself never moves.",
+      "build": "Nothing on the main blocks. One element: a rule or underline scaleX(0) to 1 from the left, or a small mark opacity 0 to 1, after about 300ms. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the detail is shown drawn.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "arrival-frame-opens",
+      "kind": "arrival",
+      "name": "The frame opens to full size",
+      "sees": "The picture first sits inset with a margin of ground around it, then its edges open out to fill its full frame while the headline fades in place; the action is there from the first frame.",
+      "build": "Picture: clip-path inset(8%) to inset(0) over --t-page; headline: opacity only; the action and any form are never animated. The picture's own scale does not change, only its clip. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: picture at full size, words shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ],
+      "needsPicture": true
+    },
+    {
+      "id": "arrival-light-sweep",
+      "kind": "arrival",
+      "name": "A soft sweep across",
+      "sees": "The picture (or the headline) appears as if light passes across it from left to right, a soft edge uncovering it; the action and any form are there from the first frame.",
+      "build": "A mask-image linear-gradient (opaque to transparent over about 20% of the width) on the picture or the headline, never on a block holding the action or a form; mask-size 300% 100%, mask-position animated from 100% to 0. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: no mask; all shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "arrival-drop-in",
+      "kind": "arrival",
+      "name": "Lines drop in from above",
+      "sees": "The headline lines come down into place from just above, each cut by its own line box, the first line first; the action is there from the first frame.",
+      "build": "Each line wrapped in overflow:clip; inner span translateY(-100%) to 0, staggered by --stagger-line. The action and any form are in place from the first frame and never animated. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the lines in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "arrival-word-by-word",
+      "kind": "arrival",
+      "name": "Word by word, in place",
+      "sees": "The headline appears a word at a time where it stands, without moving; then the picture comes up behind it.",
+      "build": "Words split into spans, opacity 0 to 1 staggered by --stagger-word (cap the total near 600ms); the picture opacity 0 to 1 after; the action and any form are in place from the first frame. Keep the heading's text whole for screen readers (aria-label on the heading or split only visually). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the headline whole at once.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "arrival-doors-open",
+      "kind": "arrival",
+      "name": "Opens from the centre line",
+      "sees": "The picture opens from a vertical line down its middle outward to both sides, like doors parting; the headline fades in once it is open. The action is there from the first frame.",
+      "build": "Picture: clip-path inset(0 50% 0 50%) to inset(0) over --t-page with --ease-in-out; headline opacity after; the action and any form are never animated. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the picture open, words shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ],
+      "needsPicture": true
+    },
+    {
+      "id": "arrival-from-the-side",
+      "kind": "arrival",
+      "name": "Picture from one side, words wiped in",
+      "sees": "The picture slides a little way in from the right as it appears, while the headline is uncovered from its left edge.",
+      "build": "Picture: translateX(6%) and opacity 0 to none and 1; headline: clip-path inset(0 100% 0 0) to inset(0). They never overlap while moving; the action and any form are in place from the first frame. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: both in place.",
+      "tempers": [
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ],
+      "needsPicture": true
+    },
+    {
+      "id": "arrival-curtain-lift",
+      "kind": "arrival",
+      "name": "A curtain of the ground lifts",
+      "sees": "A panel the colour of the ground covers the picture for a moment, then lifts away upward to show it; the headline, the action and any form are never under it.",
+      "build": "An overlay on the picture's frame only (::after, added only by script) translateY(0) to translateY(-100%) over --t-page with --ease-in-out; never longer than 1s, never waiting for loading, never over the words, the action or a form. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: no overlay.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-mask-rise",
+      "kind": "headings",
+      "rise": true,
+      "name": "Lines rise from a mask",
+      "sees": "Each line of the heading rises into view from behind its own lower edge as the section enters.",
+      "build": "Each line in overflow:clip; inner span translateY(100%) to 0, staggered by --stagger-line, on entering the viewport (IntersectionObserver or animation-timeline: view()). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: lines in place.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-drop",
+      "kind": "headings",
+      "name": "Lines drop in from above",
+      "sees": "The heading's lines come down into place from just above, each cut by its own line box.",
+      "build": "Each line in overflow:clip; inner span translateY(-100%) to 0, staggered by --stagger-line. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: lines in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-baseline-wipe",
+      "kind": "headings",
+      "name": "A wipe along the baseline",
+      "sees": "The heading is uncovered from its left edge to its right, line by line, as if written along the baseline.",
+      "build": "Per line: clip-path inset(0 100% 0 0) to inset(0) with --ease-out, staggered by --stagger-line. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the heading shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-words-in-place",
+      "kind": "headings",
+      "name": "Words fade in where they stand",
+      "sees": "The heading's words appear one by one in place, nothing moving.",
+      "build": "Words as spans, opacity 0 to 1 staggered by --stagger-word (cap near 500ms); keep the heading readable as one string for assistive technology. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: the heading whole.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-tracking-settle",
+      "kind": "headings",
+      "name": "Letters settle from wide spacing",
+      "sees": "The heading starts spread a little wide and its letters draw together into their real spacing.",
+      "build": "Letters as spans, each translateX proportional to its distance from the centre (about 0.15em per letter) to 0, with opacity from .4; transform only, never letter-spacing. Short headings only (under about 24 characters). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: letters in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-rule-then-heading",
+      "kind": "headings",
+      "name": "A rule draws, then the heading",
+      "sees": "A thin rule draws itself across under the heading's place; then the heading appears above it.",
+      "build": "Rule: scaleX(0) to 1 from the left (transform-origin left); heading: opacity 0 to 1 as the rule finishes. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: rule drawn and heading shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-fade-in-place",
+      "kind": "headings",
+      "name": "A plain fade in place",
+      "sees": "The heading simply comes up out of the ground where it stands, slowly and softly.",
+      "build": "Opacity 0 to 1 only, over --t-slow or longer; no travel and no filter. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-centre-open",
+      "kind": "headings",
+      "name": "Opens from the centre",
+      "sees": "Each line of the heading opens outward from its middle to both ends.",
+      "build": "Per line: clip-path inset(0 50% 0 50%) to inset(0), staggered by --stagger-line. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-soft-sweep",
+      "kind": "headings",
+      "name": "A soft-edged sweep",
+      "sees": "A soft edge passes across the heading from left to right, uncovering it like light moving over it.",
+      "build": "mask-image linear-gradient (opaque to transparent over about a third of the width), mask-size 300% 100%, mask-position from 100% to 0. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: no mask.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-mask-side",
+      "kind": "headings",
+      "name": "Lines slide out from their left edge",
+      "sees": "Each line slides into place sideways from behind its own left edge, the next line following.",
+      "build": "Each line in overflow:clip; inner span translateX(-100%) to 0, staggered by --stagger-line; lines never pass over one another. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: lines in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "headings-letters-turn",
+      "kind": "headings",
+      "name": "Letters turn up into place",
+      "sees": "The heading's letters turn up from lying flat to standing, one after another, like cards flipped upright.",
+      "build": "Letters as spans in a parent with perspective: 600px; each rotateX(-80deg) to 0 from transform-origin bottom, opacity 0 to 1, staggered by --stagger-char; no overshoot. One or two headings a page. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: letters upright.",
+      "tempers": [
+        "lively"
+      ],
+      "levels": [
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-rise",
+      "kind": "pictures",
+      "rise": true,
+      "name": "Rises from below",
+      "sees": "The picture rises a short way into its place as it appears.",
+      "build": "translateY(24-40px) and opacity 0 to none and 1 on entering the viewport. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: in place.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-clip-foot",
+      "kind": "pictures",
+      "name": "Opens from the foot",
+      "sees": "The picture is uncovered from its lower edge upward, its frame still.",
+      "build": "clip-path inset(100% 0 0 0) to inset(0) with --ease-out; the image itself does not move. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-clip-side",
+      "kind": "pictures",
+      "name": "Opens from one side",
+      "sees": "The picture is uncovered from one side to the other, the side nearest the text first.",
+      "build": "clip-path inset(0 100% 0 0) (or inset(0 0 0 100%) for a picture on the right) to inset(0). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-centre-line",
+      "kind": "pictures",
+      "name": "Opens from the centre line",
+      "sees": "The picture opens from a horizontal line across its middle, upward and downward at once.",
+      "build": "clip-path inset(50% 0 50% 0) to inset(0) with --ease-in-out. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-slit",
+      "kind": "pictures",
+      "name": "A narrow slit that widens",
+      "sees": "A thin vertical slit of the picture appears first, then widens to the full picture.",
+      "build": "clip-path inset(0 48% 0 48%) held for about 150ms, then to inset(0) with --ease-in-out. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-scale-settle",
+      "kind": "pictures",
+      "name": "A slow settle from 1.08",
+      "sees": "The picture appears slightly enlarged inside its frame and slowly settles to its true size.",
+      "build": "Frame overflow:clip; img opacity 0 to 1 quickly and scale(1.08) to 1 over about 1.2-1.6s with --ease-out. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: at scale 1, shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-curtain",
+      "kind": "pictures",
+      "name": "A curtain of the ground slides off",
+      "sees": "A panel the colour of the ground covers the picture and slides off sideways, leaving the picture.",
+      "build": "Frame position:relative; ::after with the ground colour, translateX(0) to translateX(101%) with --ease-in-out; the picture underneath does not move. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: no panel.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-frame-then-fade",
+      "kind": "pictures",
+      "name": "A frame draws, then the picture",
+      "sees": "A thin outline of the picture's frame draws itself first; the picture then fades up inside it.",
+      "build": "Frame lines as four pseudo-elements or an inline SVG rect: scaleX/scaleY 0 to 1 (or stroke drawn via clip-path); then the img opacity 0 to 1. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: frame drawn and picture shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-fade-in-place",
+      "kind": "pictures",
+      "name": "A slow fade in place",
+      "sees": "The picture comes up out of the ground where it stands, nothing moving.",
+      "build": "Opacity 0 to 1 only, over --t-page or longer. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-soft-edge",
+      "kind": "pictures",
+      "name": "A soft edge passes down",
+      "sees": "The picture is uncovered from top to bottom behind a soft, feathered edge rather than a hard line.",
+      "build": "mask-image linear-gradient(to bottom, #000 40%, transparent 60%), mask-size 100% 300%, mask-position from 0 100% to 0 0. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: no mask.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "pictures-inset-grow",
+      "kind": "pictures",
+      "name": "Grows out from an inset",
+      "sees": "The picture first shows as a smaller rounded window inside its frame, then grows out to the frame's edges.",
+      "build": "clip-path inset(10% round 12px) to inset(0 round var(--radius-surface)); the image does not scale. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown full.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-rise-stagger",
+      "kind": "lists",
+      "rise": true,
+      "name": "Rows rise in turn",
+      "sees": "The rows rise a short way into place one after another, top to bottom.",
+      "build": "Each row translateY(12-16px) and opacity 0 to none and 1, staggered by --stagger-line (first six, then the rest together). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: rows in place.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-rule-draw",
+      "kind": "lists",
+      "name": "Rules draw, rows follow",
+      "sees": "The rule above each row draws itself from the left, and the row's words appear as it passes.",
+      "build": "Row border as a pseudo-element scaleX(0) to 1 (transform-origin left), staggered; row text opacity 0 to 1 just behind it. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: rules drawn, rows shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-row-wipe",
+      "kind": "lists",
+      "name": "Each row wiped in from the left",
+      "sees": "Each row is uncovered from its left edge to its right, one row after another.",
+      "build": "Per row: clip-path inset(0 100% 0 0) to inset(0), staggered by --stagger-line. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-fade-stagger",
+      "kind": "lists",
+      "name": "Rows fade in place in turn",
+      "sees": "The rows appear in place one after another, nothing moving.",
+      "build": "Opacity 0 to 1 per row, staggered by --stagger-line, capped near 500ms in all. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-figures-last",
+      "kind": "lists",
+      "name": "Names first, figures after",
+      "sees": "The names of the rows are there first; the prices, times or numbers come up in their column a beat later.",
+      "build": "Names have no animation; the figure column opacity 0 to 1 with clip-path inset(0 0 0 100%) to inset(0), staggered by row. The figures never move across the names. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: figures shown.",
+      "tempers": [
+        "gentle",
+        "composed"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-drop",
+      "kind": "lists",
+      "name": "Rows drop in from above",
+      "sees": "Each row comes down into its place from just above, inside its own line, one after another.",
+      "build": "Row content in overflow:clip; inner translateY(-100%) to 0, staggered by --stagger-line. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: rows in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-from-the-side",
+      "kind": "lists",
+      "name": "Rows slide in from the side",
+      "sees": "The rows slide a short way in from the left as they appear, the next starting before the last has settled.",
+      "build": "Each row translateX(-24px) and opacity 0 to none and 1, staggered by --stagger-line; rows never overlap while moving. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: in place.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-blind-down",
+      "kind": "lists",
+      "name": "The whole list opens downward",
+      "sees": "The list is uncovered as one block from its top edge downward, like a blind being lowered.",
+      "build": "On the list: clip-path inset(0 0 100% 0) to inset(0) over --t-slow to --t-page. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "gentle",
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-markers-first",
+      "kind": "lists",
+      "name": "Numbers first, then the words",
+      "sees": "The step numbers or row markers appear down the side first, then each row's words fill in beside them.",
+      "build": "Markers scale(.6) and opacity 0 to 1 and 1, staggered, no overshoot; row text opacity 0 to 1 after its marker. Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "moment",
+        "showpiece"
+      ]
+    },
+    {
+      "id": "lists-centre-out",
+      "kind": "lists",
+      "name": "From the middle row outward",
+      "sees": "The middle row appears first and the others follow outward from it, up and down at once.",
+      "build": "Stagger each row's delay by its distance from the middle row; each row opacity 0 to 1 with clip-path inset(0 50% 0 50%) to inset(0). Observe a wrapper (or the section) for entering the view and animate a child inside it: never clip or hide the observed element itself. The hidden start applies only once script has marked <html> as animated, so everything shows without script. Reduced motion: shown.",
+      "tempers": [
+        "composed",
+        "lively"
+      ],
+      "levels": [
+        "showpiece"
+      ]
+    }
+  ]
+}

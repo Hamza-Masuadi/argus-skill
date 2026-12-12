@@ -1,7 +1,6 @@
 /* Argus motion tokens.
-   One set of curves and durations for the whole kit, so effects on one page
-   feel related. Every snippet inlines the tokens it uses, so a copied file
-   still stands alone; paste this block once into a page's :root instead.
+   One set of curves and durations, so effects on one page feel related.
+   Paste this block once into a page's :root.
 
    Rules the tokens encode:
    - Enter and respond with --ease-out; move on screen with --ease-in-out;
@@ -45,7 +44,7 @@
 
 /* Reduced motion: remove travel, keep end states. Durations collapse to a short
    fade so state changes are still noticed; staggers go to zero so everything
-   arrives together; springs stop overshooting. Each snippet also sets its own
+   arrives together; springs stop overshooting. Each effect also sets its own
    end state under this query (scrubbed effects show their final frame;
    parallax, velocity skew and loops are switched off). */
 @media (prefers-reduced-motion: reduce) {

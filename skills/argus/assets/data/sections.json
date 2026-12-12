@@ -574,16 +574,16 @@
       "name": "Process as checklist",
       "family": "spine",
       "structure": "document",
-      "layout": "The real document (a job sheet, a form) filled in as the page scrolls.",
+      "layout": "The real document of the trade (a job sheet, a form, a checklist), shown still and complete, every line already filled in. At most it fills in once as it enters the view; never tied to the scroll position, never pinned, never stepped.",
       "generic": "Four numbered steps with icons.",
-      "designed": "The real artefact of the trade, filled in step by step.",
+      "designed": "The real artefact of the trade, shown as it looks when the job is done, its steps readable at a glance.",
       "fits": [
         "repair",
         "trades",
         "services"
       ],
       "density": "medium",
-      "phone": "The document stays; items tick as they enter the screen."
+      "phone": "The document at full width, complete; nothing pins or ticks with the scroll."
     },
     {
       "id": "guarantee-terms",

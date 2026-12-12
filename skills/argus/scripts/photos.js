@@ -35,7 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.USAGES = exports.oklchCss = exports.labToOklch = exports.metObjectUrl = exports.pexelsCollectionUrl = exports.pexelsPhotoUrl = exports.COMMONS_RATED = exports.BUDGETS = exports.DARK_BELOW = exports.SOFT_BELOW = exports.SHARP_WIDTH = exports.DEFAULT_WIDTHS = exports.ARCHIVES = exports.SEARCH_SOURCES = exports.OPENVERSE_PROVIDERS = exports.SERIES_PAUSE_MS = exports.ADD_WIDTH = exports.SITE_LICENCES = exports.PIXABAY_LICENCE_URL = exports.PIXABAY_LICENCE = exports.PEXELS_LICENCE_URL = exports.PEXELS_LICENCE = exports.MAX_LIMIT = exports.MAX_COUNT = exports.MIN_LONG_SIDE = void 0;
+exports.USAGES = exports.FULL_WIDTH = exports.ASSUMED_DPR = exports.hueDistance = exports.oklchCss = exports.labToOklch = exports.STOP_WORDS = exports.RETRY_FLOOR = exports.metObjectUrl = exports.pexelsCollectionUrl = exports.pexelsPhotoUrl = exports.COMMONS_RATED = exports.BUDGETS = exports.DARK_BELOW = exports.SOFT_BELOW = exports.SHARP_WIDTH = exports.DEFAULT_WIDTHS = exports.ARCHIVES = exports.SEARCH_SOURCES = exports.OPENVERSE_PROVIDERS = exports.SERIES_PAUSE_MS = exports.ADD_WIDTH = exports.SITE_LICENCES = exports.PIXABAY_LICENCE_URL = exports.PIXABAY_LICENCE = exports.PEXELS_LICENCE_URL = exports.PEXELS_LICENCE = exports.MAX_LIMIT = exports.MAX_COUNT = exports.MIN_LONG_SIDE = void 0;
 exports.sharpVerdict = sharpVerdict;
 exports.parseArgs = parseArgs;
 exports.planSources = planSources;
@@ -67,6 +67,8 @@ exports.parseSmithsonian = parseSmithsonian;
 exports.orientationOf = orientationOf;
 exports.rejectReason = rejectReason;
 exports.sameKey = sameKey;
+exports.queryForms = queryForms;
+exports.mergeFormResults = mergeFormResults;
 exports.interleave = interleave;
 exports.slug = slug;
 exports.extensionFor = extensionFor;
@@ -75,6 +77,9 @@ exports.imageSize = imageSize;
 exports.creditId = creditId;
 exports.mergeCredits = mergeCredits;
 exports.fileHash = fileHash;
+exports.hasCredit = hasCredit;
+exports.namedAfter = namedAfter;
+exports.nameLink = nameLink;
 exports.reconcileCredits = reconcileCredits;
 exports.readCredits = readCredits;
 exports.writeCredits = writeCredits;
@@ -88,8 +93,10 @@ exports.refusedReason = refusedReason;
 exports.seriesTarget = seriesTarget;
 exports.unsplashUserFromPhotoPage = unsplashUserFromPhotoPage;
 exports.parseUnsplashUserPage = parseUnsplashUserPage;
+exports.byCreator = byCreator;
 exports.groupByAuthor = groupByAuthor;
 exports.filterOf = filterOf;
+exports.formLines = formLines;
 exports.providerBreakdown = providerBreakdown;
 exports.whyFew = whyFew;
 exports.listImages = listImages;
@@ -103,10 +110,16 @@ exports.oklchToHex = oklchToHex;
 exports.hexToRgb = hexToRgb;
 exports.contrastRatio = contrastRatio;
 exports.dominantColours = dominantColours;
+exports.hexToOklch = hexToOklch;
+exports.groundFamily = groundFamily;
 exports.paletteRoles = paletteRoles;
+exports.mergeHues = mergeHues;
+exports.lightnessLadder = lightnessLadder;
+exports.harmonisedSet = harmonisedSet;
 exports.avifTool = avifTool;
 exports.avifProblem = avifProblem;
 exports.pictureMarkup = pictureMarkup;
+exports.shownWidth = shownWidth;
 exports.budgetLine = budgetLine;
 exports.main = main;
 /*
@@ -130,7 +143,7 @@ exports.main = main;
  *   photos.js series --creator "<name>" [--source PROVIDER] [--limit N] --out DIR
  *   photos.js sheet <dir> [--out sheet.jpg] [--columns N]
  *   photos.js sharp <file|dir> [--width N]
- *   photos.js palette <file> [--json]
+ *   photos.js palette <file> [--set N] [--json]
  *   photos.js grade <dir> --look mono|duotone|warm|cool|dusk [--ink #hex --paper #hex] [--out DIR]
  *   photos.js deliver <dir> [--widths 640,1024,1600,2400] [--sizes "..."] [--hero FILE] [--out DIR]
  *   photos.js cutout <file> [--out file.png] [--tolerance N] [--feather N] [--method auto|rembg|canvas]
@@ -142,7 +155,8 @@ exports.main = main;
  * Every candidate must still be looked at before it is used.
  *
  * Exit codes: 0 when the command did its work, 1 for a usage error, 2 when nothing could be
- * downloaded or made (no results, no network, no browser). Needs Node 22 or later.
+ * downloaded or made (no results, no network, no browser), 3 when deliver wrote the files but a
+ * delivered picture has no credit. Needs Node 22 or later.
  */
 const fs = __importStar(require("node:fs"));
 const os = __importStar(require("node:os"));
@@ -237,9 +251,9 @@ const FLAGS = {
     series: ['--out', '--limit', '--width', '--json', '--source', '--creator', '--page'],
     sheet: ['--out', '--columns', '--json'],
     sharp: ['--width', '--json'],
-    palette: ['--json'],
+    palette: ['--set', '--json'],
     grade: ['--out', '--look', '--ink', '--paper', '--engine', '--json'],
-    deliver: ['--out', '--widths', '--sizes', '--hero', '--max-kb', '--json'],
+    deliver: ['--out', '--widths', '--sizes', '--hero', '--max-kb', '--credits', '--json'],
     cutout: ['--out', '--tolerance', '--feather', '--method', '--json'],
 };
 const SEARCH_ONLY = ['--count', '-n', '--orientation', '--min-width', '--best'];
@@ -256,7 +270,7 @@ function parseArgs(argv) {
     const o = {
         command, query: null, count: 8, out: 'photos-candidates', outGiven: false, orientation: null, minWidth: null, best: false, json: false, help: false, bad: [],
         add: null, width: exports.ADD_WIDTH, sources: null, creator: null, page: 1, target: null, limit: 12, look: null, ink: null, paper: null,
-        widths: [...exports.DEFAULT_WIDTHS], sizes: '100vw', hero: null, maxKb: null, tolerance: 12, feather: 2, method: 'auto', engine: 'auto', columns: 4,
+        widths: [...exports.DEFAULT_WIDTHS], sizes: '100vw', hero: null, maxKb: null, creditsFrom: [], tolerance: 12, feather: 2, method: 'auto', engine: 'auto', columns: 4, set: null,
     };
     const words = [];
     let widthGiven = false;
@@ -401,6 +415,13 @@ function parseArgs(argv) {
             else
                 o.bad.push('--max-kb ' + v + ' (10 to 5000)');
         }
+        else if (a === '--credits') {
+            const v = String(argv[++i] ?? '').trim();
+            if (v && !v.startsWith('--'))
+                o.creditsFrom.push(v);
+            else
+                o.bad.push('--credits (give a credits.json file or the folder it is in)');
+        }
         else if (a === '--tolerance') {
             const v = String(argv[++i] ?? '');
             const n = intIn(v, 1, 60);
@@ -438,6 +459,14 @@ function parseArgs(argv) {
                 o.columns = n;
             else
                 o.bad.push('--columns ' + v + ' (2 to 8)');
+        }
+        else if (a === '--set') {
+            const v = String(argv[++i] ?? '');
+            const n = intIn(v, 2, 5);
+            if (n)
+                o.set = n;
+            else
+                o.bad.push('--set ' + v + ' (2 to 5)');
         }
         else if (a === '--best')
             o.best = true;
@@ -1079,6 +1108,90 @@ function sameKey(c) {
         return 'commons:' + decodeURIComponent(commons[1] ?? '').toLowerCase();
     return c.imageUrl.split('?')[0] ?? c.imageUrl;
 }
+// ---- shorter forms of a long query ----------------------------------------------------------
+/**
+ * The sources match every word, so a sentence such as "mechanic truing a bicycle wheel in a
+ * workshop" finds nothing while "mechanic bicycle wheel" finds plenty. When a search gives fewer
+ * than this many usable pictures, shorter forms of the words are tried in turn.
+ */
+exports.RETRY_FLOOR = 8;
+exports.STOP_WORDS = new Set([
+    'a', 'an', 'the', 'of', 'and', 'or', 'but', 'to', 'in', 'on', 'at', 'for', 'with', 'by', 'from', 'before', 'after', 'into', 'onto',
+    'over', 'under', 'near', 'behind', 'beside', 'besides', 'between', 'during', 'inside', 'outside', 'through', 'across', 'around',
+    'against', 'among', 'along', 'above', 'below', 'about', 'while', 'as', 'its', 'his', 'her', 'their', 'our', 'my', 'your', 'this',
+    'that', 'these', 'those', 'is', 'are', 'was', 'were', 'be', 'being', 'been', 'who', 'which', 'some', 'very', 'just', 'one', 'two',
+]);
+/** Words that start a setting ("in a workshop", "before the oven"): what follows is less specific than the subject. */
+const SETTING_WORDS = new Set(['in', 'on', 'at', 'before', 'after', 'inside', 'outside', 'near', 'behind', 'beside', 'under', 'over', 'during', 'by', 'with', 'from', 'through', 'into', 'onto', 'against', 'among', 'around', 'across', 'along', 'above', 'below', 'while']);
+/** Words that say little about what is photographed. */
+const VAGUE_WORDS = new Set(['photo', 'photograph', 'photography', 'image', 'picture', 'people', 'person', 'someone', 'man', 'woman', 'men', 'women', 'view', 'scene', 'shot', 'background', 'closeup', 'close', 'up', 'detail', 'beautiful', 'nice']);
+/** Nouns that end in -ing and are not actions. */
+const ING_NOUNS = new Set(['building', 'ceiling', 'painting', 'clothing', 'wedding', 'morning', 'evening', 'spring', 'string', 'thing', 'awning', 'railing', 'icing', 'frosting', 'pudding', 'dumpling', 'bedding', 'lighting', 'housing', 'landing', 'parking', 'stuffing', 'seasoning', 'dressing', 'ring', 'king', 'wing', 'sling', 'swing', 'ceiling', 'shilling', 'herring', 'sibling', 'duckling', 'seedling', 'sapling']);
+/**
+ * The forms a search tries, longest first: the words as given; without stop-words; the three most
+ * specific words; the two most specific. Specific means: in the subject before any setting ("in a
+ * workshop"), not an action ending in -ing, not a vague word; ties keep the order given, and the
+ * chosen words stay in the order given. Repeats are dropped, so a short query has one form.
+ */
+function queryForms(query) {
+    const full = query.replace(/\s+/g, ' ').trim();
+    if (!full)
+        return [''];
+    const tokens = full.split(' ');
+    const words = [];
+    let setting = false;
+    tokens.forEach((t, i) => {
+        const w = t.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+        if (!w)
+            return;
+        if (SETTING_WORDS.has(w))
+            setting = true;
+        if (exports.STOP_WORDS.has(w))
+            return;
+        const action = w.length > 5 && w.endsWith('ing') && !ING_NOUNS.has(w);
+        const tier = VAGUE_WORDS.has(w) ? 3 : action ? 2 : setting ? 1 : 0;
+        words.push({ w: t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''), i, tier });
+    });
+    const pick = (n) => [...words].sort((a, b) => a.tier - b.tier || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i).map((x) => x.w).join(' ');
+    const forms = [full];
+    if (words.length)
+        forms.push(words.map((x) => x.w).join(' '));
+    if (words.length > 3)
+        forms.push(pick(3));
+    if (words.length > 2)
+        forms.push(pick(2));
+    const out = [];
+    for (const f of forms)
+        if (f && !out.some((o) => o.toLowerCase() === f.toLowerCase()))
+            out.push(f);
+    return out;
+}
+/**
+ * The candidates of several query forms as one list: everything the full words found first (taking
+ * each source in turn), then what each shorter form added, with repeats dropped. Says per form how
+ * many it found and how many of those were new, and which form found each picture.
+ */
+function mergeFormResults(forms) {
+    const seen = new Set();
+    const formOf = new Map();
+    const candidates = [];
+    const perForm = [];
+    for (const f of forms) {
+        const list = interleave(...f.lists);
+        let added = 0;
+        for (const c of list) {
+            const key = sameKey(c);
+            if (seen.has(key))
+                continue;
+            seen.add(key);
+            formOf.set(key, f.form);
+            candidates.push(c);
+            added++;
+        }
+        perForm.push({ form: f.form, found: list.length, added });
+    }
+    return { candidates, perForm, formOf };
+}
 /** Take candidates from each source in turn, so one source does not crowd out the other, and drop repeats. */
 function interleave(...lists) {
     const out = [];
@@ -1181,12 +1294,16 @@ function creditId(c) {
         return e['id'];
     return typeof e['sourcePage'] === 'string' && e['sourcePage'] ? String(e['source'] ?? 'page') + ':' + e['sourcePage'] : null;
 }
-/** Merge new credits into an existing list, replacing entries for the same file or the same stable id. */
-function mergeCredits(existing, added) {
+/**
+ * Merge new credits into an existing list, replacing entries for the same file or the same stable id.
+ * With `present`, an old entry is replaced by id only when its file is gone (a rename): the same
+ * photograph kept under two names (a resized copy, a second search) keeps both credits.
+ */
+function mergeCredits(existing, added, present) {
     const old = Array.isArray(existing) ? existing.filter((e) => isObject(e) && typeof e['file'] === 'string') : [];
     const names = new Set(added.map((c) => c.file));
     const ids = new Set(added.map((c) => creditId(c)).filter((x) => !!x));
-    return [...old.filter((c) => !names.has(c.file) && !ids.has(creditId(c) ?? '')), ...added];
+    return [...old.filter((c) => !names.has(c.file) && !(ids.has(creditId(c) ?? '') && !(present?.(c.file) ?? false))), ...added];
 }
 /** The SHA-256 of a file's bytes, or null when it cannot be read. Kept in credits.json so a renamed file finds its credit. */
 function fileHash(file) {
@@ -1197,39 +1314,176 @@ function fileHash(file) {
         return null;
     }
 }
+/** Whether a credits.json entry credits its picture: a source and licence, or marked as the owner's own ("own": true). */
+function hasCredit(e) {
+    if (!e)
+        return false;
+    if (e['own'] === true)
+        return true;
+    return typeof e['licence'] === 'string' && !!e['licence'].trim() && ((typeof e['sourcePage'] === 'string' && !!e['sourcePage'].trim()) || (typeof e['author'] === 'string' && !!e['author'].trim()));
+}
+const stemOf = (f) => path.basename(f).replace(/\.[a-z0-9]+$/i, '').toLowerCase();
 /**
- * Credits follow their pictures through renames: an entry whose file is gone is matched, by the hash of
- * its bytes, to a picture in the folder that has no entry, and takes its new name; its id stays. Writes
- * credits.json only when something changed. Returns the renames and the entries still without a file.
+ * Whether `file` is named after `original`: the same name in another format (loaf.png to loaf.jpg),
+ * the name with a suffix (loaf-1600.jpg, loaf_warm.jpg, loaf@2x.jpg), or, for a name search, add or
+ * series wrote, its six-letter address code kept in a new name (hero-3fa2c1.jpg from
+ * bread-a-loaf-3fa2c1.jpg).
  */
-function reconcileCredits(dir, files = listImages(dir)) {
+function namedAfter(file, original) {
+    const a = stemOf(file);
+    const b = stemOf(original);
+    if (!a || !b)
+        return false;
+    if (a === b)
+        return true;
+    if (b.length >= 3 && a.startsWith(b) && /^[-_.@ ]/.test(a.slice(b.length)))
+        return true;
+    const code = /-([0-9a-f]{6})$/.exec(b)?.[1];
+    return !!code && /[0-9]/.test(code) && /[a-f]/.test(code) && a.split(/[-_. @]+/).includes(code);
+}
+/** The one file among `files` named after `original`, or null when none or more than one is. */
+function nameLink(original, files) {
+    const hits = files.filter((f) => f !== original && namedAfter(f, original));
+    return hits.length === 1 ? (hits[0] ?? null) : null;
+}
+/**
+ * Whether a picture has the proportions of the one a credit is for (within 2%), so a link by name
+ * never moves a credit onto a different photograph or a crop. Unknown sizes do not refuse.
+ */
+function sameShape(file, entry, entryDir) {
+    const a = sizeOfFile(file);
+    const b = sizeOfFile(path.join(entryDir, str(entry['file']))) ?? (num(entry['width']) && num(entry['height']) ? { width: num(entry['width']), height: num(entry['height']) } : null);
+    if (!a || !b)
+        return true;
+    const ra = a.width / a.height;
+    const rb = b.width / b.height;
+    return Math.abs(ra - rb) / rb < 0.02;
+}
+/** A copy of a credit for a picture made from the credited one (resized, graded, renamed): the same source and licence, its own file and hash. */
+function derivedCredit(from, file, origin, hash) {
+    const e = { ...from, file, derivedFrom: origin };
+    delete e['variants'];
+    delete e['colour'];
+    delete e['sameAs'];
+    e['id'] ??= creditId(from) ?? undefined;
+    if (hash)
+        e['sha256'] = hash;
+    else
+        delete e['sha256'];
+    return e;
+}
+/**
+ * Credits follow their pictures through renames, resizing and grading. An entry whose file is gone
+ * is matched to a picture in the folder with no entry, by the hash of its bytes, else by its name
+ * (namedAfter), and takes the new name; its id stays. A picture still without an entry takes a copy
+ * of the credit of the picture it was made from: one named after it in this folder, one linked by
+ * "sameAs" (a file name or id) in an entry of its own, or the same file (by hash or name) in
+ * `elsewhere`: the parent folder's credits.json (grade writes <dir>/<look>) and any given with
+ * --credits. Entries whose picture changed in place get its new hash. Writes credits.json only
+ * when something changed.
+ */
+function reconcileCredits(dir, files = listImages(dir), elsewhere = []) {
     const credits = readCredits(dir);
-    const out = { renamed: [], missing: [] };
-    if (!credits.length)
-        return out;
-    const named = new Set(credits.map((c) => str(c['file'])));
-    const loose = new Map();
-    for (const f of files)
-        if (!named.has(f)) {
-            const h = fileHash(path.join(dir, f));
-            if (h && !loose.has(h))
-                loose.set(h, f);
-        }
+    const out = { renamed: [], missing: [], linked: [] };
     let changed = false;
+    const hashes = new Map();
+    const hashOf = (f) => {
+        if (!hashes.has(f))
+            hashes.set(f, fileHash(path.join(dir, f)));
+        return hashes.get(f) ?? null;
+    };
+    const entryOf = (f) => credits.find((c) => str(c['file']) === f);
+    // 1. A picture changed in place keeps its credit by name; record its new bytes.
+    for (const c of credits) {
+        const file = str(c['file']);
+        if (!files.includes(file) || !hasCredit(c))
+            continue;
+        const h = hashOf(file);
+        if (h && c['sha256'] !== h) {
+            c['sha256'] = h;
+            changed = true;
+        }
+    }
+    // 2. Renamed: the credit's file is gone; find it by bytes, then by name.
+    const loose = () => files.filter((f) => !entryOf(f));
     for (const c of credits) {
         const file = str(c['file']);
         if (fs.existsSync(path.join(dir, file)))
             continue;
-        const now = typeof c['sha256'] === 'string' ? loose.get(c['sha256']) : undefined;
+        const free = loose();
+        const byName = nameLink(file, free);
+        const now = (typeof c['sha256'] === 'string' ? free.find((f) => hashOf(f) === c['sha256']) : undefined) ?? (byName && sameShape(path.join(dir, byName), c, dir) ? byName : undefined);
         if (now) {
             out.renamed.push([file, now]);
-            loose.delete(c['sha256']);
             c['file'] = now;
             c['id'] ??= creditId(c) ?? undefined;
+            const h = hashOf(now);
+            if (h)
+                c['sha256'] = h;
             changed = true;
         }
         else
             out.missing.push(file);
+    }
+    // 3. "sameAs": an entry the builder wrote for a copy, naming the file or id it was made from.
+    const others = [];
+    for (const where of elsewhere) {
+        const f = fs.existsSync(where) && fs.statSync(where).isDirectory() ? path.join(where, 'credits.json') : where;
+        if (path.resolve(f) === path.resolve(dir, 'credits.json') || others.some((o) => o.dir === path.resolve(path.dirname(f))))
+            continue;
+        const entries = readCredits(path.dirname(f)).filter(hasCredit);
+        if (entries.length)
+            others.push({ dir: path.resolve(path.dirname(f)), label: path.relative(path.resolve(dir), path.resolve(path.dirname(f))).split(path.sep).join('/') || '.', entries });
+    }
+    for (const c of credits) {
+        const link = str(c['sameAs']);
+        if (!link || hasCredit(c))
+            continue;
+        const pools = [{ dir: path.resolve(dir), label: '.', entries: credits.filter((x) => x !== c && hasCredit(x)) }, ...others];
+        for (const p of pools) {
+            const from = p.entries.find((x) => str(x['file']) === link || x['id'] === link || creditId(x) === link);
+            if (!from)
+                continue;
+            const file = str(c['file']);
+            Object.assign(c, derivedCredit(from, file, (p.label === '.' ? '' : p.label + '/') + str(from['file']), hashOf(file)), { sameAs: link });
+            out.linked.push([(p.label === '.' ? '' : p.label + '/') + str(from['file']), file]);
+            changed = true;
+            break;
+        }
+    }
+    // 4. A picture with no credit made from a credited one: named after it here, or the same file elsewhere.
+    for (const f of files) {
+        const own = entryOf(f);
+        if (own && (hasCredit(own) || own['sameAs']))
+            continue;
+        let from;
+        let origin = '';
+        const here = credits.filter((x) => hasCredit(x) && str(x['file']) !== f && files.includes(str(x['file'])) && namedAfter(f, str(x['file'])) && sameShape(path.join(dir, f), x, dir));
+        if (here.length === 1 && here[0]) {
+            from = here[0];
+            origin = str(from['file']);
+        }
+        for (const p of others) {
+            if (from)
+                break;
+            const h = hashOf(f);
+            const hit = p.entries.find((x) => h && x['sha256'] === h) ?? p.entries.find((x) => str(x['file']) === f);
+            const named = hit ? [] : p.entries.filter((x) => namedAfter(f, str(x['file'])) && sameShape(path.join(dir, f), x, p.dir));
+            const pick = hit ?? (named.length === 1 ? named[0] : undefined);
+            if (pick) {
+                from = pick;
+                origin = (p.label === '.' ? '' : p.label + '/') + str(pick['file']);
+            }
+        }
+        if (!from)
+            continue;
+        const e = derivedCredit(from, f, origin, hashOf(f));
+        if (own)
+            Object.assign(own, e);
+        else
+            credits.push(e);
+        out.linked.push([origin, f]);
+        changed = true;
     }
     if (changed)
         fs.writeFileSync(path.join(dir, 'credits.json'), JSON.stringify(credits, null, 2) + '\n');
@@ -1270,7 +1524,7 @@ function writeCredits(dir, given) {
     catch {
         /* none yet, or unreadable: start a new one */
     }
-    fs.writeFileSync(file, JSON.stringify(mergeCredits(existing, added), null, 2) + '\n');
+    fs.writeFileSync(file, JSON.stringify(mergeCredits(existing, added, (f) => fs.existsSync(path.join(dir, f))), null, 2) + '\n');
     return file;
 }
 /** The plain-words explanation for a failed request. */
@@ -1673,6 +1927,13 @@ function parseUnsplashUserPage(html, user) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sameName = (a, b) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
+/**
+ * Openverse's creator filter matches any word of the name ("John Smith" brings back John Price and
+ * Louis Smith), so --creator keeps only pictures whose creator is that name exactly (case and spaces aside).
+ */
+function byCreator(list, creator) {
+    return creator ? list.filter((c) => sameName(c.author, creator)) : list;
+}
 async function seriesUnsplash(target, o, r) {
     let user = target.kind === 'unsplash-user' ? target.user : null;
     const firstPhoto = target.kind === 'unsplash-photo' ? target.url : null;
@@ -1817,7 +2078,7 @@ async function seriesOpenverse(creator, providers, o, r) {
         for (const s of parsed.skipped)
             r.failed.push({ url: '', reason: s });
         // Openverse matches the creator field loosely; keep only exact names.
-        seen.push(...parsed.candidates.filter((c) => sameName(c.author, creator)));
+        seen.push(...byCreator(parsed.candidates, creator));
         const usable = seen.filter((c) => !c.byHand && !rejectReason(c, null)).length;
         if (usable >= o.limit || !parsed.pageCount || page >= parsed.pageCount)
             break;
@@ -1930,13 +2191,24 @@ async function searchOpenverse(query, o, providers, need) {
     const usable = () => interleave(f.candidates).filter((c) => !c.byHand && !rejectReason(c, o.orientation, o.minWidth)).length;
     const base = { providers, creator: o.creator };
     let total = 0;
+    const others = new Map();
     for (let page = o.page; page < o.page + 3 && page * OPENVERSE_PAGE_SIZE <= OPENVERSE_DEPTH; page++) {
         const parsed = parseOpenverse(await getJson(openverseUrl(query, o.orientation, { ...base, page })));
-        f.candidates.push(...parsed.candidates);
+        const kept = byCreator(parsed.candidates, o.creator);
+        for (const c of parsed.candidates)
+            if (!kept.includes(c))
+                others.set(c.author, (others.get(c.author) ?? 0) + 1);
+        f.candidates.push(...kept);
         f.skipped.push(...parsed.skipped);
         total = parsed.total ?? total;
         if (usable() >= need || !parsed.pageCount || page >= parsed.pageCount)
             break;
+    }
+    if (o.creator && others.size) {
+        const n = [...others.values()].reduce((a, b) => a + b, 0);
+        const names = [...others].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([a]) => a);
+        f.info.push(`--creator "${o.creator}": Openverse also returned ${n} by other photographers whose names share a word (${names.join(', ')}${others.size > 5 ? ', ...' : ''}); left out, only exact names are kept` +
+            (f.candidates.length ? '' : '. Check the spelling against the credit line of one of their pictures'));
     }
     if (usable() < need && !o.creator) {
         const before = f.candidates.length;
@@ -2002,18 +2274,10 @@ function filterOf(reason) {
         return 'format';
     return null;
 }
-async function searchPhotos(o) {
-    const query = o.query ?? '';
-    const notes = [];
-    const warnings = [];
-    const info = [];
-    const unreachable = [];
-    const pexelsKey = (process.env['PEXELS_API_KEY'] ?? '').trim();
-    const pixabayKey = (process.env['PIXABAY_API_KEY'] ?? '').trim();
-    const plan = planSources(o.sources, { pexels: !!pexelsKey, pixabay: !!pixabayKey }, o.creator);
-    for (const n of plan.notes)
-        warnings.push(n + '.');
-    const need = o.count;
+/** The search jobs for one form of the words, by the plan. */
+function searchJobs(query, o, plan, keys, need) {
+    const pexelsKey = keys.pexels;
+    const pixabayKey = keys.pixabay;
     const jobs = [];
     if (plan.openverse) {
         const providers = plan.openverse.providers;
@@ -2038,34 +2302,80 @@ async function searchPhotos(o) {
         if (a === 'smithsonian')
             jobs.push(['smithsonian', () => searchSimple('smithsonian', smithsonianUrl(query, o.page, (process.env['SMITHSONIAN_API_KEY'] ?? '').trim() || 'DEMO_KEY'), parseSmithsonian)]);
     }
-    if (!jobs.length) {
+    return jobs;
+}
+async function searchPhotos(o) {
+    const query = o.query ?? '';
+    const notes = [];
+    const warnings = [];
+    const info = [];
+    const keys = { pexels: (process.env['PEXELS_API_KEY'] ?? '').trim(), pixabay: (process.env['PIXABAY_API_KEY'] ?? '').trim() };
+    const plan = planSources(o.sources, { pexels: !!keys.pexels, pixabay: !!keys.pixabay }, o.creator);
+    for (const n of plan.notes)
+        warnings.push(n + '.');
+    const need = o.count;
+    if (!searchJobs(query, o, plan, keys, need).length) {
         for (const w of warnings)
             console.log('Warning: ' + w);
         console.log('No source left to search. Set the key named above, or choose other sources with --source.');
         return 2;
     }
-    const found = await Promise.all(jobs.map(async ([name, run]) => {
-        try {
-            const f = await run();
-            notes.push(...f.skipped);
-            info.push(...f.info);
-            return f;
+    // The words as given first; when they find too few usable pictures, shorter forms in turn.
+    const forms = queryForms(query);
+    const floor = Math.min(exports.RETRY_FLOOR, o.count);
+    const runs = [];
+    const usableNow = () => mergeFormResults(runs.map((r) => ({ form: r.form, lists: r.found.map((f) => f.candidates.filter((x) => !x.byHand)) })))
+        .candidates.filter((c) => !rejectReason(c, o.orientation, o.minWidth)).length;
+    for (const [i, form] of forms.entries()) {
+        if (i > 0 && usableNow() >= floor)
+            break;
+        const jobs = searchJobs(form, o, plan, keys, need);
+        const unreachable = [];
+        const found = await Promise.all(jobs.map(async ([name, run]) => {
+            try {
+                const f = await run();
+                notes.push(...f.skipped);
+                info.push(...f.info);
+                return f;
+            }
+            catch (err) {
+                const reason = hideKeys(describeError(err));
+                // One failing source does not stop the others: say so in one line and carry on.
+                warnings.push(`${SOURCE_NAMES[name]} search failed (${reason})${i ? ' for "' + form + '"' : ''}; carrying on with the other sources.`);
+                if (isNetworkFailure(reason))
+                    unreachable.push(name);
+                return { name, candidates: [], skipped: [], info: [] };
+            }
+        }));
+        if (unreachable.length === jobs.length) {
+            if (i > 0)
+                break;
+            const names = jobs.map((s) => SOURCE_NAMES[s[0]]);
+            console.log('Could not reach ' + (names.length > 2 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names.join(' or ')) + '. The network seems to be unavailable here.');
+            console.log('Nothing was downloaded. Ask the user to supply photographs, or use the next rung of the ladder in pictures.md.');
+            return 2;
         }
-        catch (err) {
-            const reason = hideKeys(describeError(err));
-            // One failing source does not stop the others: say so in one line and carry on.
-            warnings.push(`${SOURCE_NAMES[name]} search failed (${reason}); carrying on with the other sources.`);
-            if (isNetworkFailure(reason))
-                unreachable.push(name);
-            return { name, candidates: [], skipped: [], info: [] };
-        }
-    }));
-    if (unreachable.length === jobs.length) {
-        const names = jobs.map((s) => SOURCE_NAMES[s[0]]);
-        console.log('Could not reach ' + (names.length > 2 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names.join(' or ')) + '. The network seems to be unavailable here.');
-        console.log('Nothing was downloaded. Ask the user to supply photographs, or use the next rung of the ladder in pictures.md.');
-        return 2;
+        runs.push({ form, lists: found.map((f) => f.candidates), found });
     }
+    // Per source, every form's results with repeats dropped, for the summary line.
+    const found = [];
+    for (const r of runs) {
+        for (const f of r.found) {
+            const into = found.find((x) => x.name === f.name);
+            if (!into) {
+                found.push({ ...f, candidates: [...f.candidates] });
+                continue;
+            }
+            const known = new Set(into.candidates.map(sameKey));
+            into.candidates.push(...f.candidates.filter((c) => !known.has(sameKey(c))));
+        }
+    }
+    const merged = mergeFormResults(runs);
+    const tried = runs.length > 1 ? merged.perForm : [];
+    const formOf = merged.formOf;
+    const uniqueNotes = [...new Set(notes)];
+    notes.length = 0;
+    notes.push(...uniqueNotes);
     // Why results were left out, by filter, for the summary line: so a short list explains itself.
     const leftOut = { narrow: 0, small: 0, shape: 0, licence: 0, preview: 0, format: 0, failed: 0 };
     const tally = (reason) => {
@@ -2077,8 +2387,13 @@ async function searchPhotos(o) {
         tally(n);
     const pool = [];
     const byHand = [];
-    // Previews go last, so they do not take a source's turn from a picture that can be downloaded.
-    for (const c of [...interleave(...found.map((f) => f.candidates.filter((x) => !x.byHand))), ...interleave(...found.map((f) => f.candidates.filter((x) => x.byHand)))]) {
+    // Previews go last, so they do not take a source's turn from a picture that can be downloaded;
+    // within each, what the full words found comes before what a shorter form added.
+    const ordered = [
+        ...mergeFormResults(runs.map((r) => ({ form: r.form, lists: r.lists.map((l) => l.filter((x) => !x.byHand)) }))).candidates,
+        ...mergeFormResults(runs.map((r) => ({ form: r.form, lists: r.lists.map((l) => l.filter((x) => x.byHand)) }))).candidates,
+    ];
+    for (const c of ordered) {
         const reason = rejectReason(c.byHand ? { width: c.byHand.width, height: c.byHand.height } : c, o.orientation, o.minWidth);
         if (reason) {
             notes.push(`${c.source}: "${c.title}" skipped, ${reason}`);
@@ -2097,7 +2412,9 @@ async function searchPhotos(o) {
         if (saved.length >= o.count)
             break;
         try {
-            const result = await download(c, query || o.creator || 'photo', o.out, o.orientation, o.minWidth, true, query);
+            // A picture a shorter form found is named and credited with that form, so the builder sees which words worked.
+            const form = formOf.get(sameKey(c)) ?? query;
+            const result = await download(c, form || o.creator || 'photo', o.out, o.orientation, o.minWidth, true, form);
             if (typeof result === 'string') {
                 notes.push(`${c.source}: "${c.title}" skipped, ${result}`);
                 if (filterOf(result))
@@ -2125,6 +2442,8 @@ async function searchPhotos(o) {
             result['info'] = info;
         if (warnings.length)
             result['warnings'] = warnings;
+        if (tried.length)
+            result['queryForms'] = formLines(tried, saved, query).map((f) => ({ form: f.form, found: f.found, added: f.added, saved: f.saved }));
         console.log(JSON.stringify(result, null, 2));
     }
     else {
@@ -2134,6 +2453,14 @@ async function searchPhotos(o) {
             ' with a reusable licence' + whyFew(o, leftOut, commonsFound, saved.length));
         for (const i of info)
             console.log('  (' + i + ')');
+        if (tried.length) {
+            console.log(`\nThe full words found under ${floor} usable pictures (every source must match every word), so shorter forms were tried:`);
+            for (const f of formLines(tried, saved, query))
+                console.log('  ' + f.line);
+            const best = formLines(tried, saved, query).filter((f) => f.form !== query).sort((a, b) => b.saved - a.saved || b.added - a.added)[0];
+            if (best && best.added)
+                console.log(`Search in two or three words for the thing itself next time, as "${best.form}" did; a long sentence finds little.`);
+        }
         if (saved.length) {
             console.log('');
             printSavedTable(saved);
@@ -2159,6 +2486,14 @@ async function searchPhotos(o) {
         console.log('or take one photographer\'s set with: node photos.js series <unsplash-profile-or-photo-url> --out ' + o.out);
     }
     return saved.length ? 0 : 2;
+}
+/** One line per query form tried: what it found, what it added, and how many of the saved pictures it found. */
+function formLines(perForm, saved, query) {
+    return perForm.map((f, i) => {
+        const n = saved.filter((s) => s.credit.search === f.form).length;
+        const what = !f.found ? 'found nothing' : i === 0 ? `found ${f.found}` : `found ${f.found}, ${f.added} not found before`;
+        return { ...f, saved: n, line: `"${f.form}"${f.form === query ? ' (as given)' : ''}: ${what}${n ? `; ${n} saved` : ''}` };
+    });
 }
 /** "(12 rawpixel, 3 wordpress)" for the Openverse count, or nothing. */
 function providerBreakdown(list) {
@@ -2896,24 +3231,71 @@ function dominantColours(pixels, k = 8) {
         return { hex: oklchToHex(o), oklch: { l: +o.l.toFixed(4), c: +o.c.toFixed(4), h: +o.h.toFixed(1) }, share: +(x.count / n).toFixed(4) };
     });
 }
+/** Degrees between two hues, 0 to 180. */
+const hueDistance = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return d > 180 ? 360 - d : d; };
+exports.hueDistance = hueDistance;
+/** A hex colour as OKLCH. */
+function hexToOklch(hex) {
+    const o = (0, exports.labToOklch)(...rgbToOklab(...hexToRgb(hex)));
+    return { l: +o.l.toFixed(4), c: +o.c.toFixed(4), h: +o.h.toFixed(1) };
+}
 /**
- * Suggested roles from the dominant colours: a ground in the picture's own light (lightened or
- * darkened, chroma kept low), an ink in the hue of its shadows, and one accent from its most
- * colourful real area, its lightness moved until it reads on the ground (4.5:1 where it can).
+ * Which kind of ground the picture asks for. Dark when the picture is mostly dark; a tint in its
+ * cast only when warm colour covers most of it and almost nothing cool does; otherwise neutral.
+ * Why: nearly every photograph's mid-greys lean a little warm, so taking the ground's hue from
+ * whichever light area is largest tinted every ground beige.
+ */
+function groundFamily(colours) {
+    const total = colours.reduce((t, c) => t + c.share, 0) || 1;
+    const meanL = colours.reduce((t, c) => t + c.oklch.l * c.share, 0) / total;
+    const darkShare = colours.filter((c) => c.oklch.l <= 0.4).reduce((t, c) => t + c.share, 0) / total;
+    const warm = colours.filter((c) => c.oklch.c >= 0.02 && c.oklch.h >= 20 && c.oklch.h <= 100);
+    const warmShare = warm.reduce((t, c) => t + c.share, 0) / total;
+    const coolShare = colours.filter((c) => c.oklch.c >= 0.02 && c.oklch.h >= 150 && c.oklch.h <= 300).reduce((t, c) => t + c.share, 0) / total;
+    // The cast: the share-weighted mean of the picture in OKLab.
+    let a = 0, b = 0;
+    for (const c of colours) {
+        const r = (c.oklch.h * Math.PI) / 180;
+        a += c.oklch.c * Math.cos(r) * c.share;
+        b += c.oklch.c * Math.sin(r) * c.share;
+    }
+    a /= total;
+    b /= total;
+    const castC = Math.hypot(a, b);
+    const castH = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+    const pct = (x) => Math.round(x * 100) + '%';
+    if (meanL < 0.45 || darkShare >= 0.62)
+        return { kind: 'dark', hue: castH, chroma: Math.min(castC, 0.02), warmShare, coolShare, why: `the picture is mostly dark (mean lightness ${pct(meanL)}, ${pct(darkShare)} of it under 40%)` };
+    if (warmShare >= 0.5 && coolShare < 0.1) {
+        let wa = 0, wb = 0;
+        for (const c of warm) {
+            const r = (c.oklch.h * Math.PI) / 180;
+            wa += Math.cos(r) * c.share;
+            wb += Math.sin(r) * c.share;
+        }
+        const hue = ((Math.atan2(wb, wa) * 180) / Math.PI + 360) % 360;
+        return { kind: 'tint', hue, chroma: Math.min(0.018, Math.max(0.008, 0.006 + castC * 0.25)), warmShare, coolShare, why: `warm colour covers ${pct(warmShare)} of the picture, so a light tint in its hue` };
+    }
+    return { kind: 'neutral', hue: castH, chroma: 0.003, warmShare, coolShare, why: `the picture is ${coolShare >= 0.1 ? 'cool or mixed' : 'mostly neutral'} (warm ${pct(warmShare)}, cool ${pct(coolShare)}), so a neutral near-white that lets the photographs carry colour` };
+}
+/**
+ * Suggested roles from the dominant colours: a ground that follows the picture (neutral near-white,
+ * a light tint only for a warm picture, dark for a dark one; groundFamily), an ink in the hue of its
+ * shadows, and one accent from its most colourful real area, its lightness moved until it reads on
+ * the ground (4.5:1 where it can).
  */
 function paletteRoles(colours) {
     const notes = [];
-    const total = colours.reduce((t, c) => t + c.share, 0) || 1;
-    const meanL = colours.reduce((t, c) => t + c.oklch.l * c.share, 0) / total;
-    const light = meanL >= 0.45;
+    const family = groundFamily(colours);
+    const light = family.kind !== 'dark';
     const pct = (x) => Math.round(x * 100) + '%';
     const make = (o, from) => ({ hex: oklchToHex(o), oklch: { l: +o.l.toFixed(3), c: +o.c.toFixed(3), h: Math.round(o.h) }, css: (0, exports.oklchCss)(o), from });
     const side = colours.filter((c) => (light ? c.oklch.l >= 0.6 : c.oklch.l <= 0.4));
     const base = (side.length ? side : [...colours]).sort((p, q) => q.share - p.share)[0];
-    const gl = light ? Math.min(0.975, Math.max(0.93, base.oklch.l)) : Math.min(0.24, Math.max(0.15, base.oklch.l));
-    const gc = Math.min(base.oklch.c, light ? 0.02 : 0.03);
-    const moved = [Math.abs(gl - base.oklch.l) > 0.005 ? (gl > base.oklch.l ? 'lightened' : 'darkened') : '', gc < base.oklch.c - 0.001 ? 'chroma lowered' : ''].filter(Boolean);
-    const ground = make({ l: gl, c: gc, h: base.oklch.h }, `the ${base.hex} that covers ${pct(base.share)}${moved.length ? ', ' + moved.join(', ') : ''}`);
+    const gl = family.kind === 'dark' ? Math.min(0.24, Math.max(0.15, base.oklch.l)) : family.kind === 'tint' ? Math.min(0.97, Math.max(0.93, base.oklch.l)) : Math.min(0.975, Math.max(0.955, base.oklch.l));
+    const ground = family.kind === 'dark'
+        ? make({ l: gl, c: Math.min(base.oklch.c, 0.03), h: base.oklch.h }, `the ${base.hex} that covers ${pct(base.share)}; dark: ${family.why}`)
+        : make({ l: gl, c: family.chroma, h: family.hue }, `${family.kind}: ${family.why}`);
     const far = colours.filter((c) => (light ? c.oklch.l <= 0.5 : c.oklch.l >= 0.7) && c.share >= 0.01);
     const tint = (far.length ? far : [base]).sort((p, q) => q.share - p.share)[0];
     const ink = make({ l: light ? 0.22 : 0.94, c: Math.min(tint.oklch.c, light ? 0.035 : 0.02), h: tint.oklch.h }, `${light ? 'the shadows' : 'the highlights'} (${tint.hex}), for the tint`);
@@ -2943,6 +3325,97 @@ function paletteRoles(colours) {
         notes.push(`Ink on ground is ${ink.contrast}:1; body text wants at least 4.5:1, and more is calmer to read.`);
     return { colours: [...colours], ground, ink, accent, notes };
 }
+/**
+ * Hues closer than `within` degrees are one hue. The group keeps the lightness, chroma and hue of its
+ * strongest member (most area times chroma) and adds up the shares, so a strong red is not dulled
+ * by averaging it with the brown beside it.
+ */
+function mergeHues(list, within = 25) {
+    const groups = [];
+    for (const x of [...list].sort((p, q) => q.share * q.oklch.c - p.share * p.oklch.c)) {
+        const g = groups.find((y) => (0, exports.hueDistance)(y.h, x.oklch.h) < within);
+        if (g) {
+            g.share += x.share;
+            g.from.push(x.hex);
+        }
+        else
+            groups.push({ l: x.oklch.l, c: x.oklch.c, h: x.oklch.h, share: x.share, from: [x.hex] });
+    }
+    return groups.sort((p, q) => q.share * q.c - p.share * p.c);
+}
+/** n lightness levels a clear step apart (0.12), one of them the dominant's, inside 0.26 to 0.93. */
+function lightnessLadder(dominantL, n, step = 0.12) {
+    const lo = 0.26, hi = 0.93;
+    const l0 = Math.min(hi, Math.max(lo, dominantL));
+    let start = l0 - Math.floor((n - 1) / 2) * step;
+    if (start < lo)
+        start += Math.ceil((lo - start) / step - 1e-9) * step;
+    while (start + (n - 1) * step > hi + 1e-9 && start - step >= lo - 1e-9)
+        start -= step;
+    return Array.from({ length: n }, (_, i) => +(start + i * step).toFixed(3));
+}
+/**
+ * n colours from the picture tuned as one family: the dominant hue (most area times chroma) leads;
+ * hues within 25 degrees merge; the others are pulled into a chroma band under the dominant's and
+ * set on a lightness ladder; at most one hue more than 120 degrees away stays, demoted and marked
+ * "contrast, use small"; with too few hues the rest are lightness steps of the dominant.
+ */
+function harmonisedSet(colours, n, ink = '#1c1a17') {
+    const notes = [];
+    const left = [];
+    n = Math.max(2, Math.min(5, Math.round(n)));
+    let chromatic = colours.filter((c) => c.oklch.c >= 0.03);
+    if (!chromatic.length) {
+        chromatic = [...colours].sort((p, q) => q.oklch.c - p.oklch.c).slice(0, 1);
+        notes.push('The picture has little colour: the set is lightness steps of its strongest hue. A hue from the direction\'s world line may serve better.');
+    }
+    const groups = mergeHues(chromatic);
+    const dom = groups[0];
+    const related = [];
+    let contrast = null;
+    for (const g of groups.slice(1)) {
+        const d = (0, exports.hueDistance)(g.h, dom.h);
+        if (d <= 120)
+            related.push(g);
+        else if (!contrast)
+            contrast = g;
+        else
+            left.push(`${g.from[0]} (hue ${Math.round(g.h)}, ${Math.round(d)} degrees from the dominant: a second far hue)`);
+    }
+    const picked = [{ role: 'dominant', g: dom }, ...related.map((g) => ({ role: 'related', g })), ...(contrast ? [{ role: 'contrast', g: contrast }] : [])];
+    for (const p of picked.slice(n))
+        left.push(`${p.g.from[0]} (hue ${Math.round(p.g.h)}, no room in a set of ${n})`);
+    const chosen = picked.slice(0, n);
+    while (chosen.length < n)
+        chosen.push({ role: 'step', g: dom });
+    // One chroma band, led by the dominant.
+    const band = Math.min(0.16, Math.max(0.05, dom.c));
+    const chromaFor = (role, c) => (role === 'dominant' ? band : role === 'related' ? Math.min(band * 0.9, Math.max(band * 0.7, c)) : role === 'step' ? band * 0.8 : Math.min(c, band * 0.7));
+    // The ladder: the dominant keeps its slot; the others take the free slot nearest their own lightness.
+    const ladder = lightnessLadder(Math.min(0.7, Math.max(0.4, dom.l)), n);
+    const domSlot = ladder.reduce((best, l, i) => (Math.abs(l - Math.min(0.7, Math.max(0.4, dom.l))) < Math.abs(ladder[best] - Math.min(0.7, Math.max(0.4, dom.l))) ? i : best), 0);
+    const free = new Set(ladder.map((_, i) => i).filter((i) => i !== domSlot));
+    const out = chosen.map((p, idx) => {
+        let slot = domSlot;
+        if (idx > 0) {
+            slot = [...free].sort((x, y) => Math.abs(ladder[x] - p.g.l) - Math.abs(ladder[y] - p.g.l))[0];
+            free.delete(slot);
+        }
+        const hex = oklchToHex({ l: ladder[slot], c: chromaFor(p.role, p.g.c), h: p.g.h });
+        const oklch = hexToOklch(hex);
+        const onInk = contrastRatio(hex, ink);
+        const onWhite = contrastRatio(hex, '#ffffff');
+        const best = Math.max(onInk, onWhite);
+        const text = best >= 4.5 ? (onInk >= onWhite ? 'ink' : 'white') : best >= 3 ? 'large text only' : 'none';
+        const from = p.role === 'step' ? 'a lightness step of the dominant hue' : `${p.g.from[0]}${p.g.from.length > 1 ? ` and ${p.g.from.length - 1} near hue${p.g.from.length > 2 ? 's' : ''}` : ''} (${Math.round(p.g.share * 100)}% of the picture)`;
+        return { role: p.role, hex, oklch, css: (0, exports.oklchCss)(oklch), from, onInk, onWhite, text };
+    });
+    if (contrast && out.some((c) => c.role === 'contrast'))
+        notes.push('The contrast colour sits far round the wheel from the dominant: keep it small (a mark, one section), never at equal area beside it.');
+    if (left.length)
+        notes.push('Left out to keep one family: ' + left.join('; ') + '.');
+    return { colours: out, left, notes };
+}
 async function palette(o) {
     const target = o.target ?? '';
     if (!fs.existsSync(target) || !fs.statSync(target).isFile())
@@ -2963,6 +3436,8 @@ async function palette(o) {
         return fail(['Could not read the picture in the browser (' + (err instanceof Error ? err.message : String(err)) + '). Sample the ground, ink and accent by eye from the picture instead.'], 2);
     }
     const result = paletteRoles(dominantColours(measured.pixels));
+    if (o.set)
+        result.set = harmonisedSet(result.colours, o.set, result.ink.hex);
     if (o.json) {
         console.log(JSON.stringify({ file: path.resolve(target), width: measured.width, height: measured.height, ...result }, null, 2));
         return 0;
@@ -2979,6 +3454,16 @@ async function palette(o) {
     for (const n of result.notes)
         console.log('Note: ' + n);
     console.log(`CSS: --c-ground: ${result.ground.css}; --c-ink: ${result.ink.css};${result.accent ? ` --c-accent: ${result.accent.css};` : ''} (hex fallbacks above; colour.md, C8)`);
+    if (result.set) {
+        console.log(`Set of ${result.set.colours.length} tuned as one family, dominant first (text contrast: ink ${result.ink.hex}, white #ffffff):`);
+        result.set.colours.forEach((c, i) => {
+            const role = c.role === 'contrast' ? 'contrast, use small' : c.role;
+            console.log(`  ${i + 1} ${role.padEnd(20)}${c.hex}  ${c.css.padEnd(24)} ink ${String(c.onInk).padStart(5)}:1  white ${String(c.onWhite).padStart(5)}:1  text: ${c.text.padEnd(15)} from ${c.from}`);
+        });
+        for (const n of result.set.notes)
+            console.log('Note: ' + n);
+        console.log('Look at the set as swatches in page order beside the picture before building (colour.md, C23).');
+    }
     return 0;
 }
 async function grade(o) {
@@ -3039,7 +3524,11 @@ async function grade(o) {
     const source = new Map(readCredits(dir).map((c) => [str(c['file']), c]));
     const rel = path.relative(path.resolve(out), path.resolve(dir)).split(path.sep).join('/');
     if (done.length) {
-        writeCredits(out, done.map((d) => ({ ...(source.get(d.file) ?? {}), file: d.file, grade: g, gradedFrom: (rel ? rel + '/' : '') + d.file })));
+        // The graded file's own hash, not the original's: a graded file renamed later still finds its credit.
+        writeCredits(out, done.map((d) => {
+            const { sha256: _old, variants: _v, colour: _c, ...credit } = (source.get(d.file) ?? {});
+            return { ...credit, file: d.file, grade: g, gradedFrom: (rel ? rel + '/' : '') + d.file };
+        }));
     }
     if (o.json)
         console.log(JSON.stringify({ look: g, method, out: path.resolve(out), graded: done, failed, kept: skipped }, null, 2));
@@ -3168,9 +3657,76 @@ function pictureMarkup(prefix, variants, colour, sizes, hero) {
     lines.push('</picture>');
     return lines.join('\n');
 }
-/** Against the research's budgets: the widest width whose best file fits, and the first that does not. */
-function budgetLine(variants, hero) {
-    const budget = hero ? exports.BUDGETS.hero : exports.BUDGETS.other;
+/** The screen density the budget advice plans for: a picture is sharp on a 2x screen at the size shown. */
+exports.ASSUMED_DPR = 2;
+/** The laptop width (CSS px) at which a sizes value in vw is read when no media condition says otherwise. */
+const SIZES_VIEWPORT = 1440;
+/** Shown this wide (CSS px) or wider, a picture other than the hero is held to the hero's budget. */
+exports.FULL_WIDTH = 1000;
+/**
+ * The widest the picture is shown, in CSS pixels, read from a sizes value: each entry's length (px,
+ * rem or em at 16px, or vw read at the widest viewport its media condition allows, 1440px when
+ * none says). Null when an entry cannot be read (calc(), min(), an unknown unit).
+ */
+function shownWidth(sizes) {
+    const entries = [];
+    let depth = 0;
+    let cur = '';
+    for (const ch of sizes) {
+        if (ch === '(')
+            depth++;
+        if (ch === ')')
+            depth--;
+        if (ch === ',' && depth === 0) {
+            entries.push(cur.trim());
+            cur = '';
+        }
+        else
+            cur += ch;
+    }
+    if (cur.trim())
+        entries.push(cur.trim());
+    if (!entries.length)
+        return null;
+    const px = (n, unit) => (unit === 'px' ? n : n * 16);
+    let widest = 0;
+    // The fallback entry applies below the smallest min-width condition before it.
+    let below = Infinity;
+    for (const e of entries) {
+        const m = /^(\(.*\))?\s*([\d.]+)(px|rem|em|vw)$/i.exec(e);
+        if (!m)
+            return null;
+        const cond = m[1] ?? '';
+        const n = parseFloat(m[2] ?? '');
+        const unit = (m[3] ?? '').toLowerCase();
+        const min = /min-width:\s*([\d.]+)(px|rem|em)/i.exec(cond);
+        const max = /max-width:\s*([\d.]+)(px|rem|em)/i.exec(cond);
+        if (min)
+            below = Math.min(below, px(parseFloat(min[1] ?? ''), (min[2] ?? 'px').toLowerCase()));
+        let vp = SIZES_VIEWPORT;
+        if (max)
+            vp = px(parseFloat(max[1] ?? ''), (max[2] ?? 'px').toLowerCase());
+        else if (min)
+            vp = Math.max(SIZES_VIEWPORT, px(parseFloat(min[1] ?? ''), (min[2] ?? 'px').toLowerCase()));
+        else if (!cond && below !== Infinity)
+            vp = below;
+        widest = Math.max(widest, unit === 'vw' ? (n / 100) * vp : px(n, unit));
+    }
+    return widest > 0 ? Math.round(widest) : null;
+}
+/**
+ * Against the research's budgets: the widest width whose best file fits, and the first that does
+ * not. The advice never goes below what the picture needs to be sharp where it is shown: its
+ * widest shown width (from sizes, when it can be read) times ASSUMED_DPR, or the widest file when
+ * that is less. When the files that fit are narrower than that, it says to keep the width and bring
+ * the bytes down instead; when sizes cannot be read, it says at what shown width a smaller file is
+ * enough, rather than telling the builder to serve one.
+ */
+function budgetLine(variants, hero, sizes = '100vw') {
+    const shown = shownWidth(sizes);
+    // A picture shown full width is as large as a hero, and is held to the hero's budget.
+    const wide = !hero && shown !== null && shown >= exports.FULL_WIDTH;
+    const budget = hero || wide ? exports.BUDGETS.hero : exports.BUDGETS.other;
     const best = new Map();
     for (const v of variants) {
         const cur = best.get(v.width);
@@ -3181,11 +3737,25 @@ function budgetLine(variants, hero) {
     const kb = (n) => Math.round(n / 1024) + ' KB';
     const parts = list.map((v) => `${v.width}w ${kb(v.bytes)} ${v.format}`);
     const over = list.find((v) => v.bytes > budget);
-    const label = (hero ? 'hero budget ' : 'budget ') + kb(budget);
+    const label = (hero ? 'hero budget ' : wide ? 'full-width budget ' : 'budget ') + kb(budget);
     if (!over)
         return parts.join(', ') + ` - all within the ${label}`;
     const fits = list.filter((v) => v.bytes <= budget);
-    return parts.join(', ') + ` - over the ${label} from ${over.width}w` + (fits.length ? `; serve at most ${fits[fits.length - 1]?.width}w at this size, or crop` : '; crop it smaller or choose a quieter picture');
+    const widestFit = fits[fits.length - 1];
+    const head = parts.join(', ') + ` - over the ${label} from ${over.width}w`;
+    const lower = 'bring its bytes down (--max-kb, a tighter crop or a quieter picture) rather than serve a narrower file';
+    if (shown === null) {
+        return head + (widestFit
+            ? `; ${widestFit.width}w is enough only where the picture is shown at most ${Math.floor(widestFit.width / exports.ASSUMED_DPR)}px wide (${exports.ASSUMED_DPR}x screens); shown wider, keep the wider file and ${lower}. Pass --sizes to have this worked out`
+            : `; ${lower}`);
+    }
+    const widest = list[list.length - 1];
+    const need = Math.min(shown * exports.ASSUMED_DPR, widest.width);
+    const enough = list.find((v) => v.width >= need) ?? widest;
+    const where = `shown up to about ${shown}px wide (sizes "${sizes}"), it needs ${need}w on a ${exports.ASSUMED_DPR}x screen`;
+    if (widestFit && widestFit.width >= need)
+        return head + `; ${where}, so serve up to ${widestFit.width}w, or crop`;
+    return head + `; ${where}: keep ${enough.width}w (${kb(enough.bytes)}) and ${lower}`;
 }
 async function deliver(o) {
     const dir = needDir(o.target, 'deliver');
@@ -3200,8 +3770,12 @@ async function deliver(o) {
     if (path.resolve(out) === path.resolve(dir))
         return fail(['--out must be another folder, so the originals are kept apart from the copies for the page.'], 1);
     fs.mkdirSync(out, { recursive: true });
-    // A picture renamed since its credit was written finds it again by its bytes; the id is kept.
-    const moved = reconcileCredits(dir, files);
+    // A picture renamed, resized or graded since its credit was written finds it again: by its bytes,
+    // by its name, by "sameAs", or in the folder it came from (the parent, or --credits).
+    for (const c of o.creditsFrom)
+        if (!fs.existsSync(c))
+            return fail(['--credits ' + c + ': no such file or folder.'], 1);
+    const moved = reconcileCredits(dir, files, [path.dirname(path.resolve(dir)), ...o.creditsFrom]);
     const results = [];
     let avifNote = '';
     let avifDropped = 0;
@@ -3261,14 +3835,19 @@ async function deliver(o) {
     if (updated.length)
         writeCredits(dir, updated);
     const prefix = path.relative(process.cwd(), path.resolve(out)).split(path.sep).join('/') + '/';
+    // A delivered picture with no credit: a found photograph whose attribution was lost is a licence problem.
+    const after = new Map(readCredits(dir).map((c) => [str(c['file']), c]));
+    const uncredited = results.filter((r) => !r.error && !hasCredit(after.get(r.file))).map((r) => r.file);
     if (o.json) {
-        console.log(JSON.stringify({ out: path.resolve(out), avif: avifNote, renamed: moved.renamed, missingFiles: moved.missing, images: results.map((r) => ({ ...r, hero: r.file === o.hero, budget: r.variants.length ? budgetLine(r.variants, r.file === o.hero) : null, markup: r.variants.length ? pictureMarkup(prefix, r.variants, r.colour, o.sizes, r.file === o.hero) : null })) }, null, 2));
+        console.log(JSON.stringify({ out: path.resolve(out), avif: avifNote, renamed: moved.renamed, linked: moved.linked, missingFiles: moved.missing, uncredited, images: results.map((r) => ({ ...r, hero: r.file === o.hero, budget: r.variants.length ? budgetLine(r.variants, r.file === o.hero, o.sizes) : null, markup: r.variants.length ? pictureMarkup(prefix, r.variants, r.colour, o.sizes, r.file === o.hero) : null })) }, null, 2));
     }
     else {
         console.log(`Delivered ${updated.length} of ${files.length} into ${path.resolve(out)} at ${o.widths.join(', ')}px wide (never wider than the original); ${avifNote}.`);
-        console.log(`Colour and size recorded in ${path.join(dir, 'credits.json')}. Budgets: ${o.maxKb ? `every file under ${o.maxKb} KB (--max-kb)` : `hero ${exports.BUDGETS.hero / 1024} KB, others ${exports.BUDGETS.other / 1024} KB`}.`);
+        console.log(`Colour and size recorded in ${path.join(dir, 'credits.json')}. Budgets: ${o.maxKb ? `every file under ${o.maxKb} KB (--max-kb)` : `hero ${exports.BUDGETS.hero / 1024} KB, others ${exports.BUDGETS.other / 1024} KB (${exports.BUDGETS.hero / 1024} KB when --sizes shows them ${exports.FULL_WIDTH}px wide or more)`}.`);
         for (const [from, to] of moved.renamed)
             console.log(`Credit for ${from} kept: the file is now ${to} (matched by its bytes).`);
+        for (const [from, to] of moved.linked)
+            console.log(`Credit for ${to} carried from ${from} (the picture it was made from); check it is the same photograph.`);
         for (const m of moved.missing)
             console.log(`Credit for ${m} has no file in the folder (renamed and edited, or removed): fix its "file" in credits.json or remove the entry.`);
         for (const r of results) {
@@ -3278,14 +3857,24 @@ async function deliver(o) {
                 continue;
             }
             const hero = r.file === o.hero;
-            console.log(`${r.file}${hero ? ' (hero)' : ''}  ${r.width}x${r.height}  ${r.colour}  ${budgetLine(r.variants, hero)}`);
-            if (!credits.has(r.file))
-                console.log('  No credit recorded for this file (fine for the owner\'s own photograph; a found one needs its source and licence in credits.json).');
+            console.log(`${r.file}${hero ? ' (hero)' : ''}  ${r.width}x${r.height}  ${r.colour}  ${budgetLine(r.variants, hero, o.sizes)}`);
+            if (uncredited.includes(r.file))
+                console.log('  NO CREDIT for this file (see the warning at the end).');
             console.log(pictureMarkup(prefix, r.variants, r.colour, o.sizes, hero));
         }
         if (!o.hero && results.length)
             console.log('\nThe first picture on the page gets fetchpriority="high" and no loading="lazy"; run again with --hero <file> to have that written for you.');
         console.log('Set sizes to the width each picture really takes in the layout (--sizes "(min-width: 64rem) 50vw, 100vw"), and write the alt text.');
+    }
+    if (uncredited.length) {
+        const list = uncredited.map((f) => '  ' + f);
+        console.log(['', `WARNING: ${uncredited.length} delivered picture${uncredited.length === 1 ? ' has' : 's have'} no credit in ${path.join(path.resolve(dir), 'credits.json')}:`, ...list,
+            'A found photograph must keep its source, author and licence (CC BY and CC BY-SA require the credit). For each, either:',
+            '  - it is a copy of a credited picture: add {"file": "<name>", "sameAs": "<the original file name or its id>"} (or run deliver with --credits <the folder it came from>), then deliver again;',
+            '  - it is the owner\'s own photograph: add {"file": "<name>", "own": true}.',
+            'Exit code 3 until every delivered picture has a credit.'].join('\n'));
+        if (updated.length)
+            return 3;
     }
     return updated.length ? 0 : 2;
 }
@@ -3356,11 +3945,19 @@ exports.USAGES = {
         'Commons. Openverse links only a 960px preview of StockSnap pictures; those are listed with their',
         'page, to download by hand, rather than saved.',
         '',
+        'The sources match every word, so a long description finds little. When the words as given find',
+        'fewer than ' + exports.RETRY_FLOOR + ' usable pictures (or fewer than --count, if lower), shorter forms are tried in turn:',
+        'without small words ("a", "in", "the"), then the three most specific words, then two (the subject',
+        'before the setting, things before actions). Results are merged without repeats, what the full words',
+        'found first, and the output says which form found what.',
+        '',
         '  --source LIST   which sources: openverse, wikimedia, pexels, pixabay, europeana, cleveland, met,',
         '                  nasa, smithsonian, or Openverse providers (stocksnap, rawpixel, nappy, wordpress,',
         '                  flickr...). Example: --source stocksnap,rawpixel,nappy,wikimedia. The archives',
         '                  are asked only when named.',
-        '  --creator NAME  one photographer on Openverse (search words may then be left out)',
+        '  --creator NAME  one photographer on Openverse, by exact name (Openverse itself matches any word of',
+        '                  a name; other photographers it returns are left out and named). Other sources are',
+        '                  not searched. Search words may then be left out.',
         '  --page N        start from page N of the results (1 to 12)',
         '  --min-width N   leave out pictures narrower than N pixels',
         '  --best          Commons: quality and featured pictures first (incategory:Quality_images or',
@@ -3409,7 +4006,7 @@ exports.USAGES = {
         'purpose. Renders in the headless browser shot.js uses; local files only.',
     ],
     palette: [
-        'Usage: node photos.js palette <file> [--json]',
+        'Usage: node photos.js palette <file> [--set N] [--json]',
         '',
         'Reads the picture (scaled to 120px on its long side, in the headless browser shot.js uses) and',
         'prints its 5 to 8 dominant colours, as hex and OKLCH with the share of the picture each covers,',
@@ -3417,6 +4014,13 @@ exports.USAGES = {
         'an ink tinted with its shadows, and one accent from its most colourful area, darkened or',
         'lightened until it reads on the ground, each with its contrast ratio. A start to judge by eye,',
         'never a verdict: run it on the main picture and check the roles beside it (colour.md, C2).',
+        'The ground follows the picture: a neutral near-white for a cool, mixed or grey picture, a light',
+        'tint only when warm colour covers most of it, a dark ground when it is mostly dark.',
+        '',
+        '--set N (2 to 5) also tunes N of its colours into one family in OKLCH, for a page of several',
+        'strong colours: the dominant hue leads, hues under 25 degrees apart merge, the others share a',
+        'chroma band and stand on a lightness ladder, and at most one hue over 120 degrees away is kept,',
+        'muted and marked "contrast, use small". Each prints with its contrast for ink and white text.',
     ],
     sheet: [
         'Usage: node photos.js sheet <dir> [--out sheet.jpg] [--columns N] [--json]',
@@ -3443,19 +4047,27 @@ exports.USAGES = {
         'Never grade photographs of the product being sold.',
     ],
     deliver: [
-        'Usage: node photos.js deliver <dir> [--widths 640,1024,1600,2400] [--sizes "100vw"] [--hero FILE] [--max-kb N] [--out DIR] [--json]',
+        'Usage: node photos.js deliver <dir> [--widths 640,1024,1600,2400] [--sizes "100vw"] [--hero FILE] [--max-kb N] [--credits PATH] [--out DIR] [--json]',
         '',
         'Writes resized copies for the page into --out (default <dir>/web): WebP and JPEG from the browser\'s',
         'canvas, and AVIF when the browser or an installed tool (ImageMagick, avifenc, or sips on macOS) can',
         'make one the browser then decodes, else skipped with a note. Never wider than the original. Records each picture\'s dominant',
         'colour and size in credits.json, prints ready-to-paste <picture> markup (srcset, sizes, width and',
         'height, the colour as a placeholder background) and each picture\'s bytes against the budgets:',
-        'hero 250 KB, others 120 KB. --hero FILE marks the first-screen picture (fetchpriority="high").',
-        'The folder needs no credits.json: deliver starts one if there is none, and names each picture that',
-        'has no credit yet (the owner\'s own photographs need none; found ones need their source and licence).',
-        'Credits are kept by a stable id (source and photo page) and the picture\'s hash: rename a file and',
-        'deliver finds its credit again and writes the new name. --max-kb N (10 to 5000): every file written',
-        'is re-encoded at lower quality, then drawn smaller, until it is under N kB.',
+        'hero 250 KB, others 120 KB (250 KB for one --sizes shows 1000px wide or more, such as the default',
+        '100vw). The advice never goes below the width the picture needs to be sharp',
+        'where it is shown (its widest width from --sizes, read at 1440px for vw, times 2 for a 2x screen):',
+        'over budget at that width, keep it and bring the bytes down rather than serve a smaller picture.',
+        '--hero FILE marks the first-screen picture (fetchpriority="high").',
+        'Credits follow each picture through renaming, resizing and grading: by a stable id (source and',
+        'photo page), by the picture\'s hash, by its name (loaf-1600.jpg or loaf.webp is made from loaf.jpg,',
+        'when the proportions agree), by "sameAs" in an entry you write ({"file": "hero.jpg", "sameAs":',
+        '"loaf.jpg"}), and from the credits.json of the parent folder or of --credits PATH (a file or folder,',
+        'repeatable) for pictures copied from there. Each carried credit is named in the output.',
+        'Every delivered picture needs a credit: one without (no source and licence, and not marked',
+        '{"file": "x.jpg", "own": true} as the owner\'s own) is named in a warning and deliver exits 3.',
+        '--max-kb N (10 to 5000): every file written is re-encoded at lower quality, then drawn smaller,',
+        'until it is under N kB.',
     ],
     cutout: [
         'Usage: node photos.js cutout <file> [--out file.png] [--tolerance N] [--feather N] [--method auto|rembg|canvas] [--json]',
@@ -3471,7 +4083,7 @@ exports.USAGES = {
 function usage(command = 'search', all = command === 'search') {
     const lines = [...exports.USAGES[command]];
     if (all) {
-        lines.push('', 'Other commands (each takes --help):', '  node photos.js add <photo-page-url>...                take photographs chosen on Unsplash or Pexels', '  node photos.js series <profile-or-photo-url> --out D   one photographer\'s set', '  node photos.js sheet <dir>                             a contact sheet of a folder', '  node photos.js sharp <file|dir> [--width N]            flag likely soft or dark photographs', '  node photos.js palette <file>                          5-8 dominant colours; ground, ink and accent from them', '  node photos.js grade <dir> --look mono|duotone|warm|cool|dusk   one grade for the whole set', '  node photos.js deliver <dir>                           AVIF/WebP/JPEG at page widths, with <picture> markup', '  node photos.js cutout <file>                           remove a plain background', '  node photos.js video "<words>"                         free-licence stock video for an opening (video --help)', '  node photos.js video get <clip-page-url>               download one clip with its credit', '  node photos.js poster <video> [--at S]                 a poster frame as a JPEG', '  node photos.js loop <video> --seconds N                web renditions with ffmpeg: 1080 MP4 and WebM, 720 MP4', '', 'search, add, series, video and video get are the only Argus tools that use the network, and only when you run them.');
+        lines.push('', 'Other commands (each takes --help):', '  node photos.js add <photo-page-url>...                take photographs chosen on Unsplash or Pexels', '  node photos.js series <profile-or-photo-url> --out D   one photographer\'s set', '  node photos.js sheet <dir>                             a contact sheet of a folder', '  node photos.js sharp <file|dir> [--width N]            flag likely soft or dark photographs', '  node photos.js palette <file> [--set N]                5-8 dominant colours; ground, ink, accent; N tuned as a family', '  node photos.js grade <dir> --look mono|duotone|warm|cool|dusk   one grade for the whole set', '  node photos.js deliver <dir>                           AVIF/WebP/JPEG at page widths, with <picture> markup', '  node photos.js cutout <file>                           remove a plain background', '  node photos.js video "<words>"                         free-licence stock video for an opening (video --help)', '  node photos.js video get <clip-page-url>               download one clip with its credit', '  node photos.js poster <video> [--at S]                 a poster frame as a JPEG', '  node photos.js loop <video> --seconds N                web renditions with ffmpeg: 1080 MP4 and WebM, 720 MP4', '', 'search, add, series, video and video get are the only Argus tools that use the network, and only when you run them.');
     }
     console.log(lines.join('\n'));
 }

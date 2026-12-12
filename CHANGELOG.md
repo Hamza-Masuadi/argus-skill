@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.3 - 2026-12-12
+
+- **One voice per heading.** A new check, `heading-voice`, reports a heading where a word or two switches to italic, a second face or the accent colour, and section headings set in more than one face. The type guide (T11) now says emphasis comes from the words, the size or the line break; a brand whose own lettering mixes keeps it, with the reason in `DESIGN.md`. The idea library no longer suggests an italic word.
+- **Two more layout checks**: `heading-proximity` (a heading closer to the block above than to what it heads) and `grid-orphan` (one item alone on the last row of a grid).
+- **Press it twice.** `shot --interrupt <control>` presses a menu, sheet, tab or accordion, presses it again halfway through its motion, and reports whether the motion turns round or jumps. The review round now runs it on every control that opens or switches.
+- **The squint test, captured.** `shot --thumb` writes the first screen at 240px wide, so the reviewer can see at a glance whether one thing leads and where the action is.
+- **Page errors are reported.** `shot` and `check` list script errors thrown by the page, as P1 under `--check`.
+- **Full captures show every picture.** A lazy picture inside a reveal that starts clipped could be captured as an empty box; the scroll-through now starts the pictures it passed and waits for them.
+- **A product on the first screen works there.** The first-screen bar asks whether any tool, screen or form shown there is the working one, not a copy of one further down.
+- **Motion is dealt.** Each direction now gets one reveal of each kind (arrival, headings, pictures, lists) from a new motion library, fitted to its temperament and motion level; none at `--motion still`. A new sticky-scene showpiece.
+- **Reviews show their evidence.** Every finding names a capture and width, or a file and line; anything not looked at is reported as not inspected, never as a pass.
+- **Effects in React projects** install the real component through the project's registry when it has one, with a licence check and credits; registries are for a starting point, never for the look.
+- **`DESIGN.md` stays readable by other tools**: tokens in plain front matter, one key per role.
+- `photos palette --set N`, `photos deliver --credits` (keeps the credit of a renamed or recompressed picture), and `--creator` matches the photographer's name exactly.
+- 96 checks and 128 rules in all.
+
 ## 0.5.2 - 2026-11-29
 
 - **Whole-screen first screens.** The picture-led and expressive directions now open on one photograph, video or piece of artwork filling the whole screen, with the words set on it: no bar, band, panel, card or second column. The dealer prints this as a rule the build must follow, and a rough that breaks it is rebuilt. Three new first screens: a centred title on a graded picture, the name set huge along the foot of a picture, and a drawn scene in place of a photograph.

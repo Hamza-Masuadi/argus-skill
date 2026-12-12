@@ -1,5 +1,5 @@
 {
-  "about": "Argus typeface library. Every face was fetched live on 2026-11-24 (Google css2 API, Fontshare v2 css API, or the foundry page for self-hosted faces); axes are only those the fetched CSS confirmed. Faces marked overused are current generated-design defaults, kept so the dealer can avoid them; never deal them. Pairings never join two faces of one classification; a pairing whose display and text are one id is a one-family pairing set at two extremes or two widths. A face with no stylesheet URL (source self-host: files from the foundry) is not dealt unless --self-host is given, because a page cannot load it without the files. Faces whose licence forbids redistribution (the Fontshare ITF Free Font License) carry selfHostOnly: they are referenced by name and official stylesheet URL only, never dealt without --self-host, and Argus never downloads or ships their files. Pairing blurbs describe the type only, never a trade.",
+  "about": "Argus typeface library. Every face was fetched live on 2026-11-24 (Google css2 API, Fontshare v2 css API, or the foundry page for self-hosted faces); axes are only those the fetched CSS confirmed. Faces marked overused are current generated-design defaults, kept so the dealer can avoid them; never deal them. Pairings never join two faces of one classification; a pairing whose display and text are one id is a one-family pairing set at two extremes or two widths. A face with no stylesheet URL (source self-host: files from the foundry) is not dealt unless --self-host is given, because a page cannot load it without the files. Faces whose licence forbids redistribution (the Fontshare ITF Free Font License) carry selfHostOnly: they are referenced by name and official stylesheet URL only, never dealt without --self-host, and Argus never downloads or ships their files. Pairing blurbs describe the type only, never a trade. markedZero: the face draws its default zero slashed or dotted, so prices and times (£20, 10:00) misread on a business page; never dealt as the display or text face, only as a mono third face for code.",
   "verified": "2026-11-24",
   "classifications": [
     "neutral-grotesque",
@@ -1218,7 +1218,8 @@
         "heavy": 900
       },
       "italic": true,
-      "overused": false
+      "overused": false,
+      "markedZero": true
     },
     {
       "id": "unbounded",
@@ -1442,7 +1443,8 @@
         "heavy": 800
       },
       "italic": true,
-      "overused": false
+      "overused": false,
+      "markedZero": true
     },
     {
       "id": "asap",
@@ -2415,7 +2417,8 @@
         "heavy": 800
       },
       "italic": true,
-      "overused": false
+      "overused": false,
+      "markedZero": true
     },
     {
       "id": "ibm-plex-mono",
@@ -2446,7 +2449,8 @@
         "heavy": 700
       },
       "italic": true,
-      "overused": false
+      "overused": false,
+      "markedZero": true
     },
     {
       "id": "martian-mono",

@@ -17,6 +17,8 @@
 
 The code is the source of truth for token values. `DESIGN.md` mirrors and explains them; when the two disagree, fix the document.
 
+**Readable by other tools.** Keep the tokens in the YAML front matter as plain values, one key per role, so tools that read the open `DESIGN.md` format (github.com/google-labs-code/design.md) can parse them. If that format's command-line tool is already in the project, `npx @google/design.md lint DESIGN.md` catches broken references, unused tokens and colour pairs under AA before any code is written; never install it just for this.
+
 ## Shape
 
 ```markdown
@@ -76,6 +78,10 @@ Directions shown and not chosen, each with its kind, fingerprint, colour strateg
 ## Declined
 Suggestions and findings the user turned down, so they are not raised again.
 - 2026-11-19: Keep the dense table on mobile; users asked for it.
+
+## Learned
+The owner's corrections, as rules for any screen, each with its reason and where it came from.
+- Status chips are text in the status colour, never filled pills. Why: filled pills read as buttons in this console. (Owner, 2026-11-20: "they look clickable")
 ```
 
 For an app, which has two colour modes (`app.md`), give each colour its light and dark values side by side:
@@ -88,8 +94,19 @@ colors:
   accent:      { light: "#0B6B4F", dark: "#3FBF8F" }
 ```
 
+## Learned: corrections become rules
+
+Every correction the owner makes is taste this skill did not have. Unwritten, the next session makes the same mistake and the owner corrects it again. So at the end of any job longer than a tweak, before the report:
+
+1. **Collect** every correction in the session: what they said ("no, smaller"), what they changed in a file you wrote (their value is the rule), where a run of nudges landed (record the end, not the steps), what they undid or rejected, and a non-obvious choice they confirmed.
+2. **Keep** only what a fresh session building a *different* screen here would get wrong too. One page's headline or one campaign's colour is not a rule. If "Rules" or "Learned" already says it and it was broken anyway, make that line stricter (a number, a token, "never") instead of adding another.
+3. **Give each its reason in the owner's words.** If they gave none, offer one marked *inferred* and ask; a wrong reason gets stretched to cases it does not fit.
+4. **Propose, then wait.** Show the candidate lines; write only those the owner approves. A wrong rule repeats in every later session. Where a rule can be found in code (a raw colour, a banned value), say it could also be a lint rule or a test.
+
+Write each for someone who was not here: name the kind of component, the value or token, and why. This never adds the builder's own taste: every line traces to something the owner said or did.
+
 ## Using it
 
-Read it first, every session. "Product" answers most of `ask.md`, so do not ask it again. Read "Decisions", "Tried" and "Declined" before asking a question, proposing a direction or reporting a finding. Raising something already settled is one of the most irritating things a design tool does.
+Read it first, every session. "Product" answers most of `ask.md`, so do not ask it again. Read "Decisions", "Learned", "Tried" and "Declined" before asking a question, proposing a direction or reporting a finding. Raising something already settled is one of the most irritating things a design tool does.
 
 Keep each part of it short, and record reasons, not only values: a rule with its reason can be applied to a case nobody anticipated.

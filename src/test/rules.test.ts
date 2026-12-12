@@ -273,3 +273,22 @@ test('hero-wordy leaves out SVG text, charts, mock-ups, aria-hidden content and 
   assert.match(block, /svg, canvas, \[aria-hidden="true"\], \[role="img"\], \[data-mock\]/);
   assert.match(block, /table, ul, ol, dl/);
 });
+
+test('each route stays inside its reading budget, so the guides cannot grow back', () => {
+  const skill = path.join(__dirname, '..', '..', 'skills', 'argus');
+  const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+  const read = (name: string): string => fs.readFileSync(path.join(skill, name === 'SKILL.md' ? name : path.join('references', name)), 'utf8');
+  const core = (name: string, divider: string): string => {
+    const text = read(name);
+    assert.ok(text.includes(divider), `${name} keeps its look-up divider`);
+    return text.slice(0, text.indexOf(divider));
+  };
+  const base = words(read('SKILL.md')) + words(read('ask.md'));
+  const site = ['brief.md', 'ideas.md', 'directions.md', 'first-screen.md', 'build.md', 'compose.md', 'convert.md', 'finish.md'].reduce((n, f) => n + words(read(f)), base);
+  assert.ok(site <= 11000, `a new page reads ${site} words whole; the budget is 11,000`);
+  const operate = base + words(core('product.md', '## Look up when the screen has it'));
+  assert.ok(operate <= 3800, `a new working screen reads ${operate} words; the budget is 3,800`);
+  const app = base + words(core('app.md', '## Look up when the job needs it'));
+  assert.ok(app <= 4300, `a new app reads ${app} words; the budget is 4,300`);
+  assert.ok(words(read('SKILL.md')) + words(read('extend.md')) <= 3300, 'extending stays under 3,300 words');
+});
