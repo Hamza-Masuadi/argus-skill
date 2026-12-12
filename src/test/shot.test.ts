@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { checkOptionsExpression, holdVideosExpression, emulatedFeatures, scrollToExpression, decodePng, encodePng, stitchPngs, finishViewRevealsExpression, restoreViewRevealsExpression } from '../scripts/shot';
+import { checkOptionsExpression, holdVideosExpression, emulatedFeatures, scrollToExpression, decodePng, encodePng, stitchPngs, finishViewRevealsExpression, restoreViewRevealsExpression, analyseInterrupt, type InterruptFrame, type InterruptRun } from '../scripts/shot';
 import * as zlib from 'node:zlib';
 import { APP_MODE_EXPRESSION, MINOR_MUTATION, normaliseText, WAITABLE_ANIMATION, snapshotModeExpression, viewPositions, appModeLine, pageSlug, parseArgs, parseHeight, parseTypeStep, parseWait, scrollThroughExpression, settleExpression, stableExpression, stepsLine, tapTargetExpression, typeTargetExpression, timerTrackerSource, toUrl, USAGE, viewportHeight } from '../scripts/shot';
 
@@ -245,6 +245,17 @@ test('the tap finder is one valid expression for a selector and for text=, with 
   assert.match(tapTargetExpression('text=x'), /\[role="tab"\]/);
 });
 
+test('--tap finds summaries, scrolls only a target with no part on screen, and --help says so and where captures go', () => {
+  const expr = tapTargetExpression('text=Read more');
+  assert.match(expr, /button, a\[href\], summary,/);
+  assert.match(expr, /if \(!visiblePart\(el\)\) \{\s*try \{ el\.scrollIntoView/);
+  assert.match(typeTargetExpression('text=Email', 'a'), /el\.focus\(\{ preventScroll: true \}\)/);
+  const help = USAGE.replace(/\s+/g, ' ');
+  assert.match(help, /--tap TARGET .*A target with no part on screen is scrolled into view first, so the capture may no longer be the first screen/);
+  assert.match(help, /--hover TARGET .*like --tap, a target off screen is scrolled into view, so the capture may no longer be the first screen/);
+  assert.match(help, /--out DIR .*The default folder is relative to where the command is run, not to the page: run from elsewhere, pass --out <project>\/shots .*The absolute folder is printed first/);
+});
+
 test('text= matching normalises both sides: curly quotes, no-break spaces, dashes, invisible characters and whitespace runs', () => {
   assert.equal(normaliseText('Let\u2019s\u00a0talk'), "Let's talk");
   assert.equal(normaliseText('\u2018a\u2019 \u201cb\u201d \u201ec\u201f'), `'a' "b" "c"`);
@@ -269,6 +280,12 @@ test('text= matching normalises both sides: curly quotes, no-break spaces, dashe
 
 test('the scroll-through does not wait for lazy images the browser has not started loading', () => {
   assert.match(scrollThroughExpression(), /!i\.complete && !\(i\.loading === 'lazy' && !i\.currentSrc\)/);
+});
+
+test('after the pass, lazy pictures it went by are started, so one inside a closed reveal is not captured blank', () => {
+  const expr = scrollThroughExpression();
+  assert.match(expr, /i\.loading === 'lazy' && !i\.currentSrc[^\n]*i\.loading = 'eager'/);
+  assert.ok(expr.indexOf("i.loading = 'eager'") < expr.indexOf('await images(4000)'), 'started before the wait for images');
 });
 
 test('--help documents --tap and what --app relaxes', () => {
@@ -502,4 +519,35 @@ test('the video hold is one awaitable expression that marks, pauses and rewinds 
   assert.match(src, /v\.pause\(\)/);
   assert.match(src, /currentTime = 0/);
   assert.match(src, /\+ 900/);
+});
+
+test('analyseInterrupt tells a turn-round from a jump, an ignored press and a queue', () => {
+  // A panel x from -320 to 0 over 600ms, frames every 16ms; press one at 0, press two at 300.
+  const frames = (fn: (t: number) => number, until = 1500): InterruptFrame[] => {
+    const out: InterruptFrame[] = [];
+    for (let t = -32; t <= until; t += 16) out.push({ t, v: [[fn(t), 60, 300, 300, 1]] });
+    return out;
+  };
+  const ease = (k: number): number => Math.max(0, Math.min(1, k));
+  const open = (t: number): number => -320 + 320 * ease(t / 600);
+  const one: InterruptRun = { paths: ['p'], presses: [0], frames: frames(open) };
+  const run = (fn: (t: number) => number): InterruptRun => ({ paths: ['p'], presses: [0, 300], frames: frames(fn) });
+  // Turns round from -160 back to -320.
+  const good = analyseInterrupt(one, run((t) => (t < 300 ? open(t) : -160 - 160 * ease((t - 300) / 300))));
+  assert.equal(good.verdict, 'ok');
+  assert.equal(good.slow, false);
+  // Restarts the close from 0: a jump of about 160px.
+  assert.equal(analyseInterrupt(one, run((t) => (t < 300 ? open(t) : -320 * ease((t - 300) / 600)))).verdict, 'jump');
+  // Ignores the second press: ends open.
+  assert.equal(analyseInterrupt(one, run(open)).verdict, 'ignored');
+  // Queues it: opens fully, then closes.
+  assert.equal(analyseInterrupt(one, run((t) => (t < 600 ? open(t) : -320 * ease((t - 600) / 600)))).verdict, 'queued');
+  // Nothing moves before 250ms: a slow answer.
+  const late = (t: number): number => (t < 250 ? -320 : -320 + 320 * ease((t - 250) / 600));
+  assert.equal(analyseInterrupt({ paths: ['p'], presses: [0], frames: frames(late) }, run((t) => (t < 300 ? late(t) : late(300) - 100 * ease((t - 300) / 300) ))).slow, true);
+});
+
+test('--interrupt is parsed, repeatable, and needs a target', () => {
+  assert.deepEqual(parseArgs(['page.html', '--interrupt', '#menu', '--interrupt', 'text=Open']).interrupts, ['#menu', 'text=Open']);
+  assert.ok(parseArgs(['page.html', '--interrupt']).errors.some((e) => e.includes('--interrupt')));
 });

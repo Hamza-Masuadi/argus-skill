@@ -34,9 +34,9 @@
   .fallback label { color: var(--muted); }
   .fallback input { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px; width: min(100%, 640px); }
   main { padding: 20px 24px 8px; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  @media (min-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1800px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* One row: every direction side by side; the row scrolls sideways when they do not all fit. */
+  .grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(84vw, 400px), 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px; }
+  .card { scroll-snap-align: start; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .card.chosen { border-color: var(--chosen); box-shadow: 0 0 0 2px var(--chosen); }
   .preview { position: relative; overflow: hidden; background: #0f1011; border-bottom: 1px solid var(--line); }
@@ -82,7 +82,7 @@
       <button type="button" id="copyMix" disabled>Copy mix</button>
     </div>
   </div>
-  <p class="help">Each card is a rough of one direction: its first screen, or for a tool or app its main working screen. Open any of them full size, then press "Choose this", or tick "Mix" on two cards to combine them.</p>
+  <p class="help">Each card is a rough of one direction: its first screen, or for a tool or app its main working screen. Press "Choose this" on the one you want, or tick "Mix" on two cards to combine them.</p>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <div class="fallback" id="fallback">
     <label for="fallbackText">Copy this and paste it in the chat:</label>
@@ -225,7 +225,7 @@
       document.querySelectorAll("button[data-view]").forEach(function (o) { o.setAttribute("aria-pressed", String(o.dataset.view === view)); });
     }
     const help = document.querySelector("header .help");
-    if (help) help.textContent = "Each card is a rough of one direction: its main screen. Open any of them full size, then press \"Choose this\", or tick \"Mix\" on two cards to combine them.";
+    if (help) help.textContent = "Each card is a rough of one direction: its main screen. Press \"Choose this\" on the one you want, or tick \"Mix\" on two cards to combine them.";
   }
   function fromAddress() {
     return decodeURIComponent(location.search.slice(1)).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -399,11 +399,6 @@
         copy(sentence, "Copied. Paste it in the chat, or just say the name.");
       });
       actions.appendChild(choose);
-      const open = el("a", null, "Open full size");
-      open.href = tried[0];
-      open.target = "_blank";
-      open.rel = "noopener";
-      actions.appendChild(open);
       const mix = el("label", "mix");
       const tick = document.createElement("input");
       tick.type = "checkbox";

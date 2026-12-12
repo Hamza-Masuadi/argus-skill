@@ -16,7 +16,7 @@ You know the rules of design. Four other things go wrong; this skill answers eac
 
 ## 1. Look at what exists
 
-State in one line each: the **platform** (web or mobile; read the project, never assume); the **surface** (Persuade: marketing, landing, shop; Operate: dashboard, tool, app screen; Read: docs, articles); the **existing system** (`DESIGN.md`, tokens, components, finished screens); and **what the user supplied**. Work in the project's own framework, components and build; a single static HTML file only when there is no project.
+State in one line each: the **platform** (web or mobile; read the project, never assume); the **surface** (Persuade: marketing, landing, shop; Operate: dashboard, tool, app screen; Read: docs, articles); the **existing system** (`DESIGN.md`, tokens, components, finished screens); and **what the user supplied**. Work in the project's own framework, components and build; a single static HTML file only without a project.
 
 ## 2. Take the one route that fits
 
@@ -29,8 +29,8 @@ Use the first matching row; files are in `references/`.
 | "Review this" or "critique this" | Report, change nothing | `review.md` | `verify.md` to capture |
 | "Make this look better", "it looks generic", on something that exists | Judge first: rework, repair, or leave it (`review.md`, "Which job") | `review.md` | `extend.md`; `commands.md`, polish |
 | New screen or component in a project that has a look | Extend. No directions, no questions | `extend.md`; `product.md` if Operate; `app.md` if native | `craft.md` while building |
-| New mobile app with nothing to match | Ask, show directions, build | `ask.md` | `app.md` |
-| New Operate surface with nothing to match | Ask, show directions, build | `ask.md` | `product.md` |
+| New mobile app with nothing to match | Ask, show directions, build | `ask.md` | `app.md`: its core, then only the look-up sections the job needs |
+| New Operate surface with nothing to match | Ask, show directions, build | `ask.md` | `product.md`: its core, then only the look-up sections the screen has |
 | New Persuade or Read surface with nothing to match | Ask, then the stages | `ask.md` | One card at a time: `brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md` |
 | A redesign the user asked for | New work, keeping content and behaviour | As new work, plus `extend.md` section 1 | As that row |
 
@@ -50,18 +50,25 @@ For any job bigger than a tweak, say what you will do and roughly how long.
 
 1. **Directions** (new work): three rough first screens of different kinds, each given one look-and-fix pass, shown on the choosing page; **stop until the owner picks** (`directions.md`).
 2. **Build the first screen alone**, look at it and fix it to its bar (`first-screen.md`); then the rest (`build.md`).
-3. **Look-and-fix rounds, up to three.** Each round: capture at 1440 and 390 (plus 768, 820 and 1024, first screen only), run the checker, use it by hand, a fresh review (`verify.md`, `review.md`), then fix everything as one list. **Stop when a round is not better than the one before, and keep the best version, not the latest.**
+3. **Look-and-fix rounds, up to three.** Each round: capture at 1440 and 390 (plus 768, 820 and 1024, first screen only), run the checker, `--interrupt` each control that opens or switches, use it by hand with worst-case data, a fresh review (`verify.md`, `review.md`), then fix everything as one list. **Stop when a round is not better than the one before, and keep the best version, not the latest.**
 4. **The finishing pass** (`finish.md`), then **a final look**: every default width (320, 390, 768, 820, 1024, 1440, 1920) and the checker, looked at; not a round.
 
 If nothing renders, say so, run `lint.js`, and never call it verified.
 
 ## 6. The reading budget
 
-A new Persuade page reads **about 10,000 words whole** across the job, never at once: this file, `ask.md`, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `compose.md`, `convert.md` and `finish.md`; a showpiece adds `showpiece.md`. Every other reference is opened only at the section a card names. Data is queried, never read: `deal.js list|show`. After compaction, read only `run.md` and the current card.
+Read what the route names and nothing else: a guide for another kind of job (the hero cards for a dashboard, the table rules for a landing page) costs attention, adds nothing.
+
+- **A new Persuade or Read page** reads **about 10,500 words whole** across the job, never at once: this file, `ask.md`, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `compose.md`, `convert.md` and `finish.md`; a showpiece adds `showpiece.md`.
+- **A new Operate surface** reads this file, `ask.md` and the core of `product.md`, **about 3,500 words**, then the look-up sections for what the screen has (charts, tables, settings).
+- **A new mobile app** reads this file, `ask.md` and the core of `app.md`, **about 4,000 words**, then the look-up sections the job needs (a prototype, native work, pictures).
+- **Extending** reads this file and `extend.md`, **about 3,000 words**.
+
+Other references are opened only at the section a card names; on a new page those look-ups add a few thousand words, so open the section, not the file. Data is queried, never read: `deal.js list|show`. After compaction, read only `run.md` and the current card.
 
 ## 7. The run file and the memory
 
-**`.argus/run.md`** (in the user's project) is this job's working state, for any route longer than a few steps: written at the start, rewritten at the end of every stage, read first on resuming. A resumed run with `Asked:` or `Picked by:` at waiting asks again and stops. Keep it under about 60 lines:
+**`.argus/run.md`** (in the user's project) is this job's working state, for any route longer than a few steps: written at the start, rewritten after every stage, read first on resuming. A resumed run with `Asked:` or `Picked by:` at waiting asks again and stops. Keep it under about 90 lines, short enough to re-read after compaction:
 
 ```markdown
 # Argus run
@@ -78,7 +85,7 @@ Picked by: waiting | owner (A, B, C or a mix) | builder: owner said "<their word
 ## Always      three to six lines that must hold to the end (the owner's "wrong for us", the action's label)
 ```
 
-**`DESIGN.md`** is the product's lasting design memory: answers, direction, tokens, what was tried (`design-md.md`). **`.argus/history.json`** gets what was built from `deal.js record`, so later deals lean away from recent patterns; a cross-project history only if the user turns it on (`deal.js --global-history`).
+**`DESIGN.md`** is the product's lasting design memory: answers, direction, tokens, what was tried, and the owner's corrections kept as rules (`design-md.md`, "Learned"). **`.argus/history.json`** gets what was built from `deal.js record`, so later deals lean away from recent patterns; a cross-project history only if the user turns it on (`deal.js --global-history`).
 
 ## Rules that always hold
 
@@ -106,11 +113,11 @@ Fixed:     what the loop caught; which round's version was kept
 Assumed:   stand-in facts, sample data and assumed answers, or "none"
 Pictures:  each one's rung, source and credits.json; that the user can swap their own
 Open:      what is not done or not checked
-Saved:     DESIGN.md, run.md and history.json written or updated, or "nothing"
+Saved:     DESIGN.md, run.md and history.json written or updated, or "nothing"; rules proposed from corrections
 ```
 
 A tweak: one line.
 
 ## Files
 
-Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`); run scripts by full path: `node "<skill>/scripts/shot.js" <url>`. `references/` holds the cards; `assets/data/` the libraries `deal.js` reads; `assets/motion-tokens.css` the timing names; `assets/showpiece/` the showpiece starters; `assets/compare.html` the choosing page; `scripts/` `deal.js`, `photos.js`, `shot.js`, `lint.js` and `rules.js`.
+Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`); run scripts by full path: `node "<skill>/scripts/shot.js" <url>`. `references/` holds the cards; `assets/data/` the libraries `deal.js` reads; `assets/motion-tokens.css` the timing names; `assets/showpiece/` the showpiece starters; `assets/compare.html` the choosing page; `scripts/` `deal.js`, `photos.js`, `shot.js` (with `check.js` and `inventory.js` behind its `--check` and `--inventory`), `lint.js`, `rules.js` and `video.js`.

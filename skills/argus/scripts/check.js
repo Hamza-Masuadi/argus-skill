@@ -102,6 +102,69 @@
         return r.width > 0 && r.height > 0;
     }
     /**
+     * What a visitor can see at the moment of capture: visible (above), not all but transparent
+     * (opacity under 5% here or above), and not clipped to nothing by clip-path or clip on itself or
+     * an ancestor, nor by an ancestor that hides overflow. A caption waiting to fade in on hover is
+     * not seen.
+     */
+    const seenMemo = new Map();
+    function isSeen(el) {
+        let v = seenMemo.get(el);
+        if (v !== undefined)
+            return v;
+        v = seenNow(el);
+        seenMemo.set(el, v);
+        return v;
+    }
+    function seenNow(el) {
+        if (!isVisible(el))
+            return false;
+        const r = el.getBoundingClientRect();
+        let l = r.left, t = r.top, rr = r.right, b = r.bottom;
+        let opacity = 1;
+        for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+            const cs = getComputedStyle(n);
+            opacity *= parseFloat(cs.opacity) || 0;
+            if (opacity < 0.05)
+                return false;
+            const box = n.getBoundingClientRect();
+            // clip-path: an inset that meets itself, or a circle or ellipse of no size, shows nothing.
+            const cp = cs.clipPath || 'none';
+            const inset = /^inset\(([^)]*)\)/.exec(cp);
+            if (inset) {
+                const parts = (inset[1] ?? '').split(/\s+round\s+/)[0].trim().split(/\s+/);
+                const len = (v, of) => (!v ? 0 : v.endsWith('%') ? (parseFloat(v) / 100) * of : parseFloat(v) || 0);
+                const [it, ir = parts[0], ib = parts[0], il = parts[1] ?? parts[0]] = parts;
+                if (len(it, box.height) + len(ib, box.height) >= box.height - 0.5 || len(il, box.width) + len(ir, box.width) >= box.width - 0.5)
+                    return false;
+            }
+            if (/^(circle|ellipse)\(\s*0(px|%)?[\s)]/.test(cp))
+                return false;
+            if (/^(absolute|fixed)$/.test(cs.position) && /^rect\(/.test(cs.clip)) {
+                const c = (cs.clip.match(/-?[\d.]+(?=px)|auto/g) ?? []).map((x) => (x === 'auto' ? NaN : parseFloat(x)));
+                const [ct, cr, cb, cl] = c;
+                if (c.length === 4 && ((!isNaN(cr) && !isNaN(cl) && cr - cl <= 0) || (!isNaN(cb) && !isNaN(ct) && cb - ct <= 0)))
+                    return false;
+            }
+            // An ancestor that hides overflow clips its content to its own box.
+            if (n !== el && n !== document.body) {
+                if (cs.overflowX !== 'visible') {
+                    l = Math.max(l, box.left);
+                    rr = Math.min(rr, box.right);
+                }
+                if (cs.overflowY !== 'visible') {
+                    t = Math.max(t, box.top);
+                    b = Math.min(b, box.bottom);
+                }
+                if (rr - l < 1 || b - t < 1)
+                    return false;
+            }
+            if (cs.position === 'fixed')
+                break;
+        }
+        return true;
+    }
+    /**
      * App mode only: inside a purely decorative aria-hidden part, such as a drawn status bar or
      * home indicator (aria-hidden="true" and nothing in it can take focus). Always false otherwise.
      */
@@ -469,15 +532,35 @@
         if (docW <= vw + 1)
             return;
         add('page-overflow', 'P0', null, 'Page is ' + docW + 'px wide in a ' + vw + 'px viewport; it scrolls sideways.');
+        // A box that clips or scrolls sideways (overflow-x auto, scroll, hidden or clip) keeps what is
+        // inside it from widening the page: the pictures of a deliberate sideways scroll row run past
+        // the screen but are not sources. Such a box that is itself too wide is the source instead.
+        const clipsX = (el) => el !== document.documentElement && el !== document.body && getComputedStyle(el).overflowX !== 'visible';
+        const clippedMemo = new Map();
+        const insideClipper = (el) => {
+            const parent = el.parentElement;
+            if (!parent || parent === document.body)
+                return false;
+            let v = clippedMemo.get(parent);
+            if (v === undefined) {
+                v = clipsX(parent) || insideClipper(parent);
+                clippedMemo.set(parent, v);
+            }
+            return v;
+        };
         for (const el of all('*', document.body)) {
             const rect = el.getBoundingClientRect();
             if (rect.width === 0 || rect.right <= vw + 1)
                 continue;
+            if (insideClipper(el))
+                continue;
             let deeper = false;
-            for (let kid = el.firstElementChild; kid; kid = kid.nextElementSibling) {
-                if (kid.getBoundingClientRect().right > vw + 1) {
-                    deeper = true;
-                    break;
+            if (!clipsX(el)) {
+                for (let kid = el.firstElementChild; kid; kid = kid.nextElementSibling) {
+                    if (kid.getBoundingClientRect().right > vw + 1) {
+                        deeper = true;
+                        break;
+                    }
                 }
             }
             if (!deeper && getComputedStyle(el).position !== 'fixed') {
@@ -885,17 +968,33 @@
     rule('image-oversized', () => {
         // An app prototype is seen on phones, all of them 2x or denser, even when captured at 1x.
         const dpr = appMode ? Math.max(2, window.devicePixelRatio || 1) : window.devicePixelRatio || 1;
+        // One finding per file: a shared screenshot shown small in several places is one fault, not one per picture.
+        const byFile = new Map();
         for (const el of all('img')) {
-            if (!isVisible(el) || !el.naturalWidth)
+            if (!isVisible(el) || !el.naturalWidth || !el.naturalHeight)
                 continue;
             const src = el.currentSrc || el.src;
             if (/\.svg(\?|#|$)|^data:image\/svg/i.test(src))
                 continue;
-            const w = el.getBoundingClientRect().width;
-            if (w <= 100 || el.naturalWidth <= 2.5 * w * dpr)
+            const box = el.getBoundingClientRect();
+            const w = box.width;
+            if (w <= 100)
                 continue;
+            // The file is drawn at the smaller of its two scales: a picture cropped to fill its box
+            // (object-fit: cover) uses its whole height in a wide band, so a file within the limit on
+            // either axis is what that screen needs, not oversized.
+            const scale = Math.min(el.naturalWidth / w, box.height > 0 ? el.naturalHeight / box.height : Infinity);
+            if (scale <= 2.5 * dpr)
+                continue;
+            const seenFile = byFile.get(src);
+            if (seenFile)
+                seenFile.times++;
+            else
+                byFile.set(src, { el, w, times: 1 });
+        }
+        for (const { el, w, times } of byFile.values()) {
             add('image-oversized', 'P3', el, 'Image file is ' + el.naturalWidth + 'px wide but shown at ' + Math.round(w) + 'px (' + dpr +
-                'x screen); serve a smaller size, for example with srcset.');
+                'x screen)' + (times > 1 ? ', and in ' + (times - 1) + ' more place' + (times > 2 ? 's' : '') : '') + '; serve a smaller size, for example with srcset.');
         }
     });
     rule('chart-unnamed', () => {
@@ -3452,12 +3551,51 @@
     rule('pinned-steps', () => {
         if (vw < 1024 || !design)
             return;
+        /**
+         * How tall the sticky element looks: its own box when it paints a ground or border, else the
+         * span of what inside it can be seen. A header bar carrying an in-flow menu hidden with
+         * visibility or opacity has a tall box but shows only the bar.
+         */
+        const seenHeight = (el, r) => {
+            const paints = (e) => {
+                const cs = getComputedStyle(e);
+                return rgba(cs.backgroundColor)[3] > 0.05 || /url\(|gradient/.test(cs.backgroundImage) || parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none';
+            };
+            if (!isVisible(el))
+                return 0;
+            if (paints(el))
+                return r.height;
+            let top = Infinity, bottom = -Infinity;
+            const list = Array.from(el.querySelectorAll('*')).slice(0, 600);
+            for (const d of list) {
+                if (!isVisible(d))
+                    continue;
+                const own = ownText(d) !== '' || isMedia(d) || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(d.tagName) || paints(d);
+                if (!own)
+                    continue;
+                const b = d.getBoundingClientRect();
+                top = Math.min(top, b.top);
+                bottom = Math.max(bottom, b.bottom);
+            }
+            if (ownText(el)) {
+                top = Math.min(top, r.top);
+                bottom = Math.max(bottom, r.top + 1);
+            }
+            return bottom > top ? Math.min(r.height, bottom - top) : 0;
+        };
         for (const el of Array.from(document.querySelectorAll('body *'))) {
             const cs = getComputedStyle(el);
             if (cs.position !== 'sticky' || inHeader(el) || el.closest('nav, aside, form, [data-mock]'))
                 continue;
+            // A sticky wrapper around the site header (a body > div bar holding the header or the
+            // navigation) is the header too.
+            if (Array.from(el.querySelectorAll('header, [role="banner"], nav')).some((h) => !h.parentElement?.closest('main, article, section')))
+                continue;
             const r = el.getBoundingClientRect();
             if (r.height < vh * 0.3 || r.width < vw * 0.2)
+                continue;
+            // A bar across the top whose visible part is header-sized is a header, whatever its box.
+            if (seenHeight(el, r) < vh * 0.3)
                 continue;
             let box = el.parentElement;
             while (box && box !== document.body && box.getBoundingClientRect().height < r.height + 4)
@@ -3534,8 +3672,10 @@
             counted.add(unit);
             atoms.push(unit.getBoundingClientRect());
         };
+        // Only what a visitor can see at the moment of capture counts: a caption present but
+        // transparent, invisible or clipped to nothing (waiting for a hover or a reveal) is not a group.
         for (const el of textEls) {
-            if (inHeader(el) || el.closest('[aria-hidden="true"]'))
+            if (inHeader(el) || el.closest('[aria-hidden="true"]') || !isSeen(el))
                 continue;
             let block = el;
             while (block && block !== document.body && getComputedStyle(block).display.startsWith('inline'))
@@ -3548,7 +3688,7 @@
                 count(block, r);
         }
         for (const el of all('img, video, canvas, svg, input:not([type="hidden"]), select, textarea, button')) {
-            if (el.parentElement?.closest('svg') || inHeader(el) || el.closest('[aria-hidden="true"]') || !isVisible(el))
+            if (el.parentElement?.closest('svg') || inHeader(el) || el.closest('[aria-hidden="true"]') || !isSeen(el))
                 continue;
             const r = el.getBoundingClientRect();
             if (r.top >= vh || r.bottom <= 0 || (el.tagName === 'svg' && (r.width < 48 || r.height < 48)))
@@ -3899,6 +4039,136 @@
             '). Keep the <img> visible until the canvas has drawn it, and show it again on any doubt (showpiece.md, 6).');
     });
     // ---- tables ---------------------------------------------------------------------------
+    // A heading belongs to what follows it: the gap above it should not be smaller than the gap below.
+    rule('heading-proximity', () => {
+        const stacked = (a, b) => a.bottom <= b.top + 1 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0;
+        const hits = [];
+        for (const h of all('h2, h3')) {
+            if (!isVisible(h) || h.closest('header, nav, footer, [data-mock], [role="img"], dialog'))
+                continue;
+            const prev = h.previousElementSibling;
+            const next = h.nextElementSibling;
+            if (!prev || !next || !isVisible(prev) || !isVisible(next))
+                continue;
+            const pr = prev.getBoundingClientRect();
+            const hr = h.getBoundingClientRect();
+            const nr = next.getBoundingClientRect();
+            if (!stacked(pr, hr) || !stacked(hr, nr))
+                continue;
+            const above = hr.top - pr.bottom;
+            const below = nr.top - hr.bottom;
+            if (below > 12 && below > above + 4)
+                hits.push(h);
+        }
+        if (hits.length)
+            add('heading-proximity', 'P2', hits[0], hits.length + ' heading(s) sit closer to the block above than to the content they head; space above a heading should be at least the space below it (layout.md).');
+    });
+    // A heading that switches face, italic or colour for a word or two, or headings of a level set in different faces.
+    rule('heading-voice', () => {
+        const skip = 'nav, footer, [data-mock], [role="img"], svg, dialog, [aria-hidden="true"]';
+        const family = (cs) => (cs.fontFamily.split(',')[0] ?? '').replace(/["']/g, '').trim().toLowerCase();
+        const italic = (cs) => /italic|oblique/.test(cs.fontStyle);
+        const rgb = (c) => {
+            const m = c.match(/rgba?\(([^)]+)\)/);
+            if (!m)
+                return null;
+            const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+            if (p.length > 3 && p[3] < 0.5)
+                return null;
+            return p.slice(0, 3);
+        };
+        const chroma = (c) => Math.max(...c) - Math.min(...c);
+        // A switch toward an accent, not toward a muted grey for a date or a count.
+        const accent = (a, b) => !!a && !!b && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60 && chroma(a) > chroma(b) + 30;
+        const big = all('p, blockquote, div').filter((el) => {
+            const fs = parseFloat(getComputedStyle(el).fontSize);
+            return fs >= 32 && [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim().length > 2);
+        });
+        const mixed = [];
+        for (const h of [...all('h1, h2, h3'), ...big]) {
+            if (!isVisible(h) || h.closest(skip) || parseFloat(getComputedStyle(h).fontSize) < 20)
+                continue;
+            const runs = [];
+            const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+            for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+                const n = (t.textContent ?? '').replace(/\s+/g, '').length;
+                const el = t.parentElement;
+                if (!n || !el || el.closest('[aria-hidden="true"], a, button') || !isVisible(el))
+                    continue;
+                runs.push({ el, n });
+            }
+            const total = runs.reduce((s, r) => s + r.n, 0);
+            if (total < 6)
+                continue;
+            // The heading's voice is the text with the most visual weight (characters times size); a smaller kicker or date set off from it is not a switch.
+            const size = (el) => parseFloat(getComputedStyle(el).fontSize);
+            const weight = new Map();
+            for (const r of runs) {
+                const cs = getComputedStyle(r.el);
+                const key = [family(cs), italic(cs), cs.color, cs.fontSize].join('|');
+                const w = weight.get(key) ?? { n: 0, el: r.el };
+                w.n += r.n * size(r.el);
+                weight.set(key, w);
+            }
+            const lead = [...weight.values()].reduce((m, w) => (w.n > m.n ? w : m));
+            const base = getComputedStyle(lead.el);
+            let odd = 0;
+            for (const r of runs) {
+                const cs = getComputedStyle(r.el);
+                if (parseFloat(cs.fontSize) < parseFloat(base.fontSize) * 0.85)
+                    continue;
+                if (family(cs) !== family(base) || italic(cs) !== italic(base) || accent(rgb(cs.color), rgb(base.color)))
+                    odd += r.n;
+            }
+            if (odd > 0 && odd < total * 0.6)
+                mixed.push(h);
+        }
+        if (mixed.length)
+            add('heading-voice', 'P3', mixed[0], mixed.length + ' heading(s) switch face, italic or colour for a word or two; emphasis belongs to the words, the size or the line break, unless the brand\'s own lettering mixes (type.md, T11).');
+        const faces = new Map();
+        for (const h of all('h2')) {
+            if (!isVisible(h) || h.closest(skip) || parseFloat(getComputedStyle(h).fontSize) < 24)
+                continue;
+            const f = family(getComputedStyle(h));
+            faces.set(f, [...(faces.get(f) ?? []), h]);
+        }
+        if (faces.size > 1) {
+            const minor = [...faces.values()].sort((a, b) => a.length - b.length)[0];
+            add('heading-voice', 'P3', minor[0], 'Section headings are set in ' + faces.size + ' faces (' + [...faces.keys()].join(', ') + '); one level, one face (type.md, T11).');
+        }
+    });
+    // One item alone on the last row of a grid of three or more columns reads as left over.
+    rule('grid-orphan', () => {
+        const seenGrids = new Set();
+        for (const el of all('main *, body > *')) {
+            if (seenGrids.has(el) || !isVisible(el) || el.closest('header, nav, footer, [data-mock], table'))
+                continue;
+            const cs = getComputedStyle(el);
+            if (!/grid/.test(cs.display) && !(/flex/.test(cs.display) && cs.flexWrap === 'wrap'))
+                continue;
+            seenGrids.add(el);
+            const kids = Array.from(el.children).filter(isVisible);
+            if (kids.length < 4)
+                continue;
+            const rects = kids.map((k) => k.getBoundingClientRect());
+            const rows = [];
+            for (const r of rects) {
+                const row = rows.find((rw) => Math.abs(rw[0].top - r.top) < 4);
+                if (row)
+                    row.push(r);
+                else
+                    rows.push([r]);
+            }
+            if (rows.length < 2 || rows[0].length < 3)
+                continue;
+            const last = rows[rows.length - 1];
+            if (last.length !== 1)
+                continue;
+            if (last[0].width > rows[0][0].width * 1.5)
+                continue; // spans the row on purpose
+            add('grid-orphan', 'P3', el, 'A grid of ' + rows[0].length + ' columns leaves one item alone on its last row. Change the count, the columns, or let the last item span (layout.md).');
+        }
+    });
     rule('table-headers', () => {
         for (const table of all('table')) {
             if (!isVisible(table) || /^(presentation|none)$/.test(table.getAttribute('role') ?? ''))

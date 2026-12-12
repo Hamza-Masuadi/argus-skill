@@ -20,7 +20,7 @@ Change nothing a user would call a redesign. Every change must be explainable in
 
 ## audit
 
-A measured check of a screen or a whole product, ending in a score and a ranked list; it changes nothing unless asked. Capture and run the checker at phone and desktop widths (`verify.md`); walk the screen by keyboard, at 200% text and with reduced motion; complete the main task. Score five areas 0-4, each with a one-line reason: **accessibility**, **responsiveness**, **consistency**, **states**, **clarity** (0 broken for some users, 2 works with visible problems, 4 nothing to add). Findings use `review.md`'s format, measured ones kept apart from judgement ones. End with the score table, the count of findings by severity and the five fixes with the best return.
+A measured check of a screen or a whole product, ending in a score and a ranked list; it changes nothing unless asked. Capture and run the checker at phone and desktop widths (`verify.md`); walk the screen by keyboard, at 200% text and with reduced motion; complete the main task. Score five areas 0-4, each with a one-line reason and its evidence (a capture and width, or `file:line`); an area or state not checked is scored **not inspected**, never guessed: **accessibility**, **responsiveness**, **consistency**, **states**, **clarity** (0 broken for some users, 2 works with visible problems, 4 nothing to add). Findings use `review.md`'s format, measured ones kept apart from judgement ones. End with the score table, the count of findings by severity and the five fixes with the best return.
 
 ## typeset
 
@@ -32,7 +32,7 @@ Fix or introduce colour (`colour.md`). List every colour in use and its job; mer
 
 ## animate
 
-Add the motion a page is missing, or remove motion with no purpose (`motion.md`; safety in `craft.md`). Size it to the direction and the motion level (`showpiece.md`: moment unless the site is a showpiece); Operate surfaces get feedback and state changes only. Choose effects from `effects.md` (a showpiece scene from its starter, copying only the marked blocks); a scene, arrival or transition gets the motion capture (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each animation added or removed with its purpose, and that the no-script and reduced-motion versions were looked at.
+Add the motion a page is missing, or remove motion with no purpose (`motion.md`; safety in `craft.md`). Size it to the direction and the motion level (`showpiece.md`: moment unless the site is a showpiece); Operate surfaces get feedback and state changes only. Choose effects from `effects.md` (a showpiece scene from its starter, copying only the marked blocks); a scene, arrival or transition gets the motion capture, and every control that opens, closes or switches gets `--interrupt` (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each animation added or removed with its purpose, and that the no-script and reduced-motion versions were looked at.
 
 ## simplify
 

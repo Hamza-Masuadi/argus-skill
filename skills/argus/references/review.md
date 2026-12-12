@@ -16,7 +16,7 @@ A difference of taste is not a finding, and a review is not obliged to find some
 
 ## Evidence
 
-Review the rendered interface where possible (`verify.md` for how to capture it). If only code was read, say so at the top: spacing, contrast and overflow problems are easy to miss in code. Every finding names its screen region (the section, which part of it, the width) and what is seen in the capture there.
+Review the rendered interface where possible (`verify.md` for how to capture it). If only code was read, say so at the top: spacing, contrast and overflow problems are easy to miss in code. Every finding names its screen region (the section, which part of it, the width) and what is seen in the capture there, or a `file:line`. **What was not looked at is reported as not inspected, never as fine**: a state not rendered, a width not captured, dark mode not tried. Missing evidence is never a pass.
 
 ## The four criteria
 
@@ -31,10 +31,11 @@ Each judged **strong**, **fine** or **weak**, with one line of evidence from the
 
 Each round a fresh reviewer (a subagent where possible) gets the round's captures (1440 and 390, first screen and full page; for an app, 390 in light and dark), the previous round's captures if any, the brief lines (who arrives, the difference, the action, the proof the owner gave) and this file. Never the builder's direction or intent: a reviewer told the intent tends to see it.
 
-1. Look at the captures before reading anything else; write two or three plain sentences about what you see.
-2. Judge the four criteria.
-3. If there is a previous round, say plainly **better, worse or the same**, and why, by looking. Busier, bolder or louder is not better; neither is barer.
-4. **At most three findings**, most important first. For each: its severity, the screen region, the evidence (what is seen in the capture), and one fix. Try to prove each wrong before writing it; drop any you cannot point to.
+1. **The squint test first.** Look at the 1440 first screen shrunk to about 240px wide (`shot.js --thumb`), before anything else: say what the page is, what leads, and where the action is. If the thumbnail has no clear lead, or the action cannot be found, that is a finding about hierarchy, whatever the full size looks like.
+2. Look at the captures before reading anything else; write two or three plain sentences about what you see.
+3. Judge the four criteria.
+4. If there is a previous round, say plainly **better, worse or the same**, and why, by looking. Busier, bolder or louder is not better; neither is barer.
+5. **At most three findings**, most important first. For each: its severity, the screen region, the evidence (what is seen in the capture), and one fix. Try to prove each wrong before writing it; drop any you cannot point to.
 
 ```
 Clear and convincing: strong | fine | weak - one line

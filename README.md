@@ -53,11 +53,11 @@ The agent runs these itself; you can too, with `npx argus-skill <tool>` or `node
 
 | Tool | What it does |
 |---|---|
-| `check <url-or-file>` | Runs 93 checks in a real browser at each width: contrast, overflow, covered content, target sizes, labels, page length, crowded first screens and more. Works on a dev server URL or a built file |
-| `shot <url-or-file>` | Screenshots at 320, 390, 1440 and 1920, plus first screens at 768, 820 and 1024, once the page settles, into `shots/<page>/`; `--full`, `--hover`, `--tap`, `--type`, `--frames`, `--scroll-frames`, `--reduced-motion`, `--scheme`. Motion capture as labelled contact sheets: `--scenes`, `--timeline`, `--arrival`, `--transition`, with `--motion-metrics`, `--perf-scroll` (4x CPU slowdown) and `--fallbacks` |
+| `check <url-or-file>` | Runs 96 checks in a real browser at each width: contrast, overflow, covered content, target sizes, labels, page length, crowded first screens and more. Works on a dev server URL or a built file |
+| `shot <url-or-file>` | Screenshots at 320, 390, 1440 and 1920, plus first screens at 768, 820 and 1024, once the page settles, into `shots/<page>/`; `--full`, `--hover`, `--tap`, `--type`, `--interrupt`, `--thumb`, `--frames`, `--scroll-frames`, `--reduced-motion`, `--scheme`. Motion capture as labelled contact sheets: `--scenes`, `--timeline`, `--arrival`, `--transition`, with `--motion-metrics`, `--perf-scroll` (4x CPU slowdown) and `--fallbacks` |
 | `inventory <url>` | Measures the design system a page really uses; `--against <url>` lists what a new screen adds |
 | `lint <file-or-folder>` | Scans source with 32 rules when nothing can be rendered |
-| `rules` | Lists all 125 rules, with severity, tier and source: 33 floor rules that are never waived, the rest prompts to look |
+| `rules` | Lists all 128 rules, with severity, tier and source: 33 floor rules that are never waived, the rest prompts to look |
 | `deal directions` | Deals directions from the font, hero and section libraries, labelled with the motion level (`--motion still\|moment\|showpiece`, chosen from `--trade` by default); `deal list`, `deal show`, `deal record` |
 | `photos "<words>"` | Finds free-licence photographs (Openverse, Wikimedia Commons) and writes `credits.json`; `photos add` and `series` fetch photo pages you picked on Unsplash (Pexels needs `PEXELS_API_KEY`); `sheet`, `sharp`, `palette`, `grade`, `deliver`, `cutout`; `video`, `poster`, `loop` for an optional muted loop |
 

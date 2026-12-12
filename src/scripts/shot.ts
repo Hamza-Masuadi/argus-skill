@@ -10,7 +10,9 @@
  * Usage:
  *   node shot.js <url-or-html-file> [--out DIR] [--widths 320,390,1440,1920] [--between] [--height N] [--scheme light|dark] [--reduced-motion] [--wait MS] [--tap TARGET]... [--hover TARGET]... [--type TARGET=TEXT]... [--frames N [--every MS]] [--scroll-frames N] [--full] [--check [--app]] [--no-shots]
  *
- *   --out DIR       where to write PNGs (default: ./shots)
+ *   --out DIR       where to write PNGs (default: shots/<page>/, relative to the folder the command
+ *                   is run in, so pass --out to put captures inside the project). The absolute
+ *                   folder is printed first.
  *   --widths LIST   comma-separated widths in CSS pixels (default: 320,390,1440,1920)
  *   --height N      viewport height in CSS pixels, 200 to 4000, at every width (default: 700 at 320,
  *                   844 on other phones, 900 on laptops, 1080 at 1900 and wider)
@@ -24,19 +26,23 @@
  *                   finished.
  *   --tap TARGET    before capturing, tap TARGET with real mouse events, then wait for the page to
  *                   settle as above; repeat it to tap several in order. TARGET is a CSS selector, or
- *                   text=Label for a button, link or tab whose visible text, then aria-label, is Label,
- *                   then one with Label as a whole word, then one containing it (any case; on screen
- *                   first). A target not found stops the run.
- *                   The target is scrolled into view (to the middle of its scroll area) first.
+ *                   text=Label for a button, link, summary or tab whose visible text (its whole text,
+ *                   child elements included), then aria-label, is Label, then one with Label as a
+ *                   whole word, then one containing it (any case; on screen first; of two nested
+ *                   matches, the inner one). A target not found stops the run.
+ *                   A target with no part on screen is scrolled into view (to the middle of its
+ *                   scroll area) first, so the capture may no longer be the first screen; one
+ *                   already on screen is pressed where it is, without scrolling.
  *   --type T=TEXT   before capturing, type TEXT into the field T: a CSS selector, or text=Label for
  *                   the first visible field whose label, aria-label, placeholder or name is Label.
- *                   The field is scrolled into view (given 2 seconds to show if a scroll reveal
- *                   hides it), focused and cleared, then TEXT is typed; a
+ *                   A field off screen is scrolled into view (given 2 seconds to show if a scroll
+ *                   reveal hides it); then it is focused and cleared, and TEXT is typed; a
  *                   select takes the option whose text or value is TEXT. Repeatable; --tap and
  *                   --type steps run together in the order given on the command line.
  *   --reduced-motion  emulate prefers-reduced-motion: reduce (with --check too). Without it,
  *                   no-preference is emulated even where this computer has motion turned off
- *   --hover TARGET  move the real mouse onto TARGET (same syntax as --tap) in a few steps, then
+ *   --hover TARGET  move the real mouse onto TARGET (same syntax as --tap, and scrolled into view
+ *                   the same way when off screen) in a few steps, then
  *                   wait for the page to settle; runs in order with --tap and --type. A --tap,
  *                   --hover or --type target hidden until it scrolls into view is given 2 seconds to show.
  *   --frames N      after load and any steps, N viewport screenshots --every MS apart (default 150),
@@ -129,6 +135,10 @@ export interface Options {
   perfScroll: boolean;
   /** --fallbacks: captures with reduced motion, script off, WebGL off and 390px touch. */
   fallbacks: boolean;
+  /** --interrupt: controls to press, then press again halfway through what they set moving. */
+  interrupts: string[];
+  /** --thumb: the first screen at 240px wide, at each width of 1024 or more, for the squint test. */
+  thumb: boolean;
   /** Arguments that could not be used, each as a message for the user. */
   errors: string[];
 }
@@ -217,6 +227,12 @@ const RUN_BASE_MS = 60000;
 const RUN_PER_STEP_MS = 60000;
 // --fallbacks: at most this many screens per fallback capture.
 const MAX_FALLBACK_SCREENS = 8;
+// --interrupt: how long each press is watched at least.
+const INTERRUPT_WATCH_MS = 1500;
+// --thumb: the width of the squint-test capture.
+const THUMB_WIDTH = 240;
+// Page errors listed at most; the rest are the same story.
+const MAX_PAGE_ERRORS = 12;
 
 export function parseArgs(argv: string[]): Options {
   const opts: Options = {
@@ -224,7 +240,7 @@ export function parseArgs(argv: string[]): Options {
     height: null, scheme: null, app: false, taps: [], steps: [], errors: [],
     reducedMotion: false, frames: 0, every: 150, scrollFrames: 0,
     everyGiven: false, scenes: false, points: DEFAULT_POINTS, arrival: false, ms: null, transition: null, timelines: [],
-    motionMetrics: false, perfScroll: false, fallbacks: false,
+    motionMetrics: false, perfScroll: false, fallbacks: false, thumb: false, interrupts: [],
   };
   // A count flag: a whole number from 1 to max, or an error. A missing value or the next flag is an error.
   const count = (flag: string, max: number, value: string | undefined): number | null => {
@@ -290,6 +306,13 @@ export function parseArgs(argv: string[]): Options {
         if (value !== undefined && value.startsWith('--')) i--;
       }
     }
+    else if (a === '--interrupt') {
+      const value = argv[++i];
+      if (value === undefined || !value.trim() || value.startsWith('--')) {
+        opts.errors.push('--interrupt takes a control to press, as a CSS selector or text=Label' + (value === undefined ? '' : ' (got "' + value + '")') + '.');
+        if (value !== undefined && value.startsWith('--')) i--;
+      } else opts.interrupts.push(value.trim());
+    }
     else if (a === '--tap' || a === '--hover') {
       const value = argv[++i];
       // A missing value, or the next flag, is an error; the flag is then read as itself.
@@ -314,6 +337,7 @@ export function parseArgs(argv: string[]): Options {
     else if (a === '--motion-metrics') opts.motionMetrics = true;
     else if (a === '--perf-scroll') opts.perfScroll = true;
     else if (a === '--fallbacks') opts.fallbacks = true;
+    else if (a === '--thumb') opts.thumb = true;
     else if (a === '--points') {
       const value = argv[++i];
       if (value !== undefined && value.startsWith('--')) i--;
@@ -619,6 +643,33 @@ export function toUrl(target: string): string | null {
   return 'file://' + (parts.startsWith('/') ? '' : '/') + parts.replace(/^([A-Za-z])%3A/, '$1:');
 }
 
+/**
+ * What to say when a page from a server answered 404 with the server's own error page, not the
+ * site's: a local server such as python3 -m http.server never serves 404.html. Null for any other
+ * status, for a file:// page, and when the page shown is the site's 404.html (its title matches).
+ * Looks for the file beside the working folder: <path>.html, then 404.html.
+ */
+export function notFoundNote(url: string, status: number, title: string, cwd: string = process.cwd()): string | null {
+  if (status !== 404) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  const rel = decodeURIComponent(u.pathname).replace(/^\/+|\/+$/g, '');
+  const names = [...(rel && !/\.html?$/i.test(rel) ? [rel + '.html'] : []), '404.html'];
+  const file = names.map((n) => path.join(cwd, n)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+  if (file) {
+    const own = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(fs.readFileSync(file, 'utf8'))?.[1]?.replace(/\s+/g, ' ').trim() ?? '';
+    if (own && own === title.replace(/\s+/g, ' ').trim()) return null;
+  }
+  const where = path.relative(cwd, file ?? '') || (file ? path.basename(file) : '');
+  return `The server answered 404 for ${u.pathname} with its own error page${title ? ` ("${title.slice(0, 60)}")` : ''}, so these captures show the server's page, not the site's. ` +
+    (file ? `Many local servers (python3 -m http.server among them) never serve 404.html; check the site's page by opening the file directly: node shot.js ${where}` : 'If the site has a 404 page, open its file directly with shot.js; the host must be set to serve it for missing addresses.');
+}
+
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -699,6 +750,13 @@ export function scrollThroughExpression(stepWaitMs = 250, capMs = 20000): string
     await frame();
     await sleep(${wait});
   }
+  // A lazy picture inside a reveal that starts clipped to nothing (or faded out) may never start
+  // loading while the page is scrolled past quickly; a visitor who stops there sees it load. Start
+  // the ones the pass went by, so captures and checks show the page as that visitor sees it.
+  for (const i of Array.from(document.images)) {
+    if (i.loading === 'lazy' && !i.currentSrc && i.getBoundingClientRect().top + window.scrollY < height()) i.loading = 'eager';
+  }
+  await frame();
   await images(4000);
   await settle(3000);
   go(0);
@@ -1539,11 +1597,35 @@ const SHOWN_HELPERS = `  const visible = (el) => {
       if (/rect\\(\\s*0(px)?[ ,]+0(px)?[ ,]+0(px)?[ ,]+0(px)?\\s*\\)/.test(cs.clip || '')) return false;
     }
     return opacity >= 0.1;
+  };
+  // The part of el on the screen (the visual viewport), after the boxes of any ancestors that clip
+  // or scroll it: { l, t, r, b } in layout-viewport coordinates, or null when none of it is there.
+  const visiblePart = (el) => {
+    const box = el.getBoundingClientRect();
+    let l = box.left, t = box.top, r = box.right, b = box.bottom;
+    for (let n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.position === 'fixed') break;
+      const q = n.getBoundingClientRect();
+      if (cs.overflowX !== 'visible') { l = Math.max(l, q.left); r = Math.min(r, q.right); }
+      if (cs.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+    }
+    const vv = window.visualViewport;
+    const ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+    l = Math.max(l, ox); t = Math.max(t, oy);
+    r = Math.min(r, ox + (vv ? vv.width : window.innerWidth)); b = Math.min(b, oy + (vv ? vv.height : window.innerHeight));
+    return r - l >= 1 && b - t >= 1 ? { l, t, r, b } : null;
   };`;
 
-/** In-page: scroll el into view, then give content revealed on scroll up to revealMs to show. */
+/**
+ * In-page: scroll el into view only when none of it is on the screen (so a target already in view
+ * leaves the page, and any pinned scene, where it was), then give content revealed on scroll up to
+ * revealMs to show.
+ */
 function revealExpression(revealMs: number): string {
-  return `  try { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); }
+  return `  if (!visiblePart(el)) {
+    try { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); }
+  }
   // Content revealed on scroll arrives after it comes into view: wait for it to show, up to a limit.
   const started = Date.now();
   while (!shown(el) && Date.now() - started < ${Math.max(0, Math.round(revealMs))}) await new Promise((r) => setTimeout(r, 100));
@@ -1590,14 +1672,15 @@ const NEAREST_HELPER = `  const nearest = (list, want, textOf) => {
   };`;
 
 /**
- * Evaluated in the page for --tap: finds the target, scrolls it to the middle of its
- * scroll area, and returns where to press, or why it cannot be tapped.
- * A target is a CSS selector, or text=Label: a button, link, role=button, tab or a label holding
- * a control, whose trimmed visible text equals Label, then one whose aria-label or value equals
+ * Evaluated in the page for --tap and --hover: finds the target, scrolls it to the middle of its
+ * scroll area when none of it is on screen, and returns where to press, or why it cannot be tapped.
+ * A target is a CSS selector, or text=Label: a button, link, summary, role=button, tab or a label
+ * holding a control, whose trimmed visible text (child elements' text included) equals Label, then one whose aria-label or value equals
  * it, then one with Label as a whole word, and only then one that contains it, ignoring case. At
  * each step a button or submit beats a label, which beats a link, which beats a header or nav
  * link; then an element on screen beats one scrolled away, which beats one laid out but not yet
- * shown. So text=M finds the size button "M", not a "Menu" link above it.
+ * shown. So text=M finds the size button "M", not a "Menu" link above it. Of two matches one
+ * inside the other (a link in a label), the inner one is taken.
  * Resolves to { ok, x, y, covered } or { ok: false, error }; x and y are on the
  * screen (the visual viewport), which is where Input.dispatchMouseEvent presses.
  */
@@ -1623,19 +1706,22 @@ ${NEAREST_HELPER}
     // Both sides normalised alike: curly quotes, no-break spaces and dashes match what was typed.
     const norm = (s) => normaliseText(s).toLowerCase();
     const label = want.toLowerCase();
-    const all = Array.from(document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="link"], input[type="button"], input[type="submit"], label'))
+    const all = Array.from(document.querySelectorAll('button, a[href], summary, [role="button"], [role="tab"], [role="link"], input[type="button"], input[type="submit"], label'))
       // A label counts only when it holds or names a control (a radio card whose input is hidden).
       .filter((c) => c.tagName !== 'LABEL' || !!(c.control || c.querySelector('input, select, textarea')));
     // When two match equally, a button or submit beats a label, which beats a link in the page, which
     // beats a link in the header or navigation: "text=Book" means the form's button, not the menu link.
     const kindRank = (c) => {
-      if (c.matches('button, [role="button"], input[type="button"], input[type="submit"], [role="tab"]')) return 0;
+      if (c.matches('button, summary, [role="button"], input[type="button"], input[type="submit"], [role="tab"]')) return 0;
       if (c.tagName === 'LABEL') return 1;
       return c.closest('header, nav, [role="banner"], [role="navigation"]') ? 3 : 2;
     };
+    // One matching control inside another that matches too (a link in a label, a button in a
+    // role=button card) is the one meant: the deepest wins whatever its kind.
+    const better = (c, found) => !found || (found !== c && found.contains(c)) || (!c.contains(found) && kindRank(c) < kindRank(found));
     const best = (list, t) => {
       let found = null;
-      for (const c of list) if (t(c) && (!found || kindRank(c) < kindRank(found))) found = c;
+      for (const c of list) if (t(c) && better(c, found)) found = c;
       return found;
     };
     const shownText = (c) => norm(c.innerText || c.textContent);
@@ -1657,7 +1743,7 @@ ${NEAREST_HELPER}
       // Among visible matches the kind decides first, then being on screen; hidden-but-laid-out last.
       const shown = best(tiers[0], t);
       const any = best(tiers[1], t);
-      el = (any && (!shown || kindRank(any) < kindRank(shown)) ? any : shown) || best(tiers[2], t);
+      el = (any && better(any, shown) ? any : shown) || best(tiers[2], t);
       if (el) break;
     }
     if (!el) {
@@ -1666,7 +1752,10 @@ ${NEAREST_HELPER}
     }
   }
 ${revealExpression(revealMs)}
-  const r = el.getBoundingClientRect();
+  // Press inside the part of the target that is on screen and not clipped by a scrolling parent.
+  const part = visiblePart(el);
+  const box = el.getBoundingClientRect();
+  const r = part ? { left: part.l, top: part.t, right: part.r, bottom: part.b, width: part.r - part.l, height: part.b - part.t } : box;
   // What is on screen is the visual viewport. On a phone whose page is wider than the screen (it
   // overflows sideways) the layout viewport grows past it, and the screen sits offset inside it:
   // aim at the middle of the part of the target on the screen, and press in screen coordinates.
@@ -1742,13 +1831,13 @@ ${revealExpression(revealMs)}
     const opt = Array.from(el.options).find((o) => norm(o.textContent) === t || norm(o.value) === t) ||
       Array.from(el.options).find((o) => norm(o.textContent).includes(t));
     if (!opt) return { ok: false, error: 'the select has no option "' + text + '"' };
-    el.focus();
+    el.focus({ preventScroll: true });
     el.value = opt.value;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return { ok: true, kind: 'select' };
   }
-  el.focus();
+  el.focus({ preventScroll: true });
   if (typeof el.select === 'function') el.select();
   else { const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); }
   return { ok: true, kind: 'text' };
@@ -1951,6 +2040,175 @@ class TapError extends Error {
   }
 }
 
+// ---- --interrupt: press, press again halfway, and see whether the motion turns round ----
+
+/** One frame of an --interrupt recording: the time, and per watched element [x, y, w, h, opacity] or null when absent. */
+export interface InterruptFrame { t: number; v: Array<number[] | null> }
+export interface InterruptRun { paths: string[]; labels?: string[]; frames: InterruptFrame[]; presses: number[] }
+export interface InterruptResult {
+  /** ok: turned round from where it was. jump, ignored, queued, elsewhere: problems or notes. */
+  verdict: 'ok' | 'jump' | 'ignored' | 'queued' | 'elsewhere' | 'nothing' | 'quick';
+  /** The first visible answer came later than SLOW_ANSWER_MS after the press. */
+  slow: boolean;
+  lines: string[];
+}
+export const INTERRUPT_LIMITS = {
+  /** A step this many px (opacity counts 100px per unit) beyond the motion's own largest step is a jump. */
+  JUMP_PX: 24,
+  JUMP_RATIO: 2.5,
+  /** How long after the second press a jump is looked for. */
+  JUMP_WINDOW_MS: 120,
+  /** First visible answer later than this after the press is slow. */
+  SLOW_ANSWER_MS: 100,
+  /** Motion that settles faster than this is not worth interrupting. */
+  QUICK_MS: 120,
+  /** Two states closer than this (summed over the watched elements, per element) are the same. */
+  SAME_PX: 6,
+};
+
+/** How far apart two readings of one element are: px of position and size, opacity at 100px per unit. Absent counts as far. */
+export function interruptDistance(a: number[] | null | undefined, b: number[] | null | undefined): number {
+  if (!a && !b) return 0;
+  if (!a || !b) return 1000;
+  return Math.abs(a[0]! - b[0]!) + Math.abs(a[1]! - b[1]!) + Math.abs(a[2]! - b[2]!) + Math.abs(a[3]! - b[3]!) + 100 * Math.abs(a[4]! - b[4]!);
+}
+
+/**
+ * Judge an --interrupt recording. one: a single press recorded until still (its last frame is where
+ * one press ends). two: the same control pressed, then pressed again halfway. A control that toggles
+ * should end where it started, turning round from wherever it was at the second press.
+ */
+export function analyseInterrupt(one: InterruptRun, two: InterruptRun, L = INTERRUPT_LIMITS): InterruptResult {
+  const lines: string[] = [];
+  const n = two.paths.length;
+  const [t1, t2] = two.presses;
+  if (!n || two.frames.length < 3 || t1 === undefined || t2 === undefined) return { verdict: 'nothing', slow: false, lines: ['nothing moved after the press, so there was nothing to interrupt'] };
+  const at = (t: number): InterruptFrame => {
+    let best = two.frames[0]!;
+    for (const f of two.frames) if (Math.abs(f.t - t) < Math.abs(best.t - t)) best = f;
+    return best;
+  };
+  const before = [...two.frames].reverse().find((f) => f.t <= t1) ?? two.frames[0]!;
+  const last = two.frames[two.frames.length - 1]!;
+  const endOne = one.frames[one.frames.length - 1];
+  const sum = (a: InterruptFrame, b: InterruptFrame | undefined): number => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += interruptDistance(a.v[i], b?.v[i]);
+    return s / n;
+  };
+  // How long one press keeps things moving: the last frame of run one that differs from the one before it.
+  let settle = 0;
+  for (let k = 1; k < one.frames.length; k++) if (sum(one.frames[k]!, one.frames[k - 1]) > 0.5) settle = one.frames[k]!.t - (one.presses[0] ?? one.frames[0]!.t);
+  // The first visible answer to the first press.
+  const answer = two.frames.find((f) => f.t > t1 && sum(f, before) > 0.5);
+  const slow = !!answer && answer.t - t1 > L.SLOW_ANSWER_MS;
+  if (answer && slow) lines.push(`the first visible answer came ${Math.round(answer.t - t1)}ms after the press; answer on press (motion.md, M40)`);
+  if (settle < L.QUICK_MS) return { verdict: 'quick', slow, lines: [...lines, `settles in ${Math.round(settle)}ms, too quick to interrupt`] };
+  // Jumps: a per-frame step after the second press far larger than any step of the motion before it.
+  let verdict: InterruptResult['verdict'] = 'ok';
+  for (let i = 0; i < n; i++) {
+    let base = 0;
+    let after = 0;
+    for (let k = 1; k < two.frames.length; k++) {
+      const f = two.frames[k]!;
+      const prev = two.frames[k - 1]!;
+      const a = f.v[i];
+      const b = prev.v[i];
+      // Mounting is not a step; vanishing while still visible is.
+      let d: number;
+      if (!a && !b) d = 0;
+      else if (!b) d = 0;
+      else if (!a) d = (b[4] ?? 0) > 0.1 ? 1000 : 0;
+      else d = interruptDistance(a, b);
+      if (f.t > t1 && f.t < t2) base = Math.max(base, d);
+      else if (f.t >= t2 && f.t <= t2 + L.JUMP_WINDOW_MS) after = Math.max(after, d);
+    }
+    if (after > Math.max(L.JUMP_PX, base * L.JUMP_RATIO)) {
+      verdict = 'jump';
+      lines.push(`${two.labels?.[i] ?? two.paths[i]} jumps ${after >= 1000 ? '(vanishes while still visible)' : Math.round(after) + 'px in one frame'} at the second press; start the new animation from where it is (motion.md, M41)`);
+    }
+  }
+  const endNearStart = sum(last, before) <= L.SAME_PX;
+  const endNearOne = endOne ? sum(last, endOne) <= L.SAME_PX : false;
+  const midway = at((t1 ?? 0) + settle);
+  const doneFirst = endOne ? sum(midway, endOne) <= L.SAME_PX : false;
+  if (endNearOne && !endNearStart) {
+    if (verdict === 'ok') verdict = 'ignored';
+    lines.push('it ends where one press ends: the second press was ignored, or this control does not toggle (motion.md, M41)');
+  } else if (endNearStart && doneFirst && t2 < t1 + settle * 0.8) {
+    if (verdict === 'ok') verdict = 'queued';
+    lines.push(`the first motion ran to its end before turning back (${Math.round(settle)}ms), so the second press waited in a queue (motion.md, M41)`);
+  } else if (!endNearStart && !endNearOne) {
+    if (verdict === 'ok') verdict = 'elsewhere';
+    lines.push('it ends neither where it started nor where one press ends; check the frames in the JSON');
+  } else if (verdict === 'ok') lines.push(`turned round from where it was, ${Math.round(t2 - t1)}ms into a ${Math.round(settle)}ms motion`);
+  return { verdict, slow, lines };
+}
+
+/**
+ * In the page: start recording for --interrupt. With no paths, it watches what starts to move (CSS and
+ * Web Animations, style changes, elements added) and keeps the first 24; with paths, it follows those
+ * exact elements, by position in the tree, on every frame. Presses are timed by a capturing pointerdown.
+ */
+export function interruptRecordExpression(paths: string[] | null): string {
+  return `(() => {
+  const pathOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n !== document.body && n.parentElement; n = n.parentElement) parts.unshift(':nth-child(' + (Array.from(n.parentElement.children).indexOf(n) + 1) + ')');
+    return parts.length ? 'body > ' + parts.join(' > ') : 'body';
+  };
+  const read = (el) => {
+    if (!el || !el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    const o = parseFloat(getComputedStyle(el).opacity);
+    return [Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10, Math.round((isNaN(o) ? 1 : o) * 1000) / 1000];
+  };
+  const labelOf = (el) => {
+    if (!el) return '(not on the page yet)';
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += '#' + el.id;
+    else if (typeof el.className === 'string' && el.className.trim()) s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.');
+    return s;
+  };
+  const fixed = ${JSON.stringify(paths)};
+  const rec = { paths: fixed ? fixed.slice() : [], labels: [], frames: [], presses: [], stop: false };
+  if (fixed) rec.labels = fixed.map((p) => { try { return labelOf(document.querySelector(p)); } catch (e) { return p; } });
+  const seen = new Set(rec.paths);
+  const note = (el) => {
+    if (fixed || !el || el.nodeType !== 1 || el === document.body || el === document.documentElement || rec.paths.length >= 24) return;
+    const p = pathOf(el);
+    if (!seen.has(p)) { seen.add(p); rec.paths.push(p); rec.labels.push(labelOf(el)); }
+  };
+  addEventListener('pointerdown', () => rec.presses.push(performance.now()), true);
+  const mo = fixed ? null : new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === 'attributes') note(m.target);
+      else for (const a of m.addedNodes) note(a);
+    }
+  });
+  if (mo) mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'open', 'hidden', 'aria-expanded', 'data-state'] });
+  const tick = () => {
+    if (rec.stop) { if (mo) mo.disconnect(); return; }
+    if (!fixed) for (const a of document.getAnimations()) note(a.effect && a.effect.target);
+    rec.frames.push({ t: performance.now(), v: rec.paths.map((p) => { try { return read(document.querySelector(p)); } catch (e) { return null; } }) });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.__argusInterrupt = rec;
+  return true;
+})()`;
+}
+
+/** In the page: stop the --interrupt recording and hand it back, every frame padded to the final list of elements. */
+export const INTERRUPT_STOP_EXPRESSION = `(() => {
+  const rec = window.__argusInterrupt;
+  if (!rec) return null;
+  rec.stop = true;
+  const n = rec.paths.length;
+  return { paths: rec.paths, labels: rec.labels, presses: rec.presses, frames: rec.frames.map((f) => ({ t: f.t, v: Array.from({ length: n }, (_, i) => (f.v[i] === undefined ? null : f.v[i])) })) };
+})()`;
+
 /** The line printed once the steps have run at one width. */
 export function stepsLine(width: number, steps: Step[]): string {
   if (steps.every((s) => s.kind === 'tap')) return `Tapped at ${width}px: ${steps.map((s) => s.target).join(', ')}`;
@@ -2089,13 +2347,15 @@ export function appModeLine(relaxed: string | undefined): string {
 }
 
 export const USAGE = [
-  'Usage: node shot.js <url-or-html-file> [--out DIR] [--widths 320,390,1440,1920] [--between] [--height N] [--scheme light|dark] [--reduced-motion] [--wait MS] [--tap TARGET]... [--hover TARGET]... [--type TARGET=TEXT]... [--frames N [--every MS]] [--scroll-frames N] [--full] [--check [--app]] [--inventory] [--against URL] [--no-shots] [--scenes] [--timeline NAME]... [--points N] [--arrival] [--transition T] [--ms MS] [--motion-metrics] [--perf-scroll] [--fallbacks]',
+  'Usage: node shot.js <url-or-html-file> [--out DIR] [--widths 320,390,1440,1920] [--between] [--height N] [--scheme light|dark] [--reduced-motion] [--wait MS] [--tap TARGET]... [--hover TARGET]... [--type TARGET=TEXT]... [--frames N [--every MS]] [--scroll-frames N] [--full] [--check [--app]] [--inventory] [--against URL] [--no-shots] [--scenes] [--timeline NAME]... [--points N] [--arrival] [--transition T] [--ms MS] [--motion-metrics] [--perf-scroll] [--fallbacks] [--thumb] [--interrupt TARGET]...',
   '',
   'Screenshots a page in an installed Chrome-family browser (headless, throwaway profile).',
   '',
   '  --out DIR       where to write PNGs (default: shots/<page>/, the page\'s file or path, so',
-  '                  captures of different pages never overwrite each other). The folder is',
-  '                  printed first',
+  '                  captures of different pages never overwrite each other). The default',
+  '                  folder is relative to where the command is run, not to the page: run',
+  '                  from elsewhere, pass --out <project>/shots to keep captures in the',
+  '                  project. The absolute folder is printed first',
   '  --widths LIST   comma-separated widths in CSS pixels (default: 320,390,1440,1920, plus the',
   '                  in-between widths below)',
   '  --between       also capture 768, 820 and 1024 (a tablet, an awkward width and a small',
@@ -2122,25 +2382,31 @@ export const USAGE = [
   '  --tap TARGET    after the page settles, tap TARGET (real mouse press and release, so',
   '                  :active and click handlers run), then wait for it to settle again.',
   '                  Repeat to tap several in order, at every width, before capturing or',
-  '                  checking. TARGET is a CSS selector, or text=Label: a button, link, tab',
-  '                  or a label holding a control (a radio card with a hidden input) whose',
-  '                  visible text is Label, then whose aria-label is, then one with Label as',
-  '                  a whole word, then one containing it (any case); at each step a button',
-  '                  or submit before a label, a label before a link, a header or nav link',
-  '                  last, then one on screen first. The target is scrolled into view first;',
-  '                  if it is hidden until it scrolls in (transparent, invisible or',
-  '                  clipped), it is given 2s to show. A target not found stops with an error.',
+  '                  checking. TARGET is a CSS selector, or text=Label: a button, link,',
+  '                  summary, tab or a label holding a control (a radio card with a hidden',
+  '                  input) whose visible text, child elements\' text included, is Label,',
+  '                  then whose aria-label is, then one with Label as a whole word, then one',
+  '                  containing it (any case); at each step a button, summary or submit',
+  '                  before a label, a label before a link, a header or nav link last, then',
+  '                  one on screen first; of two matches one inside the other, the inner one.',
+  '                  A target with no part on screen is scrolled into view first, so the',
+  '                  capture may no longer be the first screen; one on screen is pressed',
+  '                  where it is. If it is hidden until it scrolls in (transparent,',
+  '                  invisible or clipped), it is given 2s to show. A target not found stops',
+  '                  with an error.',
   '                  The press lands on the part of the target that is on screen, on a',
   '                  phone too (where a page wider than the screen shifts the screen)',
   '  --hover TARGET  after the page settles, move the real mouse onto TARGET (same syntax',
-  '                  as --tap) in a few steps, so :hover styles, pointermove handlers and',
+  '                  as --tap; like --tap, a target off screen is scrolled into view, so the',
+  '                  capture may no longer be the first screen) in a few steps, so :hover',
+  '                  styles, pointermove handlers and',
   '                  cursor followers run, then wait for it to settle. Repeatable; runs in',
   '                  order with --tap and --type',
   '  --type T=TEXT   after the page settles, type TEXT into the field T: a CSS selector,',
   '                  or text=Label for the first visible field whose label, aria-label,',
-  '                  placeholder or name is Label. The field is scrolled into view (and,',
-  '                  if a scroll reveal hides it, given 2s to show), focused and cleared',
-  '                  first; a select takes the option named TEXT.',
+  '                  placeholder or name is Label. A field off screen is scrolled into view',
+  '                  (and, if a scroll reveal hides it, given 2s to show); then it is',
+  '                  focused and cleared; a select takes the option named TEXT.',
   '                  Repeatable; --tap and --type run in the order given, so',
   '                  --type "text=Email=ana@example.com" --tap "text=Send" fills a form',
   '                  and submits it',
@@ -2215,6 +2481,12 @@ export const USAGE = [
   '                  and with WebGL off, at each width, and with touch (no hover) at 390px:',
   '                  fallback-<kind>-<width>-NN.png and a sheet each; screens that are one',
   '                  flat colour are reported (content hidden by a start state)',
+  '  --interrupt T   press T (a CSS selector or text=Label), then press it again halfway through',
+  '                  what the first press set moving, recording every frame: reports a jump or',
+  '                  restart, a second press ignored or queued, and a slow first answer',
+  '                  (interrupt-<width>.json). Advisory; repeatable',
+  '  --thumb         also write the first screen 240px wide (thumb-<width>.png) at each width',
+  '                  of 1024 or more: the squint test, does one thing lead and is the action found',
   '  The browser starts with software WebGL allowed; if WebGL is still missing, a note says so.',
   '',
   '  --help, -h      print this help',
@@ -2296,6 +2568,7 @@ async function main(): Promise<number> {
 
   let conn: Connection | null = null;
   let problems = false;
+  const pageErrors = new Set<string>();
   let failed = false;
   // A hard ceiling on the whole run: whatever stops answering, the run says why and exits 2.
   const flagCount = (opts.arrival ? 1 : 0) + (opts.transition !== null ? 1 : 0) + (opts.scenes ? 1 : 0) + opts.timelines.length;
@@ -2327,6 +2600,27 @@ async function main(): Promise<number> {
     const session = String(attached['sessionId']);
     await conn.send('Page.enable', {}, session);
     await conn.send('Runtime.enable', {}, session);
+    // What the page itself reports as broken: uncaught errors, console.error, and resources that failed to load.
+    // The favicon a static server lacks is not the page's fault.
+    await conn.send('Log.enable', {}, session).catch(() => undefined);
+    const noteError = (text: string): void => {
+      const line = text.split('\n')[0]!.trim().slice(0, 200);
+      if (line && pageErrors.size < MAX_PAGE_ERRORS) pageErrors.add(line);
+    };
+    conn.on('Runtime.exceptionThrown', (p) => {
+      const d = p['exceptionDetails'] as { text?: string; exception?: { description?: string } } | undefined;
+      noteError('uncaught: ' + (d?.exception?.description ?? d?.text ?? 'error'));
+    });
+    conn.on('Runtime.consoleAPICalled', (p) => {
+      if (p['type'] !== 'error') return;
+      const args = (p['args'] as Array<{ value?: unknown; description?: string }> | undefined) ?? [];
+      noteError('console.error: ' + args.map((a) => (a.value !== undefined ? String(a.value) : (a.description ?? ''))).join(' '));
+    });
+    conn.on('Log.entryAdded', (p) => {
+      const e = p['entry'] as { level?: string; text?: string; url?: string } | undefined;
+      if (e?.level !== 'error' || /favicon\.ico/i.test(e.url ?? '')) return;
+      noteError((e.text ?? 'error') + (e.url ? ' (' + e.url + ')' : ''));
+    });
     // Count the page's pending short timers, so a sequence with quiet gaps between its steps is waited for.
     await conn.send('Page.addScriptToEvaluateOnNewDocument', { source: timerTrackerSource() }, session).catch(() => undefined);
     // --scheme and --reduced-motion (light and no-preference without them): emulated for every page
@@ -2395,7 +2689,7 @@ async function main(): Promise<number> {
           continue;
         }
         const verb = step.kind;
-        // The target is scrolled into view; content revealed on scroll is given up to two seconds to show.
+        // A target off screen is scrolled into view; content revealed on scroll is given up to two seconds to show.
         const found = await live.send('Runtime.evaluate', { expression: tapTargetExpression(target), awaitPromise: true, returnByValue: true }, session).catch(() => null);
         const spot = (found?.['result'] as { value?: { ok?: boolean; x?: number; y?: number; covered?: string | null; error?: string } } | undefined)?.value;
         if (!spot?.ok || typeof spot.x !== 'number' || typeof spot.y !== 'number') {
@@ -2671,6 +2965,69 @@ async function main(): Promise<number> {
       }
     };
 
+    // --interrupt: one press recorded until still; then, on a fresh load, a press and a second press halfway.
+    const interrupt = async (width: number): Promise<void> => {
+      const report: Array<{ target: string; verdict: string; slow: boolean; lines: string[]; one: InterruptRun | null; two: InterruptRun | null }> = [];
+      const pressAt = async (at: { x: number; y: number }): Promise<void> => {
+        const p = { x: at.x, y: at.y, pointerType: 'mouse' };
+        await live.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...p, button: 'left', buttons: 1, clickCount: 1 }, session, QUICK_TIMEOUT_MS);
+        await sleep(30);
+        await live.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...p, button: 'left', buttons: 0, clickCount: 1 }, session, QUICK_TIMEOUT_MS);
+      };
+      const ready = async (target: string): Promise<{ x: number; y: number } | null> => {
+        if (!(await load(url))) console.log(`  (at ${width}px the page did not finish loading within 25s; went on with what was on screen)`);
+        await waitUntilStill(`before --interrupt "${target}" at ${width}px`, false);
+        const found = await evaluate<{ ok?: boolean; x?: number; y?: number; error?: string }>(tapTargetExpression(target));
+        if (!found?.ok || typeof found.x !== 'number' || typeof found.y !== 'number') {
+          console.log(`  (--interrupt "${target}" at ${width}px: ${found?.error ?? 'the page could not be searched'})`);
+          return null;
+        }
+        await live.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: found.x, y: found.y, pointerType: 'mouse', button: 'none', buttons: 0 }, session, QUICK_TIMEOUT_MS);
+        await sleep(150);
+        return { x: found.x, y: found.y };
+      };
+      for (const target of opts.interrupts) {
+        let at = await ready(target);
+        if (!at) continue;
+        await evaluate(interruptRecordExpression(null));
+        await pressAt(at);
+        await sleep(INTERRUPT_WATCH_MS);
+        const one = (await evaluate<InterruptRun>(INTERRUPT_STOP_EXPRESSION)) ?? null;
+        if (!one || !one.paths.length) {
+          report.push({ target, verdict: 'nothing', slow: false, lines: ['nothing moved after the press, so there was nothing to interrupt'], one, two: null });
+          continue;
+        }
+        let settle = 0;
+        for (let k = 1; k < one.frames.length; k++) {
+          const f = one.frames[k]!;
+          const prev = one.frames[k - 1]!;
+          if (f.v.some((v, i) => interruptDistance(v, prev.v[i]) > 0.5)) settle = f.t - (one.presses[0] ?? one.frames[0]!.t);
+        }
+        at = await ready(target);
+        if (!at) continue;
+        await evaluate(interruptRecordExpression(one.paths));
+        await pressAt(at);
+        await sleep(Math.max(40, Math.round(settle * 0.5) - 30));
+        await pressAt(at);
+        await sleep(Math.max(INTERRUPT_WATCH_MS, settle + 400));
+        const two = (await evaluate<InterruptRun>(INTERRUPT_STOP_EXPRESSION)) ?? null;
+        const result = two ? analyseInterrupt(one, two) : { verdict: 'nothing' as const, slow: false, lines: ['the second recording could not be read'] };
+        report.push({ target, verdict: result.verdict, slow: result.slow, lines: result.lines, one, two });
+      }
+      fs.mkdirSync(opts.out, { recursive: true });
+      const file = path.resolve(opts.out, `interrupt-${width}.json`);
+      fs.writeFileSync(file, JSON.stringify({ limits: INTERRUPT_LIMITS, targets: report }, null, 2) + '\n');
+      console.log(`\nInterrupt at ${width}px (advisory; press, then press again halfway):`);
+      for (const r of report) {
+        const mark = r.verdict === 'nothing' ? '-  ' : r.verdict !== 'ok' && r.verdict !== 'quick' ? 'P2 ' : r.slow ? 'P3 ' : 'ok ';
+        console.log(`  ${mark} "${r.target}": ${r.lines.join('; ')}`);
+      }
+      console.log(file);
+      // Leave the page as loaded, for the flags that follow.
+      if (!(await load(url))) console.log(`  (at ${width}px the page did not finish loading within 25s; went on with what was on screen)`);
+      await waitUntilStill(`after --interrupt at ${width}px`, false);
+    };
+
     // --transition: follow a link (real mouse press) or go to a URL from the page, recording the change.
     const transition = async (width: number): Promise<void> => {
       const t = opts.transition ?? '';
@@ -2870,6 +3227,7 @@ async function main(): Promise<number> {
     }
 
     let relaxedShown = false;
+    let statusNoted = false;
     const allWidths = [...opts.widths, ...opts.between];
     if (opts.between.length) console.log(`In-between widths ${opts.between.join(', ')}: the first screen${opts.check ? ' and the checker' : ''} only.`);
     for (const width of allWidths) {
@@ -2884,6 +3242,13 @@ async function main(): Promise<number> {
         const loaded = conn.waitFor('Page.loadEventFired', session, 25000);
         await conn.send('Page.navigate', { url }, session);
         await loaded;
+      }
+      if (!statusNoted && /^https?:/i.test(url)) {
+        // A server's own 404 page captured in place of the site's: say so once.
+        statusNoted = true;
+        const seen = await evaluate<{ status: number; title: string }>(`({ status: performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0, title: document.title })`);
+        const note = seen ? notFoundNote(url, seen.status, seen.title) : null;
+        if (note) console.log('  note: ' + note);
       }
       if (motionWanted && !webglNoted) {
         webglNoted = true;
@@ -2936,6 +3301,14 @@ async function main(): Promise<number> {
         const file = path.resolve(opts.out, `shot-${width}.png`);
         fs.writeFileSync(file, Buffer.from(String(shot['data']), 'base64'));
         console.log(file);
+
+        if (opts.thumb && !between && width >= 1024) {
+          const scale = THUMB_WIDTH / width;
+          const small = await conn.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale } }, session);
+          const thumbFile = path.resolve(opts.out, `thumb-${width}.png`);
+          fs.writeFileSync(thumbFile, Buffer.from(String(small['data']), 'base64'));
+          console.log(thumbFile);
+        }
 
         if (opts.full && !between) {
           // Scroll through first so content that arrives on scroll is there, then capture from the top,
@@ -3086,7 +3459,13 @@ async function main(): Promise<number> {
         }
       }
       // --transition last at each width: it leaves the page.
+      if (opts.interrupts.length && !between) await bounded(`--interrupt at ${width}px`, () => interrupt(width), MOTION_STEP_MS * opts.interrupts.length);
       if (opts.transition !== null && !between) await bounded(`--transition at ${width}px`, () => transition(width));
+    }
+    if (pageErrors.size) {
+      console.log(`\nPage errors (P1${opts.check ? '' : ', not counted without --check'}): ${pageErrors.size}${pageErrors.size >= MAX_PAGE_ERRORS ? ' or more' : ''}`);
+      for (const e of pageErrors) console.log('  ' + e);
+      if (opts.check) problems = true;
     }
     if (opts.fallbacks) await bounded('--fallbacks', () => fallbacks(), MOTION_STEP_MS * (opts.widths.length + 1));
     if (opts.perfScroll) await bounded('--perf-scroll', () => perfScroll());

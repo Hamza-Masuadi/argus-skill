@@ -4,7 +4,10 @@ A knowledge base, not a kit and not a quota. It lists effects by the names desig
 
 ## Making one
 
-- **In a React project**, install the real component from a library the project already uses, or from a well-known open one (React Bits, Magic UI, Aceternity UI; Motion or GSAP underneath). Read its licence first, add only what the page uses, then restyle it to the subject: its colours, its shapes, its timing. A component left as shipped is recognised on sight.
+- **In a React project**, install the real component from a library the project already uses, or from a well-known open one (React Bits, Magic UI, Aceternity UI, Animate UI, Vengeance UI; Motion or GSAP underneath). Read its licence first, add only what the page uses, then restyle it to the subject: its colours, its shapes, its timing. A component left as shipped is recognised on sight.
+  - **With a `components.json`** (a shadcn registry project), install through it: `npx shadcn@latest add <registry-url-or-@name/item>` writes the source into the project, so it is the project's code from then on, pinned and editable. Read the item's licence field first; an item marked unknown or with no licence is a reference to rebuild from, never installed. Run the type check after installing (some registries expect a different primitive API) and record each item, source and licence in the project's credits.
+  - **For app screens** (dialogs, tabs, menus, accordions, checkboxes), prefer animated versions of the accessible primitives the project already uses over hand-rolled transitions: they keep focus handling and ARIA intact. Animate UI wraps Radix, Base UI and React Aria this way, and its provider's tempo setting is tied to the page's motion tokens, never left at its default.
+  - **Searching a large registry** (21st.dev and similar) is for finding a starting point when the project has one, never for the look: the most popular items are the most recognised. Pick, then re-token.
 - **Anywhere else**, build the technique directly: CSS first (transitions, `@starting-style`, `animation-timeline: view()`, view transitions), GSAP for sequences and pinning, canvas or WebGL only from a showpiece starter (`showpiece.md`).
 - **Always**: the finished state is in the markup and shows without script; reduced motion gets the end state; touch and keyboard reach everything; nothing covers text, a form or the action (`craft.md`). Then look at it running (`shot.js --hover`, `--arrival`, `--scroll-frames`): a description is not the effect.
 
@@ -12,7 +15,7 @@ A knowledge base, not a kit and not a quota. It lists effects by the names desig
 
 ## Type
 
-- **Line reveal**: headline lines rise out of a mask on arrival. The default arrival for a headline; once per screen.
+- **Line reveal**: headline lines slide through a mask, from any edge; once per screen.
 - **Word or letter stagger**: short display lines only. Slow and tiring on a sentence.
 - **Scroll-fill statement**: one sentence fills with ink as it is scrolled. For a single belief; never for information.
 - **Variable-font shift**: weight or width answers hover or scroll, on a few words, with a variable face.
@@ -38,7 +41,7 @@ A knowledge base, not a kit and not a quota. It lists effects by the names desig
 
 ## Scroll
 
-- **Reveal on enter**: the baseline; one style per kind of content.
+- **Reveal on enter**: the dealt one per kind of content (`motion.md`).
 - **Ground shift**: the page colour eases from chapter to chapter.
 - **Path draw**: a line, route or outline completes as it enters; an object may travel along it.
 - **Progress rail or index**: shows where you are on a long page.

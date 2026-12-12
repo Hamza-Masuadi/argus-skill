@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { findBrowser } from '../scripts/shot';
+import { findBrowser, encodePng } from '../scripts/shot';
 import { RULES } from '../scripts/rules';
 
 const root = path.join(__dirname, '..', '..');
@@ -200,5 +200,92 @@ test('pinned-steps: a stage pinned for a screen or more reports once at P3; a pa
   });
   withPage(page(`<section><h2>Your day</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">${steps.replace(/height:600px/g, 'height:260px')}</div></section>`), (file) => {
     assert.deepEqual(lines(run(file, '--check', '--no-shots', '--widths', '1440'), 'pinned-steps'), []);
+  });
+});
+
+test('pinned-steps: an ordinary sticky header is never a pinned scene, however it is built', { skip }, () => {
+  const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clinic</title><link rel="icon" href="data:,">
+<style>body{margin:0;font:18px/1.5 Georgia,serif;color:#1c1b1a;background:#fff}h1{font-size:72px;line-height:1.05;margin:0}section{padding:64px;min-height:900px}</style></head><body>`;
+  const sections = `<main><section><h1>Care that sends you home each evening.</h1><a href="#two">Book a consultation</a></section>` +
+    ['Two', 'Three', 'Four', 'Five'].map((t, i) => `<section id="${i ? '' : 'two'}"><h2>${t}</h2><p>What happens, in a sentence.</p></section>`).join('') + `</main><footer><p>Harbour Clinic</p></footer>`;
+  const bar = '<strong>Harbour Clinic</strong> <a href="#two">Book</a>';
+  // A menu kept in the flow and hidden until opened: the bar's box is tall, what shows is 72px.
+  const menu = '<div class="menu" style="height:420px;visibility:hidden;opacity:0"><a href="#two">Treatments</a></div>';
+  const cases: Record<string, string> = {
+    'a sticky <header>': `<header style="position:sticky;top:0;height:72px;padding:0 64px;background:#fff">${bar}</header>${sections}`,
+    'a sticky header inside a wrapper div': `<div class="page"><header style="position:sticky;top:0;height:64px;padding:0 64px;background:#fff">${bar}</header>${sections}</div>`,
+    'a sticky body > div bar': `<div class="topbar" style="position:sticky;top:0;height:68px;padding:0 64px;background:#fff">${bar}</div>${sections}`,
+    // Inside an app root (body > div#root), the bar's block is the whole page: these two used to report.
+    'a sticky bar with a hidden in-flow menu, in an app root': `<div id="root"><div class="topbar" style="position:sticky;top:0;z-index:5"><div style="height:72px;padding:0 64px">${bar}</div>${menu}</div>${sections}</div>`,
+    'a sticky wrapper holding the header and a hidden menu, in an app root': `<div id="root"><div class="site-top" style="position:sticky;top:0;z-index:5"><header style="height:72px;padding:0 64px">${bar}</header>${menu}</div>${sections}</div>`,
+  };
+  for (const [name, body] of Object.entries(cases)) {
+    withPage(head + body + '</body></html>', (file) => {
+      const out = run(file, '--check', '--no-shots', '--widths', '1440');
+      assert.match(out, /Check at 1440px/, name + ': the check ran\n' + out);
+      assert.deepEqual(lines(out, 'pinned-steps'), [], name);
+    });
+  }
+});
+
+const HEAD = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>T</title><link rel="icon" href="data:,">';
+
+test('hero-crowded counts only what a visitor can see: five visible groups and eight transparent, hidden or clipped captions do not fire', { skip }, () => {
+  const hidden = ['opacity:0', 'visibility:hidden', 'clip-path:inset(50%)', 'clip-path:circle(0)', 'clip:rect(0 0 0 0)', 'opacity:0.01', 'opacity:0', 'clip-path:inset(0 0 100% 0)'];
+  const page = (style: (i: number) => string): string => HEAD + `<style>body{margin:0;font:18px/1.5 Georgia,serif;color:#1c1b1a;background:#fff}h1{font-size:64px;margin:0}main{position:relative;height:900px}</style></head>
+<body><main><h1 style="position:absolute;left:64px;top:40px">Five groups here.</h1><p style="position:absolute;left:64px;top:160px">One line of copy.</p>
+<a href="#" style="position:absolute;left:64px;top:240px">Start</a><p style="position:absolute;left:900px;top:40px">Proof from someone.</p><p style="position:absolute;left:900px;top:240px">Another note.</p>` +
+    hidden.map((_, i) => `<figcaption style="position:absolute;left:${40 + (i % 4) * 330}px;top:${380 + Math.floor(i / 4) * 200}px;${style(i)}">Caption number ${i} with words</figcaption>`).join('') +
+    '</main><section style="min-height:900px"><h2>Next</h2><p>More.</p></section></body></html>';
+  withPage(page((i) => hidden[i]!), (file) => {
+    const out = run(file, '--check', '--no-shots', '--widths', '1440');
+    assert.match(out, /Check at 1440px/);
+    assert.deepEqual(lines(out, 'hero-crowded'), [], out);
+  });
+  // The same captions shown: thirteen groups, and the rule fires.
+  withPage(page(() => ''), (file) => {
+    assert.match(lines(run(file, '--check', '--no-shots', '--widths', '1440'), 'hero-crowded')[0] ?? '', /holds about 13 separate groups/);
+  });
+});
+
+test('overflow-source leaves out pictures inside a sideways scroll row or a clipping box, and names the element that widens the page', { skip }, () => {
+  const page = (extra: string): string => HEAD + `<style>body{margin:0;font:18px/1.5 Georgia,serif}.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.row img{flex:0 0 300px;height:200px;scroll-snap-align:start;background:#ccc}.clip{overflow:hidden}.clip div{width:800px;height:40px;background:#eee}</style></head>
+<body><h1>Rows</h1><div class="row"><img id="p1" alt="a" width="300" height="200"><img id="p2" alt="b" width="300" height="200"><img id="p3" alt="c" width="300" height="200"></div>
+<div class="clip"><div id="inclip">clipped</div></div>${extra}</body></html>`;
+  withPage(page('<div id="culprit" style="width:529px;height:40px">x</div>'), (file) => {
+    const out = run(file, '--check', '--no-shots', '--widths', '390');
+    assert.match(lines(out, 'page-overflow')[0] ?? '', /Page is 529px wide in a 390px viewport/, out);
+    const sources = lines(out, 'overflow-source');
+    assert.equal(sources.length, 1, out);
+    assert.match(sources[0]!, /div#culprit "x"\s+Extends to 529px/);
+  });
+  // A scroll row that is itself too wide is the source, not the pictures inside it.
+  withPage(page('<div class="row" id="widerow" style="width:529px"><img alt="d" width="300" height="200"><img alt="e" width="300" height="200"></div>'), (file) => {
+    const sources = lines(run(file, '--check', '--no-shots', '--widths', '390'), 'overflow-source');
+    assert.equal(sources.length, 1, sources.join('\n'));
+    assert.match(sources[0]!, /div#widerow/);
+  });
+  // Without the fault, the scroll row alone does not widen the page.
+  withPage(page(''), (file) => {
+    const out = run(file, '--check', '--no-shots', '--widths', '390');
+    assert.match(out, /Check at 390px/);
+    assert.deepEqual(lines(out, 'page-overflow'), [], out);
+    assert.deepEqual(lines(out, 'overflow-source'), [], out);
+  });
+});
+
+test('image-oversized reports a shared file once, and not a picture cropped to fill a band that uses its full height', { skip }, () => {
+  const png = (w: number, h: number): Buffer => encodePng({ width: w, height: h, channels: 3, data: Buffer.alloc(w * h * 3, 0x88) });
+  const page = HEAD + `<style>body{margin:0;font:18px/1.5 Georgia,serif}img{display:block}</style></head><body><h1>Roughs</h1>
+<img src="shot.png" alt="A" width="400" height="250"><img src="shot.png" alt="B" width="400" height="250"><img src="shot.png" alt="C" width="400" height="250">
+<img src="band.png" alt="D" style="width:1000px;height:400px;object-fit:cover"></body></html>`;
+  withPage(page, (file) => {
+    fs.writeFileSync(path.join(path.dirname(file), 'shot.png'), png(1440, 900));
+    // 2600 wide is 2.6 times the 1000px box, but its 800px height is only twice the 400px band it fills.
+    fs.writeFileSync(path.join(path.dirname(file), 'band.png'), png(2600, 800));
+    const found = lines(run(file, '--check', '--no-shots', '--widths', '1440'), 'image-oversized');
+    assert.equal(found.length, 1, found.join('\n'));
+    assert.match(found[0]!, /1440px wide but shown at 400px \(1x screen\), and in 2 more places; serve a smaller size/);
   });
 });
