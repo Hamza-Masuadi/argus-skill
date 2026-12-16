@@ -32,7 +32,7 @@ Motion is sized to the direction (`motion.md`).
 | Layer | Persuade and Read | Operate |
 |---|---|---|
 | **Feedback**: hover, press, focus on every control | Always | Always |
-| **State changes** animate between values | Always | Always |
+| **State changes** | Immediate, animate only to explain a change | Follow the system |
 | **Arrival**: the first screen assembles in sequence | Optional, under about a second | None |
 | **Scroll reveals** by content type | Optional, gentle | None |
 | **Scroll-linked** or a **live element** | Only for the page's one or two moments | None |
@@ -96,7 +96,7 @@ The header is designed from this site; a wordmark left, three or four links and 
 - **Decide what it is for:** what a visitor needs at every scroll position, often only the name and the one action. A one-page site may need no links.
 - **Links are the page's real sections, in the visitor's words**, in page order, only those worth jumping to: two to four, six at most. Nothing that does not exist: no "Blog" or "About" by habit, no `href="#"` (`dead-link`, `missing-anchor`).
 - **One extra item: what this kind of visitor looks for first**, if the business has it: open now and the phone number, booking, the basket.
-- **It belongs to the direction** in type, colour and shape, its form following the first screen (over a full-bleed picture, no bar); headers differ as directions do.
+- **It belongs to the direction** in type, colour and shape. Over a picture, check the links and focus rings against the image and give them a solid ground if needed.
 - **Sticky only when the page is long** and the action must stay in reach; then slim (at most about a tenth of a phone screen), covering no content and never hiding a focused element.
 - **On a phone** the name and the main action stay in view. Three links or fewer are shown or dropped (only links to sections of this page), not put behind a menu. A menu button, only for more, opens and closes from the keyboard, reports `aria-expanded`, and is a 44px target. No two identical full buttons on one screen: the header shows the action once the hero's button has scrolled away, or a compact form of it.
 - **The footer** sits in or under the designed ending (`flow.md`): the action again, how to reach the business, the legal minimum, and where they apply the sample-data line and credits; on a one-page site, no four-column farm of links.

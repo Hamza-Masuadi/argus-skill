@@ -7,13 +7,13 @@
 ## When to write it
 
 - **New work** (a new page, screen or product with nothing to match): create it if there is none. It is one file, built up in three moments, not separate documents:
-  1. **Straight after the question message** (`ask.md`): "Product" and "This page", a few lines each, as in the shape below.
+  1. **From the brief and any answers** (`ask.md`): "Product" and "This page", a few lines each, as in the shape below.
   2. **When the direction is chosen** (`directions.md`): "Direction" (the chosen one, with its dealt ids), "Images" (the picture decision), and "Tried" (every direction shown and not chosen).
   3. **Once, at the end, after the loop** (`build.md`, "The record"): complete it with what was built. The token front matter with final values, type families and sizes, spacing and radii, the components that exist and where they live, the motion plan as built, where each image came from, and any decision that changed during the build, with its reason. The next session should be able to extend the design from this file alone.
 
   In a single short session the direction and "Tried" may be held in your notes and written at the end, as long as the file still records the directions shown and the ones rejected. The answers are always written straight after the question message.
 - **It exists**: keep its structure and update it in the same change that alters a token, adds a shared component, or settles a decision.
-- **Small tweaks** write nothing.
+- **Quick tweaks and read-only audits** do not write this file.
 
 The code is the source of truth for token values. `DESIGN.md` mirrors and explains them; when the two disagree, fix the document.
 
@@ -38,13 +38,13 @@ typography:
   heading: { family: "Source Sans 3", weight: 650 }
   figures: { family: "Source Sans 3", features: "tnum" }
 spacing: [4, 8, 12, 16, 24, 32, 48]
-shape: softened            # one of square, square-pill, softened, rounded, subject-frame (colour.md, C12)
+shape: softened            # one of square, square-soft, softened, rounded, subject-frame (colour.md, C12)
 radius: { control: 3, surface: 3 }   # at most three: control, surface, frame
 motion: { t-fast: 180ms, t-base: 320ms, ease-out: "cubic-bezier(.22, 1, .36, 1)", ease-in-out: "cubic-bezier(.65, 0, .35, 1)" }   # names from motion-tokens.css
 ---
 
 ## Product
-Questions 1-4 of `ask.md`, briefly. Asked once per project; later sessions read it and do not ask again.
+Known preferences and material from the brief and answers. Later sessions read this, not another interview.
 - Who: dock supervisors starting a shift, checking what arrived overnight.
 - Why us over the alternative: one screen instead of three spreadsheets.
 - Main action: flag a container for inspection.

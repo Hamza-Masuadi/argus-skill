@@ -35,7 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.USAGE = exports.APP_MODE_EXPRESSION = exports.INTERRUPT_STOP_EXPRESSION = exports.INTERRUPT_LIMITS = exports.PERF_STOP = exports.PERF_START = exports.PERF_LIMITS = exports.NO_WEBGL_SOURCE = exports.CANVAS_OVER_PICTURES = exports.WEBGL_PROBE = exports.CANVAS_RECTS = exports.SHEET_SCRIPT = exports.MOTION_LIMITS = exports.MINOR_MUTATION = exports.WAITABLE_ANIMATION = exports.BETWEEN_WIDTHS = exports.DEFAULT_WIDTHS = void 0;
+exports.USAGE = exports.APP_MODE_EXPRESSION = exports.INTERRUPT_STOP_EXPRESSION = exports.INTERRUPT_LIMITS = exports.PERF_STOP = exports.PERF_START = exports.PERF_LIMITS = exports.NO_WEBGL_SOURCE = exports.CANVAS_OVER_PICTURES = exports.WEBGL_PROBE = exports.CANVAS_RECTS = exports.SHEET_SCRIPT = exports.MOTION_LIMITS = exports.FONT_READY_EXPRESSION = exports.MINOR_MUTATION = exports.WAITABLE_ANIMATION = exports.BETWEEN_WIDTHS = exports.DEFAULT_WIDTHS = void 0;
 exports.parseArgs = parseArgs;
 exports.pageSlug = pageSlug;
 exports.parseTypeStep = parseTypeStep;
@@ -165,6 +165,7 @@ const path = __importStar(require("node:path"));
 const net = __importStar(require("node:net"));
 const http = __importStar(require("node:http"));
 const node_child_process_1 = require("node:child_process");
+const node_crypto_1 = require("node:crypto");
 const node_url_1 = require("node:url");
 const zlib = __importStar(require("node:zlib"));
 // A whole tall page in one image can exhaust the browser's memory, and is too
@@ -223,7 +224,7 @@ const THUMB_WIDTH = 240;
 const MAX_PAGE_ERRORS = 12;
 function parseArgs(argv) {
     const opts = {
-        target: null, out: 'shots', outGiven: false, widths: [...exports.DEFAULT_WIDTHS], between: [...exports.BETWEEN_WIDTHS], wait: 0, full: false, check: false, inventory: false, against: null, shots: true, help: false,
+        target: null, pages: [], audit: false, before: null, out: 'shots', outGiven: false, widths: [...exports.DEFAULT_WIDTHS], between: [...exports.BETWEEN_WIDTHS], wait: 0, full: false, check: false, inventory: false, against: null, shots: true, help: false,
         height: null, scheme: null, app: false, taps: [], steps: [], errors: [],
         reducedMotion: false, frames: 0, every: 150, scrollFrames: 0,
         everyGiven: false, scenes: false, points: DEFAULT_POINTS, arrival: false, ms: null, transition: null, timelines: [],
@@ -242,9 +243,26 @@ function parseArgs(argv) {
     let betweenAsked = false;
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i] ?? '';
-        if (a === '--out') {
-            opts.out = argv[++i] ?? 'shots';
-            opts.outGiven = true;
+        if (a === '--audit') {
+            opts.audit = opts.full = opts.check = true;
+        }
+        else if (a === '--page') {
+            const next = argv[i + 1];
+            if (!next?.trim() || next.startsWith('--'))
+                opts.errors.push('--page takes another URL or HTML file.');
+            else
+                opts.pages.push(argv[++i]);
+        }
+        else if (a === '--out' || a === '--before') {
+            const next = argv[i + 1];
+            if (!next?.trim() || next.startsWith('--'))
+                opts.errors.push(a + ' takes a folder.');
+            else if (a === '--before')
+                opts.before = argv[++i];
+            else {
+                opts.out = argv[++i];
+                opts.outGiven = true;
+            }
         }
         else if (a === '--widths') {
             opts.widths = String(argv[++i] ?? '').split(',').map(Number).filter((n) => n >= 200 && n <= 4000);
@@ -406,8 +424,17 @@ function parseArgs(argv) {
         else if (!opts.target)
             opts.target = a;
     }
+    if (opts.audit && !opts.shots)
+        opts.errors.push('--audit needs screenshots; omit --no-shots or use --check.');
+    if (opts.before && (!opts.audit || !opts.outGiven))
+        opts.errors.push('--before needs --audit and a separate --out folder.');
+    if (opts.audit && !argv.includes('--widths')) {
+        opts.widths = [390, 1440];
+        if (!betweenAsked)
+            opts.between = [];
+    }
     opts.between = opts.between.filter((w) => !opts.widths.includes(w));
-    if (!opts.outGiven && opts.target)
+    if (!opts.outGiven && opts.target && !opts.pages.length)
         opts.out = path.join('shots', pageSlug(opts.target));
     return opts;
 }
@@ -550,6 +577,12 @@ exports.MINOR_MUTATION = `(m) => {
   const b = Array.from(now.matchAll(nums));
   return a.length === b.length && a.every((x, i) => Math.abs(parseFloat(x[0]) - parseFloat(b[i][0])) < (x[1] ? 0.5 : 0.01));
 }`;
+exports.FONT_READY_EXPRESSION = `(() => {
+  if (!document.fonts) return true;
+  let timer;
+  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve(false), ${FONTS_WAIT_MS}); });
+  return Promise.race([document.fonts.ready.then(() => true), deadline]).finally(() => clearTimeout(timer));
+})()`;
 /**
  * Evaluated in the page after load and web fonts: resolves once the page has been
  * visually still for `quietMs` (no DOM mutation of any kind, no finite animation or
@@ -596,11 +629,39 @@ function stableExpression(quietMs = QUIET_MS, minMs = MIN_SETTLE_MS, capMs = SET
   setTimeout(tick, 100);
 })`;
 }
+function headlessShells() {
+    const mac = process.platform === 'darwin';
+    const win = process.platform === 'win32';
+    const cache = mac ? path.join(os.homedir(), 'Library', 'Caches') :
+        win ? process.env.LOCALAPPDATA : process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
+    const roots = new Set([process.env.PLAYWRIGHT_BROWSERS_PATH, cache && path.join(cache, 'ms-playwright')]);
+    const platform = mac ? `mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}` : win ? 'win64' : 'linux64';
+    const name = win ? 'chrome-headless-shell.exe' : 'chrome-headless-shell';
+    const candidates = [];
+    for (const root of roots) {
+        if (!root || !path.isAbsolute(root) || !fs.existsSync(root))
+            continue;
+        try {
+            const versions = fs.readdirSync(root).filter((v) => /^chromium_headless_shell-\d+$/.test(v));
+            for (const v of versions.sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))) {
+                candidates.push(path.join(root, v, 'chrome-headless-shell-' + platform, name));
+            }
+        }
+        catch {
+            // The browser cache is optional and may be outside the project's sandbox.
+        }
+    }
+    for (const dir of (process.env.PATH ?? '').split(path.delimiter)) {
+        if (path.isAbsolute(dir))
+            candidates.push(path.join(dir, name));
+    }
+    return candidates;
+}
 function findBrowser() {
     const chosen = process.env['ARGUS_BROWSER'];
     if (chosen)
         return chosen;
-    const candidates = [];
+    const candidates = headlessShells();
     if (process.platform === 'darwin') {
         for (const name of ['Google Chrome', 'Chromium', 'Brave Browser', 'Microsoft Edge', 'Google Chrome Canary', 'Vivaldi']) {
             candidates.push(`/Applications/${name}.app/Contents/MacOS/${name}`);
@@ -628,7 +689,8 @@ function findBrowser() {
     for (const c of candidates) {
         try {
             fs.accessSync(c, fs.constants.X_OK);
-            return c;
+            if (fs.statSync(c).isFile())
+                return c;
         }
         catch {
             /* keep looking */
@@ -983,6 +1045,22 @@ function stitchPngs(slices) {
     const height = rasters.reduce((h, x) => h + x.height, 0);
     const data = Buffer.concat(rasters.map((x) => x.data));
     return encodePng({ width: first.width, height, channels: first.channels, data });
+}
+function pairScreens(before, after) {
+    const a = decodePng(before);
+    const b = decodePng(after);
+    if (!a || !b || a.width !== b.width || a.height !== b.height || a.channels !== b.channels) {
+        throw new Error('the before and after screenshots are not matching PNGs');
+    }
+    const width = a.width * 2 + 2;
+    const stride = a.width * a.channels;
+    const data = Buffer.alloc(width * a.height * a.channels, 255);
+    for (let y = 0; y < a.height; y++) {
+        const dest = y * width * a.channels;
+        a.data.copy(data, dest, y * stride, (y + 1) * stride);
+        b.data.copy(data, dest + stride + 2 * a.channels, y * stride, (y + 1) * stride);
+    }
+    return encodePng({ width, height: a.height, channels: a.channels, data });
 }
 // ---- Motion: frame metrics, contact sheets, and the in-page parts of the motion flags ------------
 /**
@@ -2337,6 +2415,13 @@ exports.USAGE = [
     '',
     'Screenshots a page in an installed Chrome-family browser (headless, throwaway profile).',
     '',
+    '  --page TARGET   capture another URL or file in the same browser, with the same options.',
+    '                  Repeatable. Each page gets its own folder under --out (default: shots)',
+    '  --audit         save screenshots, full pages and measured findings (audit.json) together.',
+    '                  Defaults to 390 and 1440. Pass --widths for other sizes; --between adds',
+    '                  the intermediate first screens. Does not edit the site',
+    '  --before DIR    repeat an audit with the same pages, steps and viewports and a new --out',
+    '                  folder. Saves pair-<width>.png with before on the left and after on the right',
     '  --out DIR       where to write PNGs (default: shots/<page>/, the page\'s file or path, so',
     '                  captures of different pages never overwrite each other). The default',
     '                  folder is relative to where the command is run, not to the page: run',
@@ -2479,6 +2564,26 @@ exports.USAGE = [
     '',
     'Set ARGUS_BROWSER to choose a browser executable. Needs Node 22 or later.',
 ].join('\n');
+function auditKey(url, opts) {
+    // Match the interaction without saving typed values in the report.
+    const settings = [url, opts.steps, opts.widths, opts.between, opts.height, opts.scheme ?? 'light', opts.reducedMotion, opts.app, opts.wait];
+    return (0, node_crypto_1.createHash)('sha256').update(JSON.stringify(settings)).digest('hex');
+}
+function readBaseline(folder, out, url, opts) {
+    if (fs.existsSync(out) && fs.realpathSync(out) === fs.realpathSync(folder)) {
+        throw new Error('use a different --out folder to preserve the before images');
+    }
+    const report = JSON.parse(fs.readFileSync(path.join(folder, 'audit.json'), 'utf8'));
+    if (report?.capture !== auditKey(url, opts) || !Array.isArray(report.widths)) {
+        throw new Error('repeat the same page, actions, viewports and display settings as the before audit');
+    }
+    const urls = new Map(report.widths.map((w) => [w.width, w.url]));
+    for (const width of [...opts.widths, ...opts.between]) {
+        if (!urls.get(width) || !fs.existsSync(path.join(folder, `shot-${width}.png`)))
+            throw new Error(`missing before capture at ${width}px`);
+    }
+    return { folder, urls };
+}
 async function main() {
     const opts = parseArgs(process.argv.slice(2));
     if (opts.help) {
@@ -2499,10 +2604,29 @@ async function main() {
         console.log('This needs Node 22 or later (you have ' + process.version + '). Use another way to capture the page.');
         return 3;
     }
-    const url = toUrl(opts.target);
-    if (!url) {
-        console.log('File not found: ' + path.resolve(opts.target));
-        return 1;
+    const pages = [];
+    const used = new Set();
+    for (const target of [opts.target, ...opts.pages]) {
+        const url = toUrl(target);
+        if (!url) {
+            console.log('File not found: ' + path.resolve(target));
+            return 1;
+        }
+        const slug = pageSlug(target);
+        let name = slug;
+        for (let i = 2; used.has(name); i++)
+            name = `${slug}-${i}`;
+        used.add(name);
+        const folder = (base) => opts.pages.length ? path.join(base, name) : base;
+        const out = folder(opts.out);
+        try {
+            const baseline = opts.before ? readBaseline(folder(opts.before), out, url, opts) : null;
+            pages.push({ url, out, baseline });
+        }
+        catch (err) {
+            console.log('Cannot match --before: ' + (err instanceof Error ? err.message : String(err)));
+            return 1;
+        }
     }
     const browser = findBrowser();
     if (!browser) {
@@ -2516,14 +2640,8 @@ async function main() {
         return 3;
     }
     const motionWanted = opts.scenes || opts.arrival || opts.transition !== null || opts.timelines.length > 0 || opts.fallbacks || opts.perfScroll || opts.motionMetrics;
-    const checkerSource = opts.check ? fs.readFileSync(path.join(__dirname, 'check.js'), 'utf8') : '';
-    const inventorySource = opts.inventory ? fs.readFileSync(path.join(__dirname, 'inventory.js'), 'utf8') : '';
-    if (opts.shots || opts.frames > 0 || opts.scrollFrames > 0 || motionWanted) {
-        fs.mkdirSync(opts.out, { recursive: true });
-        console.log('Writing to ' + path.resolve(opts.out) + (opts.outGiven ? '' : ' (this page\'s own folder; --out to choose)'));
-    }
-    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-shot-'));
     const port = await freePort();
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-shot-'));
     const child = (0, node_child_process_1.spawn)(browser, [
         '--headless=new',
         `--remote-debugging-port=${port}`,
@@ -2546,12 +2664,7 @@ async function main() {
     // A browser that cannot be started at all (removed, or not a program) reports here, not as a crash.
     let spawnError = null;
     child.on('error', (e) => { spawnError = e.message; });
-    let conn = null;
-    let problems = false;
-    const pageErrors = new Set();
-    let failed = false;
-    // A hard ceiling on the whole run: whatever stops answering, the run says why and exits 2.
-    const flagCount = (opts.arrival ? 1 : 0) + (opts.transition !== null ? 1 : 0) + (opts.scenes ? 1 : 0) + opts.timelines.length;
+    const flagCount = (opts.arrival ? 1 : 0) + (opts.transition !== null ? 1 : 0) + (opts.scenes ? 1 : 0) + opts.timelines.length + opts.interrupts.length;
     const ceilingMs = RUN_BASE_MS + RUN_PER_STEP_MS * (opts.widths.length * (1 + flagCount) + opts.between.length + (opts.fallbacks ? opts.widths.length + 1 : 0) + (opts.perfScroll ? 1 : 0) + (motionWanted ? 1 : 0));
     const watchdog = setTimeout(() => {
         console.log(`Could not capture the page: the run did not finish within ${Math.round(ceilingMs / 1000)}s, its limit for these widths and flags; stopped.`);
@@ -2566,6 +2679,52 @@ async function main() {
         process.exit(2);
     }, ceilingMs);
     watchdog.unref();
+    try {
+        const address = await debuggerAddress(port, child, 20000);
+        let problems = false;
+        for (const page of pages) {
+            watchdog.refresh();
+            if (pages.length > 1)
+                console.log('\nPage: ' + page.url);
+            const conn = await Connection.open(address);
+            try {
+                problems = await capturePage(conn, page.url, { ...opts, out: page.out }, motionWanted, page.baseline) || problems;
+                if (page === pages.at(-1))
+                    await conn.send('Browser.close', {}, undefined, 5000).catch(() => undefined);
+            }
+            finally {
+                conn.close();
+            }
+        }
+        return problems ? 4 : 0;
+    }
+    catch (err) {
+        if (err instanceof TapError) {
+            console.log('Could not ' + err.verb + ': ' + err.message + '.');
+            console.log('Check the selector or label against the page, or tap something that opens it first.');
+        }
+        else {
+            const why = spawnError ? 'the browser could not be started (' + String(spawnError) + ')' : err instanceof Error ? err.message : String(err);
+            console.log('Could not capture the page: ' + why + '.');
+            console.log('Use another way to capture the page, or report the work as not rendered.');
+        }
+        return 2;
+    }
+    finally {
+        clearTimeout(watchdog);
+        await stopBrowser(child, profile);
+    }
+}
+async function capturePage(conn, url, opts, motionWanted, baseline) {
+    const checkerSource = opts.check ? fs.readFileSync(path.join(__dirname, 'check.js'), 'utf8') : '';
+    const inventorySource = opts.inventory ? fs.readFileSync(path.join(__dirname, 'inventory.js'), 'utf8') : '';
+    if (opts.shots || opts.frames > 0 || opts.scrollFrames > 0 || motionWanted) {
+        fs.mkdirSync(opts.out, { recursive: true });
+        console.log('Writing to ' + path.resolve(opts.out) + (opts.outGiven ? '' : ' (this page\'s own folder; --out to choose)'));
+    }
+    const pageErrors = new Set();
+    const reports = [];
+    let problems = false;
     // One motion flag at one width, bounded: past MOTION_STEP_MS it stops the run with one clear line.
     const bounded = async (what, work, ms = MOTION_STEP_MS) => {
         let timer;
@@ -2579,10 +2738,9 @@ async function main() {
             clearTimeout(timer);
         }
     };
+    const context = opts.pages.length ? await conn.send('Target.createBrowserContext', { disposeOnDetach: true }) : {};
     try {
-        const address = await debuggerAddress(port, child, 20000);
-        conn = await Connection.open(address);
-        const target = await conn.send('Target.createTarget', { url: 'about:blank' });
+        const target = await conn.send('Target.createTarget', { url: 'about:blank', ...context });
         const attached = await conn.send('Target.attachToTarget', { targetId: target['targetId'], flatten: true });
         const session = String(attached['sessionId']);
         await conn.send('Page.enable', {}, session);
@@ -2629,7 +2787,7 @@ async function main() {
         const waitUntilStill = async (where, extra = true) => {
             // Let web fonts and entrance animations settle before looking.
             const fonts = await live
-                .send('Runtime.evaluate', { expression: `document.fonts ? Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), ${FONTS_WAIT_MS}))]) : true`, awaitPromise: true, returnByValue: true }, session)
+                .send('Runtime.evaluate', { expression: exports.FONT_READY_EXPRESSION, awaitPromise: true, returnByValue: true }, session)
                 .catch(() => null);
             if (fonts?.['result']?.value === false)
                 console.log(`  (${where} web fonts had not loaded after ${FONTS_WAIT_MS / 1000}s; captured with what had)`);
@@ -2769,7 +2927,7 @@ async function main() {
             if (!pending.length)
                 return;
             if (!sheetSession) {
-                const t = await live.send('Target.createTarget', { url: 'about:blank' });
+                const t = await live.send('Target.createTarget', { url: 'about:blank', ...context });
                 const a = await live.send('Target.attachToTarget', { targetId: t['targetId'], flatten: true });
                 sheetSession = String(a['sessionId']);
                 await live.send('Runtime.evaluate', { expression: exports.SHEET_SCRIPT }, sheetSession);
@@ -3326,7 +3484,7 @@ async function main() {
             await conn.send('Runtime.evaluate', { expression: holdVideosExpression(), awaitPromise: true, returnByValue: true }, session).catch(() => undefined);
             let scrolled = false;
             const scrollThrough = async () => {
-                if (scrolled || !conn)
+                if (scrolled)
                     return;
                 scrolled = true;
                 await conn
@@ -3499,6 +3657,8 @@ async function main() {
                         console.log(appModeLine(value.relaxed));
                     }
                     problems = printCheck(width, value, allWidths.some((w) => w <= 330)) || problems;
+                    if (opts.audit)
+                        reports.push({ ...value, width, height, screenshot: `shot-${width}.png` });
                 }
                 else {
                     const details = evaluated['exceptionDetails'];
@@ -3536,29 +3696,29 @@ async function main() {
             else
                 console.log('\nMotion metrics: no sequences were captured; add --scenes, --arrival, --timeline, --transition, --frames or --scroll-frames.');
         }
-        await conn.send('Browser.close', {}, undefined, 5000).catch(() => undefined);
-    }
-    catch (err) {
-        failed = true;
-        if (err instanceof TapError) {
-            console.log('Could not ' + err.verb + ': ' + err.message + '.');
-            console.log('Check the selector or label against the page, or tap something that opens it first.');
+        if (opts.audit) {
+            const file = path.resolve(opts.out, 'audit.json');
+            if (baseline) {
+                for (const r of reports) {
+                    if (baseline.urls.get(r.width) !== r.url)
+                        throw new Error(`the resulting page changed at ${r.width}px; cannot pair different routes`);
+                    const before = fs.readFileSync(path.join(baseline.folder, r.screenshot));
+                    const after = fs.readFileSync(path.join(opts.out, r.screenshot));
+                    r.pair = `pair-${r.width}.png`;
+                    fs.writeFileSync(path.join(opts.out, r.pair), pairScreens(before, after));
+                    console.log(path.resolve(opts.out, r.pair) + '  (before left, after right)');
+                }
+            }
+            const audit = { capture: auditKey(url, opts), scheme: opts.scheme ?? 'light', reducedMotion: opts.reducedMotion, widths: reports, pageErrors: [...pageErrors] };
+            fs.writeFileSync(file, JSON.stringify(audit, null, 2) + '\n');
+            console.log(file);
         }
-        else {
-            const why = spawnError ? 'the browser could not be started (' + String(spawnError) + ')' : err instanceof Error ? err.message : String(err);
-            console.log('Could not capture the page: ' + why + '.');
-            console.log('Use another way to capture the page, or report the work as not rendered.');
-        }
+        return problems;
     }
     finally {
-        clearTimeout(watchdog);
-        conn?.close();
-        // Browser.close above lets the browser exit by itself; stopBrowser waits for that before removing the profile.
-        await stopBrowser(child, profile);
+        if (opts.pages.length)
+            await conn.send('Target.disposeBrowserContext', context);
     }
-    if (failed)
-        return 2;
-    return problems ? 4 : 0;
 }
 if (require.main === module) {
     main().then((code) => process.exit(code), (err) => {

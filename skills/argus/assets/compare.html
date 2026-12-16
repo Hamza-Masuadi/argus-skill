@@ -34,17 +34,18 @@
   .fallback label { color: var(--muted); }
   .fallback input { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px; width: min(100%, 640px); }
   main { padding: 20px 24px 8px; }
-  /* One row: every direction side by side; the row scrolls sideways when they do not all fit. */
-  .grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(84vw, 400px), 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px; }
-  .card { scroll-snap-align: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 20px; padding-bottom: 12px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .card.chosen { border-color: var(--chosen); box-shadow: 0 0 0 2px var(--chosen); }
-  .preview { position: relative; overflow: hidden; background: #0f1011; border-bottom: 1px solid var(--line); }
+  .preview { position: relative; flex: none; overflow: hidden; background: #0f1011; border-bottom: 1px solid var(--line); }
+  .preview[aria-busy="true"] { min-height: 120px; }
+  .preview[aria-busy="true"]::after { content: "Loading preview…"; position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); color: var(--muted); }
   .preview .screen { position: absolute; top: 0; overflow: hidden; background: #fff; }
   .preview iframe { border: 0; display: block; transform-origin: 0 0; }
-  .preview .missing { position: absolute; inset: 0; display: grid; align-content: center; gap: 8px; padding: 24px; background: #2a1f1f; color: var(--fg); }
+  .preview .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--bg); }
+  .preview .missing { position: relative; min-height: 100%; display: grid; align-content: center; gap: 8px; padding: 20px; overflow-wrap: anywhere; background: #2a1f1f; color: var(--fg); }
   .preview .missing p { margin: 0; max-width: 60ch; }
-  .body { padding: 16px 18px 18px; display: grid; gap: 10px; }
+  .body { padding: 16px 18px 18px; display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
   .tagrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 24px; }
   .letter { font-weight: 650; color: var(--muted); }
   .tag { font-size: 13px; line-height: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--fg); }
@@ -56,9 +57,10 @@
   .chip { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); flex: none; }
   .meta { margin: 0; color: var(--muted); }
   .meta strong { color: var(--fg); font-weight: 600; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding-top: 4px; margin-top: auto; }
   .choose { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
   .card.chosen .choose { background: var(--chosen); border-color: var(--chosen); color: #0d1f15; }
+  .card.chosen .choose:disabled { opacity: 1; }
   .mix { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; min-height: 40px; }
   .mix input { width: 18px; height: 18px; accent-color: var(--fg); }
   .notice { max-width: 720px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); }
@@ -66,6 +68,11 @@
   footer { padding: 8px 24px 32px; color: var(--muted); }
   code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    header, main, footer { padding-inline: 16px; }
+    .controls { margin-left: 0; }
+    button, .seg button, .mix { min-height: 44px; }
+  }
   @media (prefers-reduced-motion: no-preference) { button, .card { transition: background-color .12s, border-color .12s, box-shadow .12s; } }
 </style>
 </head>
@@ -82,7 +89,7 @@
       <button type="button" id="copyMix" disabled>Copy mix</button>
     </div>
   </div>
-  <p class="help">Each card is a rough of one direction: its first screen, or for a tool or app its main working screen. Press "Choose this" on the one you want, or tick "Mix" on two cards to combine them.</p>
+  <p class="help"></p>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <div class="fallback" id="fallback">
     <label for="fallbackText">Copy this and paste it in the chat:</label>
@@ -123,8 +130,18 @@
   const fallback = document.getElementById("fallback");
   const fallbackText = document.getElementById("fallbackText");
   const copyMix = document.getElementById("copyMix");
+  const connected = !!document.querySelector('meta[name="argus-chooser"][content="connected"]');
+  const chooseText = connected ? "Choose this" : "Copy choice";
+  let locked = false;
   let view = location.hash === "#phone" ? "phone" : "desktop";
   let items = [];
+  function describeChoice(app) {
+    const what = app ? "its main screen." : "its first screen, or for a tool or app its main working screen.";
+    document.querySelector("header .help").textContent = "Each card is a rough of one direction: " + what +
+      (connected ? ' “Choose this” sends your pick to the waiting agent. To combine two, tick Mix on both and send the mix.'
+        : " Copy your choice or mix, then paste it in chat. This page is not connected to an agent.");
+  }
+  describeChoice(false);
 
   // A folder address opened from a file (or a plain static server) shows a directory listing, not the
   // rough: a path ending in "/" or with no file extension is tried as its index.html (and "a" as a.html).
@@ -152,11 +169,11 @@
         document.head.appendChild(s);
       });
     }
-    return fetch(url, { cache: "no-store" }).then(function (res) {
+    return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) }).then(function (res) {
       if (!res.ok) return false;
       return res.text().then(function (t) {
         const m = /<title[^>]*>([^<]*)<\/title>/i.exec(t);
-        return !(m && LISTING.test(m[1]));
+        return !!t.trim() && !(m && LISTING.test(m[1])) && !t.includes('id="copyMix"');
       });
     }).catch(function () { return false; });
   }
@@ -165,14 +182,24 @@
       return found.then(function (hit) { return hit || exists(url).then(function (ok) { return ok ? url : null; }); });
     }, Promise.resolve(null));
   }
-  function missing(box, tried) {
+  function missing(box, tried, retry) {
+    box.setAttribute("aria-busy", "false");
     const screen = box.querySelector(".screen");
     if (screen) screen.hidden = true;
     if (box.querySelector(".missing")) return;
     const note = el("div", "missing");
-    note.setAttribute("role", "note");
-    note.appendChild(el("p", null, "This rough could not be loaded. Tried: " + tried.join(", ") + " (relative to this page)."));
-    note.appendChild(el("p", null, "Write the rough's .html file in the directions list, for example \"a.html\", with the file beside this page in .argus/roughs/."));
+    const message = el("p", null, "This rough could not be loaded. Tried: " + tried.join(", "));
+    message.setAttribute("role", "alert");
+    note.appendChild(message);
+    const again = el("button", null, "Retry preview");
+    again.type = "button";
+    again.addEventListener("click", function () {
+      note.remove();
+      if (screen) screen.hidden = false;
+      retry();
+    });
+    note.appendChild(again);
+    box.style.height = "auto";
     box.appendChild(note);
   }
 
@@ -192,6 +219,7 @@
       return {
         file: file,
         image: image,
+        previews: d.previews || {},
         remembered: typeof d.remembered === "string" ? d.remembered : "",
         name: typeof d.name === "string" && d.name.trim() ? d.name.trim() : file,
         idea: typeof d.idea === "string" ? d.idea : "",
@@ -224,8 +252,7 @@
       view = "phone";
       document.querySelectorAll("button[data-view]").forEach(function (o) { o.setAttribute("aria-pressed", String(o.dataset.view === view)); });
     }
-    const help = document.querySelector("header .help");
-    if (help) help.textContent = "Each card is a rough of one direction: its main screen. Press \"Choose this\" on the one you want, or tick \"Mix\" on two cards to combine them.";
+    describeChoice(true);
   }
   function fromAddress() {
     return decodeURIComponent(location.search.slice(1)).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -287,7 +314,8 @@
   function fit(card) {
     const box = card.querySelector(".preview");
     const screen = box.querySelector(".screen");
-    if (!screen) return; // a sketch: a picture at its own shape
+    if (!screen || screen.hidden) return;
+    screen.querySelectorAll(".still").forEach(function (img) { img.hidden = img.dataset.view !== view; });
     const frame = screen.querySelector("iframe");
     const v = VIEWS[view];
     const avail = box.clientWidth;
@@ -312,9 +340,41 @@
   function mixed() { return Array.from(grid.querySelectorAll(".mix input:checked")).map(function (c) { return Number(c.dataset.i); }); }
   function updateMix() {
     const picked = mixed();
-    copyMix.disabled = picked.length !== 2;
-    grid.querySelectorAll(".mix input").forEach(function (c) { c.disabled = picked.length >= 2 && !c.checked; });
-    copyMix.textContent = picked.length === 2 ? "Copy mix of " + letter(picked[0]) + " and " + letter(picked[1]) : "Copy mix";
+    copyMix.disabled = locked || picked.length !== 2;
+    grid.querySelectorAll(".card").forEach(function (card) {
+      const tick = card.querySelector(".mix input");
+      const unavailable = locked || card.dataset.ready !== "true";
+      tick.disabled = unavailable || (picked.length >= 2 && !tick.checked);
+      card.querySelectorAll(".actions button").forEach(function (button) { button.disabled = unavailable; });
+    });
+    copyMix.textContent = (connected ? "Send mix" : "Copy mix") + (picked.length === 2 ? " of " + letter(picked[0]) + " and " + letter(picked[1]) : "");
+  }
+
+  async function submit(picks) {
+    if (locked) return;
+    const pick = picks.map(letter).join("+");
+    const sentence = "Argus choice: " + pick;
+    if (!connected) return copy(sentence, "Copied. Paste it in chat to continue.");
+    locked = true;
+    fallback.classList.remove("show");
+    updateMix();
+    statusLine.textContent = "Sending " + pick + "…";
+    try {
+      const response = await fetch("pick/" + pick, { method: "POST", signal: AbortSignal.timeout(5000) });
+      if (!response.ok || await response.text() !== pick) throw new Error();
+      picks.forEach(function (i) {
+        const card = grid.children[i];
+        card.classList.add("chosen");
+        const button = card.querySelector(".choose");
+        button.setAttribute("aria-pressed", "true");
+        button.textContent = "Sent";
+      });
+      statusLine.textContent = "Sent " + (picks.length === 1 ? label(picks[0]) : "mix " + pick) + " to the waiting agent. Return to chat.";
+    } catch {
+      locked = false;
+      updateMix();
+      say("Could not confirm delivery. Retry or paste the selection in chat.", sentence, false);
+    }
   }
 
   function render() {
@@ -381,23 +441,11 @@
       }
 
       const actions = el("div", "actions");
-      const choose = el("button", "choose", "Choose this");
+      const choose = el("button", "choose", chooseText);
       choose.type = "button";
       choose.setAttribute("aria-pressed", "false");
       choose.setAttribute("aria-describedby", "name-" + i);
-      choose.addEventListener("click", function () {
-        grid.querySelectorAll(".card").forEach(function (c) {
-          c.classList.remove("chosen");
-          const b = c.querySelector(".choose");
-          b.setAttribute("aria-pressed", "false");
-          b.textContent = "Choose this";
-        });
-        card.classList.add("chosen");
-        choose.setAttribute("aria-pressed", "true");
-        choose.textContent = "Chosen";
-        const sentence = "Build direction " + letter(i) + (d.name !== d.file ? ', "' + d.name + '".' : " (" + d.file + ").");
-        copy(sentence, "Copied. Paste it in the chat, or just say the name.");
-      });
+      choose.addEventListener("click", function () { submit([i]); });
       actions.appendChild(choose);
       const mix = el("label", "mix");
       const tick = document.createElement("input");
@@ -414,30 +462,81 @@
       grid.appendChild(card);
       fit(card);
       if (observer) observer.observe(box);
+      function loading() {
+        card.dataset.ready = "false";
+        box.setAttribute("aria-busy", "true");
+        tick.checked = false;
+        updateMix();
+      }
+      function ready() {
+        box.setAttribute("aria-busy", "false");
+        card.dataset.ready = "true";
+        updateMix();
+      }
       if (d.image) {
-        // A sketch: the picture fills the preview at its own shape; nothing is framed.
         const img = new Image();
         img.alt = "Sketch of direction " + letter(i) + ": " + d.name;
         img.style.cssText = "display:block;width:100%;height:auto";
-        img.addEventListener("error", function () { missing(box, [d.image]); });
-        img.src = d.image;
-        open.href = d.image;
+        function loadSketch() {
+          loading();
+          img.src = d.image;
+        }
+        img.onload = ready;
+        img.onerror = function () { missing(box, [d.image], loadSketch); };
         if (observer) observer.unobserve(box);
         box.innerHTML = "";
         box.style.height = "auto";
         box.appendChild(img);
+        loadSketch();
         return;
       }
-      firstThatLoads(tried).then(function (url) {
-        if (!url) return missing(box, tried);
-        open.href = url;
-        frame.addEventListener("load", function () {
-          // Served from one origin the loaded document can be read: a folder listing is never shown as a rough.
+      if (connected) frame.setAttribute("sandbox", "allow-scripts");
+      async function loadFrame() {
+        loading();
+        fit(card);
+        let url = await firstThatLoads(tried);
+        if (!url && location.protocol !== "file:") {
+          await new Promise(function (resolve) { setTimeout(resolve, 400); });
+          url = await firstThatLoads(tried);
+        }
+        function failed() {
+          frame.onload = null;
+          missing(box, tried, loadFrame);
+        }
+        if (!url) return failed();
+        const timer = setTimeout(failed, 12000);
+        frame.onload = function () {
+          clearTimeout(timer);
           let doc = null;
           try { doc = frame.contentDocument; } catch (e) { doc = null; }
-          if (doc && LISTING.test(doc.title || "")) missing(box, [url]);
-        });
+          if (doc && LISTING.test(doc.title || "")) return failed();
+          ready();
+        };
         frame.src = url;
+      }
+      if (!d.previews.desktop || !d.previews.phone) return loadFrame();
+      loading();
+      const live = el("button", null, "Live preview");
+      live.type = "button";
+      live.setAttribute("aria-describedby", "name-" + i);
+      actions.appendChild(live);
+      function showLive() {
+        if (!live.isConnected) return;
+        live.remove();
+        screen.querySelectorAll(".still").forEach(function (img) { img.remove(); });
+        loadFrame();
+      }
+      live.addEventListener("click", showLive);
+      let loaded = 0;
+      ["desktop", "phone"].forEach(function (mode) {
+        const img = el("img", "still");
+        img.dataset.view = mode;
+        img.hidden = mode !== view;
+        img.alt = frame.title + " (" + mode + ")";
+        img.onload = function () { if (live.isConnected && ++loaded === 2) ready(); };
+        img.onerror = showLive;
+        screen.appendChild(img);
+        img.src = d.previews[mode];
       });
     });
     updateMix();
@@ -445,9 +544,7 @@
 
   copyMix.addEventListener("click", function () {
     const p = mixed();
-    if (p.length !== 2) return;
-    const sentence = "Mix " + letter(p[0]) + " and " + letter(p[1]) + ": take ... from " + label(p[0]) + " and ... from " + label(p[1]) + ".";
-    copy(sentence, "Copied. Paste it in the chat and say what to take from each.");
+    if (p.length === 2) submit(p);
   });
 
   document.querySelectorAll("button[data-view]").forEach(function (b) {

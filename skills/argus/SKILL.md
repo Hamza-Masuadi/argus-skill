@@ -1,57 +1,58 @@
 ---
 name: argus
-description: "Design, build, restyle, polish or review websites and app screens in any framework: landing pages, dashboards, tools, app screens, components, forms, a design system. Use for any request that makes or changes something people look at, even when the skill is not named, such as 'build a page for my bakery', 'add a settings screen', 'make this look better', 'it looks generic' or 'design the onboarding', and for new UI in a project that already has a look. Not for backend-only work, standalone charts or slides."
+description: "Design, build, restyle or visually audit websites and app screens in any framework. Use for new UI, small changes, 'it looks generic', 'remove the AI look', 'review my site', or 'find visual problems, fix them and show before and after'. Reviews are read-only unless asked to fix. Not for backend-only work, standalone charts or slides."
 ---
 
 # Argus
 
-**First: if `.argus/run.md` exists in the project, read it before anything else**, and again after any context compaction or when resuming.
+**First: read `.argus/run.md` if present**, also when resuming. Resume only the same job. The latest user request wins.
 
 You know the rules of design. Four other things go wrong; this skill answers each:
 
 1. **You cannot see what you make.** So build, look, fix, and look again.
 2. **Your first idea is everyone's first idea.** So take input from outside, deal the visual choices from data, and carry one idea through one or two moments made for this subject.
-3. **You judge better than you generate.** So for new work, make rough alternatives of different kinds and let the owner choose by looking.
-4. **You drift to generic, or overdo a style.** So the aim is never a look: it is a page that looks good, fits this business and its visitors, and makes a stranger understand and act. Today's generic look is as likely to be a pale, airy, serif-headed page as a purple gradient (`faults.md`).
+3. **You judge better than you generate.** In Studio, let the owner choose between genuinely different roughs by looking.
+4. **You decorate by habit.** Start with one voice per heading, plain labels and buttons named for their outcome. No stray italic word, glowing or pulsing dot, sparkle, ornamental arrow, badge above the headline or fade on every scroll. On edits, remove such defaults in scope. Keep what conveys meaning (Next, external link, labelled live status, book title) or follows the user's references. Check the rendered result, not just the code (`faults.md`, "The subtraction pass").
 
 ## 1. Look at what exists
 
-State in one line each: the **platform** (web or mobile; read the project, never assume); the **surface** (Persuade: marketing, landing, shop; Operate: dashboard, tool, app screen; Read: docs, articles); the **existing system** (`DESIGN.md`, tokens, components, finished screens); and **what the user supplied**. Work in the project's own framework, components and build; a single static HTML file only without a project.
+Identify the **platform** (web or native), **surface** (Persuade: marketing, shop; Operate: dashboard, tool, app; Read: docs, articles), **existing system** (`DESIGN.md`, tokens, components, screens) and supplied material. Use the project's framework, components and build; a single static HTML file only without a project.
 
 ## 2. Take the one route that fits
 
-Use the first matching row; files are in `references/`.
+Route by intent first. **Review, audit or critique** → `audit.md`. Report only unless the user explicitly asks for changes. **Audit and fix, clean this up or remove the AI look** → `audit.md` repair route. Capture before edits, repair within the existing system (`extend.md`, `faults.md`) and show matching before and after images. No interview or directions on either route.
 
-| The task | Do | Open first | Then |
-|---|---|---|---|
-| A tweak: one component, a spacing or colour fix | Make the change and look at it. No questions, one-line report | Nothing | The part of `craft.md` it touches |
-| A named command (`polish`, `audit`, `typeset`, `colorize`, `animate`, `simplify`, `variants`) | Follow the command | `commands.md` | What it names |
-| "Review this" or "critique this" | Report, change nothing | `review.md` | `verify.md` to capture |
-| "Make this look better", "it looks generic", on something that exists | Judge first: rework, repair, or leave it (`review.md`, "Which job") | `review.md` | `extend.md`; `commands.md`, polish |
-| New screen or component in a project that has a look | Extend. No directions, no questions | `extend.md`; `product.md` if Operate; `app.md` if native | `craft.md` while building |
-| New mobile app with nothing to match | Ask, show directions, build | `ask.md` | `app.md`: its core, then only the look-up sections the job needs |
-| New Operate surface with nothing to match | Ask, show directions, build | `ask.md` | `product.md`: its core, then only the look-up sections the screen has |
-| New Persuade or Read surface with nothing to match | Ask, then the stages | `ask.md` | One card at a time: `brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md` |
-| A redesign the user asked for | New work, keeping content and behaviour | As new work, plus `extend.md` section 1 | As that row |
+For builds, choose effort automatically. An explicit effort wins. It sets the work budget, **not** how bold the design is or how much moves. This budget governs every reference.
 
-Every page gets the motion level the owner chose (`showpiece.md`): **still** (only controls answer), **moment** (the default: an arrival, reveals as sections enter, controls that respond, one choreographed moment) or **showpiece**. Quiet means less, not nothing. After the fix rounds every page gets the finishing pass (`finish.md`).
+- **Quick** — a local change to one component, spacing, colour or copy. No questions, deal, roughs, run file, reviewer or full-site pass. Change it, capture and check the affected state at the relevant width(s), inspect it, report in one line. Stop here.
+- **Standard** — default for a new page, screen, ordinary site or repair. Recommend **one** direction and build it directly. No roughs or picker. One review round; recheck only changed or unresolved areas.
+- **Studio** — requested exploration, multiple directions, `variants` or explicit Studio. Three distinct roughs unless a count is specified. Choosing a direction only selects it. For variants alone, record the selection and stop. Only a build request continues to implementation, independent review and comprehensive verification. A site for a studio is not a request for Studio mode.
 
-Changing a product's identity needs an explicit ask; "make it pop" means better work inside the current look. A look the user already decided (named, a reference to follow, brand assets) skips the dealing (`directions.md`, "The direction").
+Open only the matching guide in `references/`:
+
+- Named command: `commands.md`. "Make this better" or "less AI": use the repair route above. Change identity only on explicit redesign; preserve behaviour.
+- Existing system or supplied look: match it (`extend.md`), skip dealing and picking unless alternatives were requested.
+- Native or mobile prototype: `app.md`. Operate: `product.md`. Use their working-screen guidance, not a marketing hero.
+- New Persuade or Read: `brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`, one stage at a time.
+
+Motion is independent: **still** by default (controls respond), **moment** for a meaningful interaction, **showpiece** for a requested immersive experience (`showpiece.md`). A split or a full-screen photograph is a choice, not a requirement.
 
 ## 3. Say what it will cost
 
 For any job bigger than a tweak, say what you will do and roughly how long.
 
-## 4. Ask, then wait
+## 4. Ask only for missing decisions
 
-**If a person can answer, always send the one question message before designing, and wait** (`ask.md`). Any interactive session counts, unless the request says otherwise or the harness has no way to ask; use its question tool when there is one. A detailed brief is not permission to skip the owner. **Skip the questions and the owner's pick only when the request says so in words** ("don't ask", "no questions", "just build", "decide yourself") **or the run is unattended**: then each question takes its recommended answer, listed as "assumed". A benchmark, a complete brief or a big build is no reason.
+Standard asks only for a blocking decision. Studio can ask once about open taste and constraints (`ask.md`). Never repeat supplied answers. When unattended or told "just build", "decide yourself" or "don't ask", skip all waits, make and report assumptions; pick the best if exploring.
 
-## 5. The loop, for every route that builds
+## 5. The loop
 
-1. **Directions** (new work): three rough first screens of different kinds, each given one look-and-fix pass, shown on the choosing page; **stop until the owner picks** (`directions.md`).
-2. **Build the first screen alone**, look at it and fix it to its bar (`first-screen.md`); then the rest (`build.md`).
-3. **Look-and-fix rounds, up to three.** Each round: capture at 1440 and 390 (plus 768, 820 and 1024, first screen only), run the checker, `--interrupt` each control that opens or switches, use it by hand with worst-case data, a fresh review (`verify.md`, `review.md`), then fix everything as one list. **Stop when a round is not better than the one before, and keep the best version, not the latest.**
-4. **The finishing pass** (`finish.md`), then **a final look**: every default width (320, 390, 768, 820, 1024, 1440, 1920) and the checker, looked at; not a round.
+Work headlessly. **Never launch a visible browser or open tabs unless requested.** Share a link, not a window. Batch pages with `--page`, widths and checks in one `shot.js` command per compatible state. Reuse the captures for review; never start a second browser to inspect the same thing.
+
+1. **Direction**: Standard uses the system or `deal.js directions`. For Studio alternatives use `--effort studio`; batch the finished roughs. For an interactive pick run `choose.js` as a background task and read the result (`directions.md`). Skip the chooser for a single direction or when deciding yourself.
+2. **Build only if requested**: compose the main screen first. In Studio inspect it before proceeding. In Standard judge it with the rest in one pass.
+3. **Review** (`verify.md`). For web, capture with `--audit --thumb` (390 and 1440). Inspect the images, use the main flow, check the floor and remove unearned decoration. In Studio add `--between`, edge cases and a fresh reviewer (`review.md`). Batch fixes. Review again only for a concrete issue or changed layout; stop at three rounds or no improvement. Keep the best round.
+4. **Finish** (`finish.md`): recheck fixes at affected widths. Studio checks all seven widths (320, 390, 768, 820, 1024, 1440, 1920). Reuse unchanged evidence. Do not count a fix as verified until seen.
 
 If nothing renders, say so, run `lint.js`, and never call it verified.
 
@@ -59,7 +60,7 @@ If nothing renders, say so, run `lint.js`, and never call it verified.
 
 Read what the route names and nothing else: a guide for another kind of job (the hero cards for a dashboard, the table rules for a landing page) costs attention, adds nothing.
 
-- **A new Persuade or Read page** reads **about 10,500 words whole** across the job, never at once: this file, `ask.md`, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `compose.md`, `convert.md` and `finish.md`; a showpiece adds `showpiece.md`.
+- **A new Persuade or Read page** reads **at most 11,000 words whole** across the job, never at once: this file, `ask.md` if needed, each stage card when its stage starts (`brief.md`, `ideas.md`, `directions.md`, `first-screen.md`, `build.md`), `compose.md`, `convert.md` and `finish.md`; a showpiece adds `showpiece.md`.
 - **A new Operate surface** reads this file, `ask.md` and the core of `product.md`, **about 3,500 words**, then the look-up sections for what the screen has (charts, tables, settings).
 - **A new mobile app** reads this file, `ask.md` and the core of `app.md`, **about 4,000 words**, then the look-up sections the job needs (a prototype, native work, pictures).
 - **Extending** reads this file and `extend.md`, **about 3,000 words**.
@@ -68,13 +69,14 @@ Other references are opened only at the section a card names; on a new page thos
 
 ## 7. The run file and the memory
 
-**`.argus/run.md`** (in the user's project) is this job's working state, for any route longer than a few steps: written at the start, rewritten after every stage, read first on resuming. A resumed run with `Asked:` or `Picked by:` at waiting asks again and stops. Keep it under about 90 lines, short enough to re-read after compaction:
+**`.argus/run.md`** is working state for longer builds. Update after each stage. When resuming a waiting run, check for the user's answer and the existing chooser task's result before asking again. Never start two pickers. Keep it under about 90 lines:
 
 ```markdown
 # Argus run
 Stage: 3 directions (done: brief, ideas)   Next: the one next step
-Asked:     waiting | answered | skipped: owner said "<their words>" | skipped: unattended
-Picked by: waiting | owner (A, B, C or a mix) | builder: owner said "<their words>" | builder: unattended
+Effort:    Standard | Studio
+Asked:     waiting | answered | skipped: <reason>
+Picked by: waiting (task id) | owner (letter or mix) | builder: <reason> | existing system
 ## Brief       ten lines at most (brief.md)
 ## Taste       admires; wrong for them; how the business behaves (binds every direction)
 ## Kit         items; tone: calm | lively | bold; pictures: the one-line decision; generation: yes, no, or no tool
@@ -106,7 +108,7 @@ These are the floor: wrong in any style, never waived. Everything else in this s
 
 ```
 Found:     platform, surface, existing system, what the user supplied
-Mode:      directions shown; questions asked or skipped (and the owner's words); who picked
+Mode:      effort, directions shown, who picked
 Direction: one sentence (new work), or what was reused and added (extending)
 Looked:    what was rendered, at which widths, what was used by hand, the review's verdict
 Fixed:     what the loop caught; which round's version was kept
@@ -120,4 +122,4 @@ A tweak: one line.
 
 ## Files
 
-Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`); run scripts by full path: `node "<skill>/scripts/shot.js" <url>`. `references/` holds the cards; `assets/data/` the libraries `deal.js` reads; `assets/motion-tokens.css` the timing names; `assets/showpiece/` the showpiece starters; `assets/compare.html` the choosing page; `scripts/` `deal.js`, `photos.js`, `shot.js` (with `check.js` and `inventory.js` behind its `--check` and `--inventory`), `lint.js`, `rules.js` and `video.js`.
+Paths are relative to this file's folder (`<skill>`; in Claude Code, `${CLAUDE_SKILL_DIR}`). From the project root run scripts by full path: `node "<skill>/scripts/shot.js" <url> --audit`. `references/` holds the cards; `assets/data/` the dealer's libraries; `assets/showpiece/` the starters; `assets/compare.html` the picker served by `choose.js`. `shot.js` runs `check.js` and `inventory.js` in the page.

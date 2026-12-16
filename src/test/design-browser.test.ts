@@ -173,6 +173,7 @@ test('hero-split: words as a column beside or over a picture report at P3; words
   const fires = (hero: string, yes: boolean): void => withPage(page(hero), (file) => {
     const out = run(file, '--check', '--no-shots', '--widths', '1440');
     assert.equal(lines(out, 'hero-split').length, yes ? 1 : 0, out);
+    if (yes) assert.match(lines(out, 'hero-split')[0]!, /Keep the split if/);
   });
   // Two columns: words left, picture right.
   fires(`<div class="hero" style="display:grid;grid-template-columns:1fr 1fr"><div style="padding:120px 64px">${words}</div><img src="app-banner.png" alt="The suite" style="width:100%;height:820px"></div>`, true);

@@ -2,7 +2,7 @@
 
 **If `.argus/run.md` exists, read it first**, and again after any compaction.
 
-For every page, business or showpiece, after the fix rounds and before the final look. Work in order; nothing cosmetic until the first four hold. Items marked **(checker)** have prompts in `shot.js --check`, named below; everything else needs a look at a capture (say what you saw, not what you meant). A finish, not a style: add no meta labels, clocks or coordinates because an award site had them.
+Use the round's captures for the work in scope. In Standard finish within the review; in Studio work through the whole list. Skip motion checks for effects that aren't there. Items marked **(checker)** have prompts in `shot.js --check`; say what you saw, not what you meant. Remove defaults using `faults.md`, "The subtraction pass".
 
 1. **Nothing left over (checker).** No lorem, TODO, `[placeholder]`, `example.com`, sample names, alt text like "image", or `#` links on real-looking things.
    - `placeholder-text`, `leftover-text`, `stock-names`, `dead-link`, `img-alt`.

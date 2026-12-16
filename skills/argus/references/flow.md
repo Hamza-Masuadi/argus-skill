@@ -25,7 +25,7 @@ A ground shift (`effects.md`) eases the ground from chapter to chapter.
 - quote set large
 - working device (the product or the kit object, live)
 - table, index or price board, rows split by rules
-- text beside a photograph (below the first screen, and not section after section)
+- text beside a photograph, where each explains the other
 - sticky side with a scrolling list, where each step changes what is pinned (only when the owner asked for one, or a showpiece: `motion.md`, M10)
 
 Each is one option, chosen for the content's shape (`ideas.md`, "The habit check"); none is the safe default. "Heading left, paragraph right" is used at most once on a page; a run of consistent ruled sections is fine when chosen.
@@ -56,10 +56,10 @@ Run it on fresh full-page captures (`verify.md`) before the reviewer sees the pa
 2. Does any screen look like the one before it?
 3. Is any half-screen empty, or does anything collide or cover text?
 4. Is every picture sharp at the size shown?
-5. Does each control answer the pointer (from the `--hover` captures)?
+5. Do controls respond clearly, including to the keyboard?
 6. Does the last screen feel like an ending, returning to the opening, with the action?
 7. Does each screen hold one thing, with a frame that does not compete (`composure.md`)?
 
 Each weak answer joins the round's list, with its fix named from this file or `motion.md`.
 
-**After each fix round, look again** at fresh `--scroll-frames` captures at 1440 and 390: fixes move things, and blank stretches survive them. The checker's `blank-band`, `repeated-layout` and `lopsided-section` prompts point at likely places; settle each by looking, and keep a deliberate one with its reason in the report.
+**Recheck changed areas** in the next capture. Add `--scroll-frames` when a pinned or scrolling interaction cannot be judged from the full page. The checker's `blank-band`, `repeated-layout` and `lopsided-section` prompts point at likely places; settle each by looking.

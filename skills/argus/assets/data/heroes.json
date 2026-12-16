@@ -1,9 +1,9 @@
 {
-  "about": "Argus hero compositions, from research/heroes.md. reach: stock = makeable with stock photographs; cutout = needs a cut-out (photos.js cutout, or stock shot on a plain ground); commission = needs 3D, an illustrator or a shoot an agent cannot make (stock video is within reach: photos.js video); out = out of scope for a business page. modes: which --picture modes it fits: photographs; video (a muted loop opens the page; dealt only with --picture video, --needs video, or a trade where being there is the offer); product (the product's own interface stands in for any picture the hero needs); type (picture-free heroes only). family groups compositions so dealt directions differ. kinds: which direction kinds it suits (minimal, picture-led, expressive); deal.js deals each direction a hero of its kind. structure: the shape of the first screen (side-by-side, full-bleed, type-first, stacked, centred-object, list-board, collage, tool, drawn-scene); the three dealt directions get three different structures, and recently built structures are leaned away from. loud: a composition that draws attention to itself; never dealt with --tone calm. avoid: kinds of business it fails for; never dealt to them. prices: the first screen leads with a price list, an offer table or a figure; at most one direction in a set is dealt one (a hero or a concept that leads that way). arrival: what the hero does when no motion set is dealt; a dealt Motion arrival replaces it, and no arrival ever delays, fades in or moves the action or a form, or uses a loader. A hero that needs illustration (drawn or generated artwork) is dealt only with --picture artwork or --needs illustration.",
+  "about": "Argus hero compositions, from research/heroes.md. reach: stock = makeable with stock photographs; cutout = needs a cut-out (photos.js cutout, or stock shot on a plain ground); commission = needs 3D, an illustrator or a shoot an agent cannot make; out = out of scope for a business page. modes: photographs; video (a muted loop requested by the owner, or a fit for a place when motion is requested); product (the product's own interface stands in for pictures); type (picture-free heroes only). family and structure group compositions so directions differ. kinds: minimal, picture-led, expressive. loud: never dealt with --tone calm. avoid: trades the hero fails for. prices: the first screen leads with a price list, an offer table or a figure; at most one direction in a set leads this way. moves: movement is essential, so never dealt on a still page. arrival: the first frame; an optional Motion arrival must keep the action and any form visible and usable throughout. Artwork needs --picture artwork or --needs illustration.",
   "rules": {
-    "groups": "About five groups on the first screen: the header, the headline with its subhead, the action with one reassurance line, one proof line when the owner gave proof, and the picture. A form, or the one card holding it, counts as one. The checker counts each text block more than 14px from the next as its own group, so five measure up to seven; hero-crowded prompts above seven. A whole-screen picture or artwork opening holds less: the name, three or four links, one action, the headline and at most one short line; the rest goes in the first section below.",
+    "groups": "About five groups on the first screen: the header, the headline with its subhead, the action with one reassurance line, one proof line when the owner gave proof, and a picture if useful. A form, or the one card holding it, counts as one. The checker counts each text block more than 14px from the next as its own group, so five measure up to seven; hero-crowded prompts above seven.",
     "clear": "Nothing covers, cuts across or collides with a form, a price, the action or running text; a moving band never passes over or behind them.",
-    "faces": "Never set a headline over a face or over a busy or blurred part of a picture. Words go directly on the picture's calm area, or on a picture graded evenly darker or lighter so they read; a solid bar, panel or card laid over or under the picture to hold the words is the weaker answer, kept for when the picture has no calm area and cannot be graded.",
+    "faces": "Keep words clear of faces and busy areas. Put them on the picture only where contrast holds at every width; otherwise give them their own space.",
     "sharp": "Every photograph is sharp, well lit and its subject clear at the size shown; otherwise choose another or go without one.",
     "action": "The action is visible and works at 390 and at 1440."
   },
@@ -20,10 +20,10 @@
       ],
       "reach": "stock",
       "layout": "One headline at 12-20vw fills 90-100% of the width in one to three lines, leading .85, running to the edges but every word readable; a small fact sits bottom right and the action bottom left; no picture, or one small picture tucked into a counter of the type.",
-      "arrival": "If no motion set is dealt: lines rise out of overflow-hidden masks one after another, 80ms apart.",
-      "pointer": "Weight or width of the letters nearest the pointer swells a little (variable axis), no follower.",
-      "firstScroll": "The headline slides up past the fold at a different rate from the body, revealing the first section under it.",
-      "build": "h1{font-size:clamp(4rem,14vw,16rem);line-height:.85;letter-spacing:-.045em} .line{display:block;overflow:hidden}",
+      "arrival": "Show the complete headline and action at once.",
+      "pointer": "None on the headline.",
+      "firstScroll": "The first section follows the headline in normal flow.",
+      "build": "h1{font-size:clamp(4rem,14vw,16rem);line-height:.85;letter-spacing:-.045em}",
       "needs": [
         "type-only"
       ],
@@ -53,9 +53,9 @@
       ],
       "reach": "cutout",
       "layout": "A cut-out subject at 90-100% of the viewport height stands on a ground sampled from the photo; the headline at 10-14vw runs behind the subject and one line or the subject's edge passes in front of it, so the type is both behind and in front; the subject is cropped at the bottom edge. Every word of the headline still reads where the subject crosses it.",
-      "arrival": "If no motion set is dealt: the subject rises 4% while the headline letters settle from a wider tracking.",
-      "pointer": "Two-layer parallax: subject and type move a few pixels in opposite directions with the pointer.",
-      "firstScroll": "The subject scales down slightly and the type slides on, separating the layers.",
+      "arrival": "Reserve the subject's space so the headline reads while the picture loads.",
+      "pointer": "None on the cut-out.",
+      "firstScroll": "The subject and headline scroll together.",
       "build": "Three stacked layers in one grid cell: ground, h1 (z 1), cut-out PNG (z 2), with a duplicate h1 line clipped to sit in front.",
       "needs": [
         "cut-out"
@@ -83,10 +83,10 @@
         "photographs"
       ],
       "reach": "stock",
-      "layout": "A single word or short name at 20-30vw fills the width; a photograph or slow video shows only through the letters on a flat ground; one small line of plain text and the action sit below in corners.",
-      "arrival": "If no motion set is dealt: the picture inside the letters drifts from scale 1.15 to 1.",
-      "pointer": "The picture inside the letters pans a little against the pointer.",
-      "firstScroll": "The mask grows until the letters open into the full-bleed picture.",
+      "layout": "A single word or short name at 20-30vw fills the width; a photograph shows only through the letters on a flat ground; one small line of plain text and the action sit below in corners.",
+      "arrival": "Use a legible solid text colour until the picture is ready.",
+      "pointer": "None on the letters.",
+      "firstScroll": "The next section can show the uncropped picture.",
       "build": "h1{background:url(photo.jpg) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent} or an SVG <mask> with <text>.",
       "needs": [
         "full-bleed-photo",
@@ -116,9 +116,9 @@
       ],
       "reach": "cutout",
       "layout": "The product, cut out, stands at 50-70% of the viewport height on a flat ground taken from its label; the name at 10vw+ runs behind or under it; price and the action sit in opposite corners.",
-      "arrival": "If no motion set is dealt: the ground colour is there at once and the product settles into place, no overshoot.",
-      "pointer": "The product tilts a few degrees toward the pointer (perspective transform).",
-      "firstScroll": "The product travels down with the page into the first section, shrinking.",
+      "arrival": "Show the colour field and product name immediately.",
+      "pointer": "None on the cut-out.",
+      "firstScroll": "The first section follows the product.",
       "build": "img{filter:drop-shadow(0 30px 30px oklch(30% .05 H / .25))} on a section with background:var(--label-colour).",
       "needs": [
         "cut-out"
@@ -164,9 +164,9 @@
       ],
       "reach": "stock",
       "layout": "A photograph fills 100% of the viewport, cropped hard; type is small (12-16px) and sits in the four corners: name top left, menu top right, a caption with place and number bottom left, price or date bottom right; nothing in the centre. The name and one line saying what this is stay readable at a glance.",
-      "arrival": "If no motion set is dealt: the photo scales from 1.05 to 1 over 1.6s while the corner type fades in; the action is there from the first frame.",
-      "pointer": "Corner captions update with the part of the picture the pointer is over.",
-      "firstScroll": "The photo stays and the next section slides up over it.",
+      "arrival": "The captions and action read even before the photograph loads.",
+      "pointer": "Clear hover and focus states on links.",
+      "firstScroll": "The next section follows the photograph.",
       "build": ".hero{height:100svh} img{object-fit:cover;width:100%;height:100%} corners as grid areas of a 3x3 grid over the image.",
       "needs": [
         "full-bleed-photo"
@@ -198,7 +198,7 @@
       ],
       "reach": "stock",
       "layout": "A short muted loop (6-15s, slow and steady, no cuts) fills the first screen with object-fit: cover; the headline, one line and the action sit on the loop's calm area (sky, water, a wall) or on a solid band below, never over a face; a visible pause button sits in a corner. The poster is the first paint.",
-      "arrival": "If no motion set is dealt: the poster is there from the first frame; the loop starts without a fade once it can play, the type already in place.",
+      "arrival": "Show the poster and type first. Keep the poster under reduced motion or saved data.",
       "pointer": "None on the video; the pause button has hover, press and focus states.",
       "firstScroll": "The next section follows in the loop's light (its palette sampled from the poster), with a photograph within the next screen.",
       "build": "<video autoplay muted loop playsinline aria-hidden=\"true\" poster=\"media/x-poster.jpg\"> with a 720p MP4 source for phones (media=\"(max-width: 700px)\"), a VP9 WebM and an H.264 MP4 at 1080; a <button> outside it that toggles pause; under prefers-reduced-motion or navigator.connection.saveData the video is paused and its sources removed so the poster stays. object-fit: cover; object-position for the focal point. Files from photos.js video / loop / poster (pictures.md, Video).",
@@ -261,9 +261,9 @@
       ],
       "reach": "stock",
       "layout": "The picture fills one side to the edge; the working device (booking, configurator, calculator) straddles the seam between picture and text, overlapping the picture by a third of its width. The device never covers a face or the picture's subject.",
-      "arrival": "If no motion set is dealt: the device slides across the seam after the headline; the action is there from the first frame.",
+      "arrival": "The device is ready for input from the first frame.",
       "pointer": "The device responds directly; no decoration.",
-      "firstScroll": "The device docks into a sticky bar as the hero leaves.",
+      "firstScroll": "Keep the visitor's input if they scroll back to the device.",
       "build": "Grid with the device placed in grid-column:5/9 over a 12-column split; z-index above the picture.",
       "needs": [
         "full-bleed-photo"
@@ -291,9 +291,9 @@
       ],
       "reach": "stock",
       "layout": "The real interface at 70-100% of the width, flat, starting in a live state with real data; the headline sits above or crosses its top edge.",
-      "arrival": "If no motion set is dealt: the UI performs one real action (a row fills in, a status changes).",
-      "pointer": "Hover states of the real UI work.",
-      "firstScroll": "The UI scales slightly and parts of it are called out as the page scrolls.",
+      "arrival": "Show the product in a useful state, with real data.",
+      "pointer": "The product's hover, focus and press states work.",
+      "firstScroll": "The first section explains the result shown in the product.",
       "build": "A built HTML fragment of the product, not a screenshot, at max-width:none inside the wide grid line.",
       "needs": [
         "product-ui"
@@ -316,6 +316,7 @@
     },
     {
       "id": "pokeable-object",
+      "moves": true,
       "name": "Pokeable object",
       "family": "device",
       "structure": "centred-object",
@@ -324,7 +325,7 @@
       ],
       "reach": "cutout",
       "layout": "One object at 40-60% of the viewport that the visitor pours, drags or presses, with the headline set around it and the action next to the result.",
-      "arrival": "If no motion set is dealt: the object makes its own movement once, to show it can be moved.",
+      "arrival": "Show what can be done to the object; wait for input.",
       "pointer": "The object answers the pointer directly (drag, press, pour).",
       "firstScroll": "The result of the poke carries into the first section.",
       "build": "Pointer events on a cut-out with cached rects; transform only.",
@@ -361,6 +362,7 @@
     },
     {
       "id": "object-3d",
+      "moves": true,
       "name": "3D or pseudo-3D object",
       "family": "device",
       "structure": "centred-object",
@@ -370,7 +372,7 @@
       ],
       "reach": "commission",
       "layout": "A single object rendered in depth at 60-80% of the viewport, turned by pointer or scroll; type set against it.",
-      "arrival": "If no motion set is dealt: the object turns into its key angle.",
+      "arrival": "Show the most informative angle first.",
       "pointer": "The object turns a few degrees with the pointer.",
       "firstScroll": "Scroll turns the object to show a second side.",
       "build": "CSS perspective with layered PNGs for pseudo-3D; real 3D needs a model and WebGL.",
@@ -394,6 +396,7 @@
     },
     {
       "id": "collage-regroup",
+      "moves": true,
       "name": "Collage that regroups",
       "family": "collage",
       "structure": "collage",
@@ -401,8 +404,8 @@
         "photographs"
       ],
       "reach": "stock",
-      "layout": "Five to nine pictures at mixed sizes overlap across most of the viewport; the headline and the action sit clear above or below the collage, never over a busy picture and never as a column beside it. Once the visitor scrolls on, the pictures tidy into a grid. When the pictures are screenshots of pages that carry their own headlines, an overlap may hide a corner element whole, never cut a word.",
-      "arrival": "If no motion set is dealt: the pictures fade up together in their scattered places, under 600ms; the headline and the action are there from the first frame.",
+      "layout": "Five to nine pictures at mixed sizes overlap across most of the viewport; the headline and the action sit clear above or below the collage, never over a busy picture. Once the visitor scrolls on, the pictures tidy into a grid. When the pictures are screenshots of pages that carry their own headlines, an overlap may hide a corner element whole, never cut a word.",
+      "arrival": "The pictures start in their scattered places, clear of the headline and action.",
       "pointer": "Pictures nearest the pointer lift slightly apart.",
       "firstScroll": "The collage regroups into an ordered grid once (FLIP), triggered as it starts to leave. At the showpiece level the regroup may instead be the page's one pinned scene, tied to scroll and ending in a still hold; never a second pin.",
       "build": "Absolutely placed figures in a block of their own, the headline and action outside it; a FLIP animation to grid positions, run once when the collage starts to leave the view.",
@@ -426,6 +429,7 @@
     },
     {
       "id": "tile-grid-opens",
+      "moves": true,
       "name": "Tile grid that opens",
       "family": "collage",
       "structure": "collage",
@@ -434,9 +438,9 @@
       ],
       "reach": "stock",
       "layout": "A grid of tiles fills the viewport; one tile is already larger; clicking a tile scales it to full bleed.",
-      "arrival": "If no motion set is dealt: tiles fade in row by row.",
-      "pointer": "The tile under the pointer shows its caption.",
-      "firstScroll": "Tiles scroll at two rates in alternate columns.",
+      "arrival": "The leading tile is already larger.",
+      "pointer": "Show the caption on hover and focus.",
+      "firstScroll": "The grid scrolls with the page.",
       "build": "CSS grid of tiles; view-transition-name on the opened tile.",
       "needs": [
         "photo-set"
@@ -457,6 +461,7 @@
     },
     {
       "id": "marquee-title",
+      "moves": true,
       "name": "Marquee title",
       "family": "type",
       "structure": "type-first",
@@ -467,9 +472,9 @@
       ],
       "reach": "stock",
       "layout": "A 10-20vw line crawls horizontally across the full width, crossing a still picture or the ground, never the action, a form or text; small type in the corners.",
-      "arrival": "If no motion set is dealt: the marquee starts from still and eases to its speed.",
-      "pointer": "The crawl slows when the pointer is over it.",
-      "firstScroll": "Crawl speed follows scroll speed.",
+      "arrival": "Keep the title still under reduced motion.",
+      "pointer": "Pause on hover or focus and provide a pause button.",
+      "firstScroll": "The title scrolls with the page.",
       "build": "Two copies of the text in a flex track with translateX keyframes; animation-play-state on hover and a pause control.",
       "needs": [
         "type-only"
@@ -490,6 +495,7 @@
     },
     {
       "id": "frame-to-bleed",
+      "moves": true,
       "name": "Small frame to full-bleed",
       "family": "photo",
       "structure": "full-bleed",
@@ -499,8 +505,8 @@
       ],
       "reach": "stock",
       "layout": "A picture at about 40% of the width sits in the type and opens to full bleed as it rises; the pinned track is one screen plus 70vh, the picture fills the screen early in the pin, and the next section follows as soon as the caption is in.",
-      "arrival": "If no motion set is dealt: the frame opens from a sliver.",
-      "pointer": "None; the frame is the pointer target for a cursor label at most.",
+      "arrival": "The picture is visible in the frame before scrolling.",
+      "pointer": "None.",
       "firstScroll": "clip-path inset shrinks to zero as the picture grows to full bleed; no empty screen before or after the pin.",
       "build": "clip-path: inset() animated on the section's view() timeline (entry 25% to contain 50%) inside @supports and prefers-reduced-motion: no-preference; without either it is a plain one-screen full-width picture with its caption, no track and no pin.",
       "needs": [
@@ -522,6 +528,7 @@
     },
     {
       "id": "scroll-scrub",
+      "moves": true,
       "name": "Scroll-scrubbed sequence",
       "family": "photo",
       "structure": "full-bleed",
@@ -531,7 +538,7 @@
       ],
       "reach": "commission",
       "layout": "A sticky canvas shows image frames tied to scroll position while short lines of type change beside it.",
-      "arrival": "If no motion set is dealt: the first frame holds.",
+      "arrival": "Hold the first frame until the visitor scrolls.",
       "pointer": "None.",
       "firstScroll": "Scroll plays the sequence.",
       "build": "A sticky canvas drawing preloaded frames by scroll progress.",
@@ -565,9 +572,9 @@
       ],
       "reach": "stock",
       "layout": "A number at 20-30vw (\"No. 14/40\", a price, a count) fills most of the width; the explanation sits small beside it; a small picture may sit inside a counter.",
-      "arrival": "If no motion set is dealt: the figure arrives whole, not counted up.",
-      "pointer": "None, or the figure's weight responds.",
-      "firstScroll": "The figure stays as the first section slides under it.",
+      "arrival": "Show the actual figure immediately, not a count-up.",
+      "pointer": "None.",
+      "firstScroll": "Follow the figure with its context.",
       "build": "font-variant-numeric:lining-nums tabular-nums; font-size:clamp(6rem,25vw,24rem).",
       "needs": [
         "type-only"
@@ -597,8 +604,8 @@
       ],
       "reach": "stock",
       "layout": "The headline is the question; the answer options sit under it; the picture beside or behind updates with the answer.",
-      "arrival": "If no motion set is dealt: the options appear as the question settles.",
-      "pointer": "Options preview their result on hover.",
+      "arrival": "Show the question and choices together.",
+      "pointer": "Options preview their result on hover or focus.",
       "firstScroll": "The chosen answer carries into the next section.",
       "build": "Radio inputs styled as large options; :has(:checked) swaps the picture.",
       "needs": [
@@ -629,9 +636,9 @@
       ],
       "reach": "stock",
       "layout": "A masthead across the top, issue number and date, a cover picture filling most of the height, coverlines set over the picture at the left edge.",
-      "arrival": "If no motion set is dealt: coverlines arrive one by one.",
-      "pointer": "Coverlines are links; hovering one marks its part of the picture.",
-      "firstScroll": "The cover becomes the first spread.",
+      "arrival": "All the coverlines are readable from the start.",
+      "pointer": "Coverlines are links; hover or focus marks their part of the picture.",
+      "firstScroll": "The first spread follows the cover.",
       "build": "Masthead at 14vw; coverlines absolutely placed over the figure with real z-order.",
       "needs": [
         "full-bleed-photo"
@@ -681,10 +688,10 @@
       ],
       "reach": "stock",
       "layout": "The real route, site plan or neighbourhood drawn at full width; the business marked; hours and the action in corners.",
-      "arrival": "If no motion set is dealt: the route draws itself.",
-      "pointer": "Points of interest reveal their names under the pointer.",
-      "firstScroll": "The map zooms to the business.",
-      "build": "An inline SVG map traced from the real place; stroke-dashoffset for the route.",
+      "arrival": "Show the complete route and destination.",
+      "pointer": "Points of interest show their names on hover or focus.",
+      "firstScroll": "Follow the map with directions to the business.",
+      "build": "An inline SVG map traced from the real place, with the route marked.",
       "needs": [
         "map"
       ],
@@ -721,7 +728,7 @@
       ],
       "reach": "stock",
       "layout": "One column of 24-32px text, about 50ch, starts near the top and is signed with a name, place and date.",
-      "arrival": "If no motion set is dealt: the letter appears whole; nothing types itself.",
+      "arrival": "The letter is readable in full; nothing types itself.",
       "pointer": "None.",
       "firstScroll": "The signature and a small picture appear at the end of the letter.",
       "build": "p{font-size:clamp(1.5rem,2.2vw,2rem);max-width:50ch} on a different ground.",
@@ -753,9 +760,9 @@
       ],
       "reach": "stock",
       "layout": "Real live state set large (open now until 19:00, next departure, stock left) across the width; the action beside it.",
-      "arrival": "If no motion set is dealt: the value appears set, not counted up.",
+      "arrival": "Show the real value, not a count-up.",
       "pointer": "None.",
-      "firstScroll": "The live value becomes a small sticky status.",
+      "firstScroll": "Keep the status visible if the visitor needs it to decide.",
       "build": "A small script fills real values; tabular-nums; aria-live polite.",
       "needs": [
         "live-data"
@@ -775,6 +782,7 @@
     },
     {
       "id": "loop-hero",
+      "moves": true,
       "name": "Loop or transition hero",
       "family": "type",
       "structure": "type-first",
@@ -784,7 +792,7 @@
       ],
       "reach": "stock",
       "layout": "The end of the page wraps back into the hero, so the hero is also the finale; a strong single image or phrase.",
-      "arrival": "If no motion set is dealt: the hero is simply there from the first frame; no loader, no intro.",
+      "arrival": "The hero is there from the first frame; no loader, no intro.",
       "pointer": "None.",
       "firstScroll": "Ordinary scroll; the loop shows at the end.",
       "build": "The finale duplicates the hero; scrolling past it jumps to the top seamlessly.",
@@ -816,9 +824,9 @@
       ],
       "reach": "cutout",
       "layout": "Two flat hues meet at a vertical or diagonal seam; the cut-out subject straddles the seam; the headline crosses both fields with its ink switching at the seam.",
-      "arrival": "If no motion set is dealt: the two fields slide in from opposite edges.",
-      "pointer": "The seam leans slightly toward the pointer.",
-      "firstScroll": "One field grows to fill the viewport.",
+      "arrival": "The headline reads across the seam before the picture loads.",
+      "pointer": "None on the colour fields.",
+      "firstScroll": "The next section can use either colour.",
       "build": "background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%); mix-blend-mode:difference or two clipped copies of the headline.",
       "needs": [
         "cut-out"
@@ -862,9 +870,9 @@
       ],
       "reach": "stock",
       "layout": "A stack of 3-6 picture cards sits slightly fanned at one side; the headline on the other; the top card is real content.",
-      "arrival": "If no motion set is dealt: cards deal onto the stack.",
-      "pointer": "Cards fan out on the pointer.",
-      "firstScroll": "Cards deal down the page one per section.",
+      "arrival": "The top card is legible at once.",
+      "pointer": "Mark linked cards on hover and focus.",
+      "firstScroll": "Show each item in full below the stack.",
       "build": "Absolutely placed cards with rotate transforms; transform-origin at the bottom.",
       "needs": [
         "photo-set"
@@ -893,9 +901,9 @@
       ],
       "reach": "stock",
       "layout": "A giant numeral or word fills most of the screen; a fixed index rail runs at one side; one photograph sits inset at full height of a column.",
-      "arrival": "If no motion set is dealt: the numeral arrives, then the photo.",
-      "pointer": "Rail rows preview their item.",
-      "firstScroll": "The rail stays while the inset photo changes.",
+      "arrival": "Show the numeral and its photograph together.",
+      "pointer": "Rail rows preview their item on hover and focus.",
+      "firstScroll": "The rail stays available beside the collection.",
       "build": "Grid of 300px rail, 1fr numeral, 1fr photo with vertical rules.",
       "needs": [
         "full-bleed-photo",
@@ -917,6 +925,7 @@
     },
     {
       "id": "illustrated-world",
+      "moves": true,
       "name": "Illustrated world",
       "family": "illustration",
       "structure": "drawn-scene",
@@ -925,7 +934,7 @@
       ],
       "reach": "commission",
       "layout": "A drawn scene fills the viewport with the business in it; type painted into the scene.",
-      "arrival": "If no motion set is dealt: the scene comes to life in layers.",
+      "arrival": "The whole scene reads as a still before the visitor interacts.",
       "pointer": "Elements of the scene react to the pointer.",
       "firstScroll": "The scene pans as the page scrolls.",
       "build": "Layered SVG or PNG illustration with parallax.",
@@ -952,13 +961,14 @@
     },
     {
       "id": "playable",
+      "moves": true,
       "name": "Playable",
       "family": "illustration",
       "structure": "drawn-scene",
       "modes": [],
       "reach": "out",
       "layout": "A small game or drivable scene fills the viewport.",
-      "arrival": "If no motion set is dealt: the world is shown at once and plays when ready; nothing waits behind a loader.",
+      "arrival": "The world is shown at once and plays when ready; nothing waits behind a loader.",
       "pointer": "The visitor plays.",
       "firstScroll": "None.",
       "build": "WebGL.",
@@ -990,10 +1000,10 @@
       ],
       "reach": "stock",
       "layout": "A list of 5-9 rows at 40-80px fills the left 60%; hovering or focusing a row swaps the large picture on the right, which bleeds off the right edge.",
-      "arrival": "If no motion set is dealt: rows rise in sequence.",
+      "arrival": "The first picture and the list are visible together.",
       "pointer": "Hover or focus a row to swap the picture; a small caption updates.",
-      "firstScroll": "The list stays and the picture becomes the first section.",
-      "build": "List of links with data-src; the picture swaps with a short cross-fade; focus does the same as hover.",
+      "firstScroll": "The list stays beside the picture for the length of the index.",
+      "build": "List of links with data-src; swap the picture on focus as well as hover.",
       "needs": [
         "photo-set"
       ],
@@ -1022,7 +1032,7 @@
       ],
       "reach": "stock",
       "layout": "The headline at a comfortable display size (about 2.5-4 times the body), a short subhead, the action and one proof line, set in one column with generous space around; no picture, or one small sharp picture that shows the thing itself.",
-      "arrival": "If no motion set is dealt: the headline fades in under half a second; the action is there from the first frame.",
+      "arrival": "Show the headline and action together.",
       "pointer": "None beyond good hover and focus states on the action.",
       "firstScroll": "The first section starts plainly below; nothing pinned.",
       "build": "h1{font-size:clamp(2.5rem,5vw,4.5rem);line-height:1.08;max-width:18ch} .lead{max-width:48ch} main>section:first-child{padding-block:clamp(5rem,12vh,9rem)}",
@@ -1056,11 +1066,11 @@
         "product"
       ],
       "reach": "stock",
-      "layout": "Headline, subhead and the action in one column; a sharp, well-lit photograph fills the other side to the edge (5/7 or 6/6), cropped so its subject reads at once; nothing laid over faces or the subject.",
-      "arrival": "If no motion set is dealt: the headline rises a few pixels while the photograph fades in, under 600ms; the action is there from the first frame.",
+      "layout": "Give the words and action their own column when the photograph or product needs an unobstructed view. Size the columns to the content and stack them on narrow screens.",
+      "arrival": "Keep the words and action usable while the picture loads.",
       "pointer": "None on the photograph; the action has clear hover, press and focus states.",
       "firstScroll": "The next section starts below the split; the photograph does not pin.",
-      "build": ".hero{display:grid;grid-template-columns:5fr 7fr;align-items:center;min-height:min(88vh,56rem)} .hero img{width:100%;height:100%;object-fit:cover}",
+      "build": ".hero{display:grid;align-items:center} @media(min-width:48rem){.hero{grid-template-columns:5fr 7fr}} .hero img{width:100%;height:auto}",
       "needs": [
         "full-bleed-photo"
       ],
@@ -1092,7 +1102,7 @@
       ],
       "reach": "stock",
       "layout": "One excellent photograph fills the entire first screen, edge to edge and behind the header (which is transparent on it). The headline is set large directly on the picture's calm area (sky, wall, water, floor; held there with object-position per width), with one line and the action under it. Nothing segments the screen: no bar, no panel, no card, no second column. If the words do not read, grade the whole picture a little darker or lighter, or choose another picture; do not box the words.",
-      "arrival": "If no motion set is dealt: the photograph is present from the first frame; the headline fades up after it, the action already in place.",
+      "arrival": "The headline and action read before the photograph loads.",
       "pointer": "None on the photograph.",
       "firstScroll": "The photograph scrolls away normally; the first section continues in the same light.",
       "build": ".hero{position:relative;height:100svh} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)} header{position:absolute;inset:0 0 auto;background:none} .hero .words{position:absolute;left:var(--gutter);bottom:12vh;max-width:18ch;font-size:clamp(3rem,7vw,7.5rem)}",
@@ -1141,9 +1151,9 @@
       ],
       "reach": "stock",
       "layout": "Headline, subhead and the action above, on the plain ground; a wide, sharp photograph (or the product in a real state) runs full width below at about half the screen height, its subject clear.",
-      "arrival": "If no motion set is dealt: text first, then the picture fades in below; under 600ms.",
+      "arrival": "Reserve the picture's space below the words.",
       "pointer": "None.",
-      "firstScroll": "The picture scrolls with the page, or opens slightly wider as it rises (scroll-frame-grow).",
+      "firstScroll": "The picture scrolls with the page.",
       "build": ".hero-text{max-width:40rem;padding-block:clamp(4rem,10vh,7rem) 2.5rem} .hero-picture{width:100%;height:min(52vh,40rem);object-fit:cover}",
       "needs": [
         "full-bleed-photo"
@@ -1176,7 +1186,7 @@
       ],
       "reach": "stock",
       "layout": "A short headline at a modest size, then the offer itself fills the first screen as 4-7 ruled rows at full width: what, a short line, the price or time, each row a link; the action sits after the last row. With pictures, the list still leads: one row opens to a wide strip of the business's own picture, or one picture sits above or below the rows at full width; minimal does not mean no picture.",
-      "arrival": "If no motion set is dealt: rows are simply there; at most the rules draw across once, under 600ms.",
+      "arrival": "The rows are ready to use at once.",
       "pointer": "A row takes the accent on hover and focus; nothing follows the pointer.",
       "firstScroll": "The rows scroll away with the page; the next section starts on the same column lines.",
       "build": ".offer{display:grid;grid-template-columns:auto 1fr auto;column-gap:2rem} .offer>a{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;min-block-size:44px;border-top:1px solid;padding-block:1rem} .offer>a:focus-visible{outline:2px solid;outline-offset:2px} .price{font-variant-numeric:tabular-nums}. Each row is one real box and the whole row is the link; never a{display:contents}, which removes the box, its focus ring and its 44px target.",
@@ -1213,10 +1223,10 @@
       ],
       "reach": "stock",
       "layout": "Today's items set as the board this trade really uses (a chalkboard of bakes, a departure board, a tide table, a specials card) in one block across most of the first screen; the name and the action sit above or beside it, small.",
-      "arrival": "If no motion set is dealt: the board is set; values may tick into place once, under a second.",
+      "arrival": "Show the board with the current values in place.",
       "pointer": "None beyond clear hover and focus on any row that links.",
       "firstScroll": "The board scrolls with the page; a small \"today\" line may stay in the header.",
-      "build": "A real list or table styled as the board (tabular-nums, leader dots, the board's own lettering for headings only); data from the owner or a small script; aria-live off.",
+      "build": "A real list or table styled as the board (tabular-nums, the board's own lettering for headings only); data from the owner or a small script; aria-live off.",
       "needs": [
         "type-only"
       ],
@@ -1250,7 +1260,7 @@
       ],
       "reach": "cutout",
       "layout": "One sharp photograph of the thing itself on a plain or sampled ground, centred at 40-55% of the viewport height like a label or a catalogue plate; the name above, one line and the action below.",
-      "arrival": "If no motion set is dealt: the object is there; the headline fades in under half a second, the action already in place.",
+      "arrival": "The name, object and action read as a group.",
       "pointer": "None, or a second view of the object on hover and focus.",
       "firstScroll": "The object scrolls away; the first section starts below it.",
       "build": ".plate{display:grid;justify-items:center;text-align:center;gap:1.25rem} .plate img{height:min(52vh,34rem);width:auto;object-fit:contain}",
@@ -1287,9 +1297,9 @@
       ],
       "reach": "stock",
       "layout": "A simple line drawing made for this subject (how it works, its parts, the route, the place) runs across the first screen in one stroke language; the headline is set into the drawing's open space and the action sits beside the part it is about.",
-      "arrival": "If no motion set is dealt: the drawing draws once, path by path, under about a second; the text is there from the start.",
+      "arrival": "Show the whole drawing and its labels together.",
       "pointer": "Optional: parts of the drawing answer hover and focus with their name.",
-      "firstScroll": "The drawing completes or changes state as it leaves (bespoke.md).",
+      "firstScroll": "The next section explains the parts in detail.",
       "build": "Inline SVG with pathLength=\"1\", one stroke width and cap, colours from the page tokens.",
       "needs": [
         "type-only"
@@ -1323,8 +1333,8 @@
       ],
       "reach": "stock",
       "layout": "Three to five photographs at one height run in a row across the full width like a contact sheet, each with a small caption; the headline and the action sit in one line above the row.",
-      "arrival": "If no motion set is dealt: pictures fade in left to right, 60ms apart, under 600ms in all.",
-      "pointer": "A picture's caption darkens on hover and focus; no zoom.",
+      "arrival": "Reserve each picture's space so the captions stay aligned.",
+      "pointer": "A linked picture's caption darkens on hover and focus.",
       "firstScroll": "The row scrolls with the page; on phones it becomes a swipeable row with the first picture whole.",
       "build": ".sheet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(14rem,1fr);gap:.75rem;overflow-x:auto} .sheet img{aspect-ratio:3/4;object-fit:cover}",
       "needs": [
@@ -1334,6 +1344,7 @@
         "bakery",
         "restaurant",
         "hospitality",
+        "hotels",
         "studios",
         "shop",
         "places",
@@ -1358,7 +1369,7 @@
       ],
       "reach": "stock",
       "layout": "A wide, sharp photograph opens the page at 60-100% of the screen height with no text on it; under it a label set like a museum caption carries the name, what it is, the action and one fact, on the plain ground. At 390 the picture shortens so the label and action stay on the first screen.",
-      "arrival": "If no motion set is dealt: the picture is there; the label's headline fades in under half a second, the action already in place.",
+      "arrival": "The label and action are readable while the picture loads.",
       "pointer": "None.",
       "firstScroll": "The page continues on the label's column lines.",
       "build": ".plate img{width:100%;height:min(66vh,46rem);object-fit:cover} .label{display:grid;grid-template-columns:repeat(12,1fr);padding-block:1.5rem}",
@@ -1368,6 +1379,7 @@
       "suits": [
         "places",
         "hospitality",
+        "hotels",
         "craft",
         "furniture",
         "galleries",
@@ -1392,7 +1404,7 @@
       ],
       "reach": "stock",
       "layout": "The headline, one line and the action sit on the plain ground at the top; under them, a wide window (about 16:7, inset from the edges or bleeding right) plays a short muted loop of the place or the act; a small pause button sits on the window's corner. The words never sit on the video.",
-      "arrival": "If no motion set is dealt: the poster is in the window from the first frame; the loop starts when it can play.",
+      "arrival": "Show the poster first. Keep it under reduced motion or saved data.",
       "pointer": "None on the video; the pause button has hover, press and focus states.",
       "firstScroll": "The window scrolls away normally; the next section continues on the same ground.",
       "build": "<video autoplay muted loop playsinline aria-hidden=\"true\" poster=\"...\"> inside a figure with aspect-ratio: 16/7 and object-fit: cover; sources and the pause button as full-bleed-video; under reduced motion or saved data the poster stays. Text needs no scrim because it never touches the picture.",
@@ -1446,7 +1458,7 @@
       ],
       "reach": "stock",
       "layout": "One sharp photograph fills the first screen above a solid caption bar along its foot (about 20-28% of the height, the page's ground or a colour sampled from the picture): the name, one line saying what it is, a fact (place, season, price from) and the action sit in the bar, so no text touches the picture.",
-      "arrival": "If no motion set is dealt: the photograph is there from the first frame; the bar's text is in place with it.",
+      "arrival": "The caption bar and action are in place from the first frame.",
       "pointer": "None on the photograph.",
       "firstScroll": "The bar scrolls with the picture; the next section continues in the bar's colour.",
       "build": ".hero{display:grid;grid-template-rows:1fr auto;min-height:100svh} .hero img{width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)} .bar{display:flex;gap:2rem;align-items:center;padding:1.25rem var(--gutter)}",
@@ -1482,7 +1494,7 @@
       ],
       "reach": "stock",
       "layout": "One sharp photograph with a large calm area (sky, a wall, water, a floor, a plain surface) fills the first screen; a short headline at a comfortable size, one line and the action sit together in that calm area, with no scrim, no panel and nothing over the subject; at 390 the picture is re-cropped (object-position) so the calm area still holds the text.",
-      "arrival": "If no motion set is dealt: the photograph is there from the first frame; the headline fades in after it, under half a second; the action is there from the start.",
+      "arrival": "The headline and action are readable before the photograph loads.",
       "pointer": "None on the photograph; clear hover, press and focus on the action.",
       "firstScroll": "The photograph scrolls away normally; the first section starts in a ground sampled from it.",
       "build": ".hero{position:relative;min-height:min(92vh,60rem)} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%)} .hero .words{position:relative;max-width:30rem;padding:clamp(2rem,6vw,6rem)}",
@@ -1520,9 +1532,9 @@
       ],
       "reach": "stock",
       "layout": "The headline, one line and the action centred at the top on the plain ground; below them one sharp photograph (or the product in a real state) in a single centred frame about 55-70% of the width, its top edge inside the first screen at 1440 and 390, so the eye goes from the words down to the thing.",
-      "arrival": "If no motion set is dealt: the words first, then the frame opens from a slightly smaller size to its own, under 700ms; the action is there from the first frame.",
+      "arrival": "Reserve the frame below the headline and action.",
       "pointer": "None on the frame; clear hover, press and focus on the action.",
-      "firstScroll": "The frame widens a little as it rises (scroll-frame-grow), then the first section follows.",
+      "firstScroll": "The first section follows the frame.",
       "build": ".hero{display:grid;justify-items:center;text-align:center;gap:clamp(1.5rem,4vh,3rem);padding-block:clamp(4rem,10vh,7rem) 0} .hero h1{max-width:20ch} .hero figure{width:min(70vw,64rem);aspect-ratio:16/10;margin:0} .hero img{width:100%;height:100%;object-fit:cover}",
       "needs": [
         "full-bleed-photo"
@@ -1590,10 +1602,10 @@
       "whole": true,
       "id": "picture-title-centred",
       "name": "Whole-screen picture, the title centred on it",
-      "layout": "One atmospheric picture fills the entire first screen behind a transparent header: taken at dusk or in low light, or graded evenly darker, so it is one tone. The title sits in the centre in two short lines of contrasting voice (for example an italic line over a line in capitals, or a small line over a large one), in a light or regular weight, white or the picture's palest colour. One small sentence sits near the foot. The action lives in the header. Nothing else: no bar, panel, card or badge row.",
-      "arrival": "If no motion set is dealt: the picture is there from the first frame and settles slightly; the two title lines rise one after the other, the action already in place.",
-      "build": ".hero{position:relative;height:100svh;display:grid;place-items:center;text-align:center;color:#fff} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.9)} .hero h1{position:relative;font-weight:300;font-size:clamp(2.5rem,5.5vw,6rem);line-height:1.05} .hero .foot{position:absolute;bottom:6vh;max-width:36ch;font-size:.95rem}",
-      "fails": "A bright, busy midday picture under the title; a heavy black sheet that turns the picture to mud (grade it, keep its detail); a title of one voice at one size; extra buttons, badges or a bar added under the title."
+      "layout": "An atmospheric photograph with an uncluttered centre fills the first screen. Set a short title there in a colour that reads against the view. Keep the action in the header.",
+      "arrival": "The title and action are readable from the first frame.",
+      "build": ".hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .hero h1{position:relative;font-size:clamp(2.5rem,5.5vw,6rem);line-height:1.05}",
+      "fails": "The crop puts the subject behind the title at a narrow width, or an overlay obscures the detail that makes this view worth showing."
     },
     {
       "family": "picture-type",
@@ -1640,7 +1652,7 @@
       "id": "picture-name-foot",
       "name": "Whole-screen picture, the name along the foot",
       "layout": "One photograph fills the entire first screen behind a transparent header. The business's name or a headline of two to four words runs along the foot of the picture at very large size (about the full width of the screen), sitting on the picture itself; one line saying what this is and the action sit small in a top or bottom corner. Nothing segments the screen.",
-      "arrival": "If no motion set is dealt: the picture is present at once; the large line rises from below the foot edge, letter by letter or as one.",
+      "arrival": "Show the complete name and action from the first frame.",
       "build": ".hero{position:relative;height:100svh} .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .hero h1{position:absolute;left:var(--gutter);right:var(--gutter);bottom:2vh;font-size:clamp(4rem,15vw,17rem);line-height:.9;letter-spacing:-.03em;white-space:nowrap}",
       "fails": "The lower third of the picture is busy, so the large line cannot be read; the line wraps to three rows at phone width; a band of colour put behind the line."
     },
@@ -1653,7 +1665,7 @@
         "product"
       ],
       "reach": "made",
-      "pointer": "Optional: the scene shifts a few pixels in depth with the pointer.",
+      "pointer": "None on the artwork.",
       "firstScroll": "The picture scrolls away normally; the next section keeps its light and colour.",
       "needs": [
         "illustration"
@@ -1691,7 +1703,7 @@
       "id": "artwork-whole",
       "name": "Whole-screen artwork, words on it",
       "layout": "One piece of artwork made for this business fills the entire first screen behind a transparent header: a painted, drawn, rendered or generated scene in one style and one palette, composed with an empty region for the words. The headline is set large directly on that region, with one line and the action. Nothing segments the screen: no bar, panel, card or second column, and no screenshot or photograph pasted on top.",
-      "arrival": "If no motion set is dealt: the artwork is the first paint; one part of it moves slowly (light, weather, a figure) while the headline rises.",
+      "arrival": "The headline and action read while the artwork loads.",
       "build": ".hero{position:relative;height:100svh} .hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .hero .words{position:absolute;inset:auto auto 12vh var(--gutter);max-width:16ch;font-size:clamp(3rem,7vw,7.5rem)}",
       "fails": "Clip-art, mixed styles or the look of an untouched generated image (odd hands, melted detail, mush lettering); artwork that could sit on any site; words boxed in a panel because the artwork left them no room."
     }

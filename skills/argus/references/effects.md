@@ -73,7 +73,7 @@ A knowledge base, not a kit and not a quota. It lists effects by the names desig
 
 ## Small answers
 
-Press spring on buttons, an arrow that travels, a toggle that snaps, copy confirmed in place, a field label that floats, success that morphs from the button, a toast. Every control gets one; they are quiet and fast (`motion.md`, "Timing").
+Confirm a copy in place, show a pressed state, update a toggle or report success beside a field. A plain label and an immediate state change are often enough. Do not append an arrow just to have something to animate.
 
 ## Drawn
 

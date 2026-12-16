@@ -8,7 +8,7 @@ A review is useful when the reader can act on it in order of importance. Lead wi
 
 Before listing anything, say which of three jobs this is, from what you see:
 
-- **Rework**: the offer is unclear, the layout broken, or the floor rules fail in several places. The full route for new work applies, keeping content and behaviour.
+- **Rework**: the offer is unclear, the layout broken, or the floor rules fail in several places. Explain the scope. A review is not permission to rebuild.
 - **Repair**: it works and has a look of its own. Fix only what is measurably or visibly wrong, inside that look.
 - **Leave**: nothing measurable or visible is wrong. Say so plainly; offer at most three small changes with exact values ("body line height 1.5 to 1.6") and make none without a yes.
 
@@ -29,11 +29,11 @@ Each judged **strong**, **fine** or **weak**, with one line of evidence from the
 
 ## As the loop's reviewer
 
-Each round a fresh reviewer (a subagent where possible) gets the round's captures (1440 and 390, first screen and full page; for an app, 390 in light and dark), the previous round's captures if any, the brief lines (who arrives, the difference, the action, the proof the owner gave) and this file. Never the builder's direction or intent: a reviewer told the intent tends to see it.
+In Studio give a fresh reviewer (a subagent where possible) the existing captures (1440 and 390, first screen and full page; for an app, 390 in light and dark), the previous round's captures if any, the brief lines (who arrives, the difference, the action, the proof the owner gave) and this file. Never the builder's direction or intent. In Standard make this assessment yourself, without another browser.
 
 1. **The squint test first.** Look at the 1440 first screen shrunk to about 240px wide (`shot.js --thumb`), before anything else: say what the page is, what leads, and where the action is. If the thumbnail has no clear lead, or the action cannot be found, that is a finding about hierarchy, whatever the full size looks like.
 2. Look at the captures before reading anything else; write two or three plain sentences about what you see.
-3. Judge the four criteria.
+3. Judge the four criteria. Apply the subtraction pass (`faults.md`); each proposed removal needs evidence that it adds no information.
 4. If there is a previous round, say plainly **better, worse or the same**, and why, by looking. Busier, bolder or louder is not better; neither is barer.
 5. **At most three findings**, most important first. For each: its severity, the screen region, the evidence (what is seen in the capture), and one fix. Try to prove each wrong before writing it; drop any you cannot point to.
 

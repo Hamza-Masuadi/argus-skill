@@ -30,7 +30,7 @@ A user who says "no photos", asks for illustration or generated images, or suppl
 What works with no keys (checked 26 Nov 2026 on a clean machine), in order:
 
 1. **`photos.js "<what is photographed>" --count 12`**: Openverse and Wikimedia Commons, with credits (`--best` puts Commons quality images first); strong for places, objects and nature, thin for everyday trades. StockSnap and rawpixel hits are listed to download by hand.
-2. **Unsplash, chosen by hand**: open its search page (`unsplash.com/s/photos/<words>`) with any fetch or browser tool and pick by looking; `photos.js add <photo-page-url> --out <dir>` downloads and credits each, and `photos.js series <photo-or-profile-url>` pulls that photographer's set. Skip Unsplash+ and promoted listings.
+2. **Unsplash, chosen by hand**: use a fetch or headless tool on `unsplash.com/s/photos/<words>` and pick by looking; `photos.js add <photo-page-url>... --out <dir>` downloads and credits the batch, and `photos.js series <photo-or-profile-url>` pulls that photographer's set. Skip Unsplash+ and promoted listings.
 3. **Pexels and Pixabay need a free key** (their pages refuse scripts with 403, so `add` fails without one): set `PEXELS_API_KEY` (pexels.com/api) or `PIXABAY_API_KEY` (pixabay.com/api/docs) and search, `add` and `series` use the API.
 
 ## Look at every image
@@ -64,7 +64,7 @@ What works with no keys (checked 26 Nov 2026 on a clean machine), in order:
 
 ## Generated pictures
 
-Only with an image-generation tool in this session and a yes in the one question message (`ask.md`). Otherwise take the next rung and say in one line of the report that generation was available.
+Only with an image-generation tool in this session and explicit agreement in the request or answers (`ask.md`). Otherwise take the next rung.
 
 - **A yes covers the set.** Write one art-direction brief from the direction and generate the set without asking per image; when the tool reports cost, state the expected total first.
 - **The brief**: the subject from the kit; the light (one source, time of day); palette words from the tokens; the composition with a named empty area for the text ("calm sky across the upper left third"); the slot's aspect ratio; what must not appear. One look across the set: the same light and palette words, and a reference image or fixed seed where the tool allows.

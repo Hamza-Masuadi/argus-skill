@@ -30,7 +30,7 @@ Good type is comfortable first: the right face for the voice, a clear order of s
 
 **T10. Width and optical size where the family has them:** `font-stretch` for display in a family with a `wdth` axis; `font-optical-sizing: auto` on opsz faces. Why: they separate display from text without a second family.
 
-**T11. A heading speaks in one voice:** one face, one style, one colour from its first word to its last, and every heading of a level in the same face. Emphasis comes from the words, the size or the break between lines, never from one word switched to italic, a second face or the accent colour: that switch is the commonest sign of a page made by habit (`heading-voice`). Italic is a second voice for standfirsts, captions and pull quotes, used consistently. A brand whose lettering really mixes (a logo lockup, a menu tradition) keeps it, with the reason in DESIGN.md. Small all-caps labels above headings only when they carry information (`composure.md`).
+**T11. Start with one voice per heading.** Strengthen the words, size or line break before reaching for a second face, accent colour or italic word in the middle. `heading-voice` asks whether the switch means anything. Remove ornamental emphasis. Keep a title of a work, a term with a genuine change of sense, established brand lettering or an explicit request. Consistent italics in a caption or quotation are fine.
 
 ## Sizes
 

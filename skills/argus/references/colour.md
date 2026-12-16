@@ -70,7 +70,7 @@ A dark band is one option for pacing a long page, not a requirement. A site that
 
 ## Shape
 
-**C12. One shape system, held everywhere:** square; softened 2-4px; rounded 8-16px surfaces with matching or pill controls; square surfaces with pill controls; or a frame from the subject (an arch, a ticket notch), the rest square or softened.
+**C12. One shape system, held everywhere:** square; softened 2-4px; rounded 8-16px surfaces with related controls; square surfaces with softened controls; or a frame from the subject (an arch, a ticket notch). Keep a deliberate capsule treatment where the existing system uses it.
 
 **C13. At most three radii, all tokens** (`radius-control`, `radius-surface`, `radius-frame`; `radius-sprawl`); inner radius is outer minus padding. Why: nine raw radii read as parts from different kits.
 

@@ -2,13 +2,13 @@
 
 Contents: **How much** · **Choosing** · **Effects** · **Timing** · **Mechanisms** · **Limits** · **Verify**.
 
-For pages; apps use `app.md` ("Building screens", Feel; timing under "An HTML prototype"). `craft.md`'s layers and safety rules hold here. **The reveals are dealt.** A reveal is part of the site's character, like its typeface: the same fade-up on every site is as much a default look as the same font. Each direction's `Motion:` line names an arrival and one reveal each for headings, pictures and lists, fitted to the temperament; build each from `deal.js show <id>` and hold it down the page. If one fights the content or concept (a wipe across a centred single word), swap it from `deal.js list motion` and note it in `run.md`; never back to rising everything by habit. `showpiece.md` owns the level, the choreography and its libraries; this file owns timing, hovers, reveals and limits at both levels. Motion shows what responded, where it came from, what changed; a page where nothing moves looks unfinished.
+For pages; apps use `app.md`. `craft.md`'s layers and safety rules hold here. Motion should show what responded, where it came from or what changed. A still page can be finished. `showpiece.md` owns the levels; this file covers interaction, timing and limits.
 
 ## How much
 
-**M0. Three levels, chosen by the owner** (`ask.md`, question 4; `showpiece.md`). **Still**: the owner asked for no motion; controls still answer (hover, focus, press), nothing else moves, and `<html data-argus-motion="still">` records it. **Moment**, the default for business pages, is the baseline: a first-screen arrival, smooth scroll, a heading reveal in every section, pictures that open as they enter and drift or scale slowly as they pass, lists that step in (each kind its dealt reveal, repeated), other content varied (a rule draws; not one reveal on everything), visible hover, focus and press on everything interactive, and one choreographed moment tied to the page's idea. **Showpiece**: the baseline plus the rest of `showpiece.md`. **The temperament** (gentle, composed or lively; `showpiece.md`, "Temperament") sets speed, distance and which kinds may move, at any level: a cancer centre and a sneaker launch may both move all the way down, but not alike. "Quiet" or "minimal" decides how much moves and how loudly, not whether anything moves.
+**M0. Start still.** Hover, focus and press should read immediately. No arrival, smooth scrolling, glowing pulse or blanket fade on scroll by default. If the brief calls for a moment or showpiece, the dealer's `Motion:` line offers candidates (`deal.js show <id>`); take only what explains the content. A useful moment does not oblige every heading, picture and list to move. The trade can suggest temperament, never a requirement to animate.
 
-**M1. Size motion to the direction.** Minimal: quiet reveals, a short arrival, two good hovers (M4), nothing following the pointer. Picture-led: the pictures may answer (a second picture on hover, a slow push-in, a muted opening loop with a pause control, `pictures.md`); type stays still. Expressive: an interaction from the subject and one scroll moment.
+**M1. Size motion to the direction.** A second product view on hover can answer a question. A drawing can show a change of state. If removing the effect loses nothing and it wasn't requested, remove it.
 
 **M2. An interaction from the subject** comes from the trade's own verb (pour, stitch, stamp), sits on the picture or product, never over text, a form or the action, and works by touch and keyboard.
 
@@ -64,7 +64,7 @@ For pages; apps use `app.md` ("Building screens", Feel; timing under "An HTML pr
 
 **M24. Scroll-linked motion is CSS** (`animation-timeline: view()` after the `animation` shorthand, in `@supports`, finished state elsewhere); once-only reveals use `craft.md`'s observer, watching a wrapper and animating its child; GSAP only for multi-step timelines or pinning, reported.
 
-**M25. Smooth scroll is light and never in the way.** At moment and showpiece, Lenis on GSAP's ticker (`showpiece.md`, 1); touch, reduced motion and keyboard paging stay native, in-page links land exactly, and forms, app screens and tool pages are never smoothed.
+**M25. Keep scrolling native** unless a requested effect needs smoothing (`showpiece.md`, 1). Touch, reduced motion and keyboard paging stay native, in-page links land exactly, and forms, app screens and tool pages are never smoothed.
 
 **M26. A sticky scene is as tall as its steps,** 50-70vh apart, stage leaving with the last step, stacked on phones, scroll speed untouched (`flow.md`).
 
@@ -114,4 +114,4 @@ Reveals and arrivals are motion the page performs; this is motion that answers s
 
 ## Verify
 
-**M39. `shot.js`** (`verify.md`, "Motion capture"): `--hover <target>` for hovers and interactions, `--frames N --every MS` for a loop, `--scroll-frames N` for a scroll moment, `--reduced-motion` for end states; `--interrupt <target>` for anything that opens, closes or switches (M41); a scene, arrival or page transition also `--scenes`, `--arrival`, `--transition` (over http), `--motion-metrics` and `--fallbacks`, and a showpiece `--perf-scroll`. Read every contact sheet.
+**M39. `shot.js`** (`verify.md`, "Motion capture"): combine the relevant flags. `--hover <target>` for hovers, `--frames N --every MS` for a loop, `--scroll-frames N` for scrolling, `--reduced-motion` for end states. `--interrupt` tests a reversible toggle; for tabs switch back to the previous tab by hand. For scenes, arrivals or page transitions use the matching flag, `--motion-metrics` and `--fallbacks`; for a showpiece add `--perf-scroll`. Read every contact sheet.

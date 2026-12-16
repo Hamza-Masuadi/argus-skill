@@ -1,14 +1,23 @@
 # Faults
 
-Contents: **Whole default looks** · **Faults found in real pages** · **What the checker reports**.
+Contents: **The subtraction pass** · **Whole default looks** · **Faults found in real pages** · **What the checker reports**.
 
-Last revised: 2026-11. These drift as models change.
+## The subtraction pass
 
-A default is a choice that appears because it is the default, and readers have learned to recognise it. **Nothing here is banned.** Each pattern below is fine when the brief, the existing system or the subject asks for it, and a user who asked for one gets it built well. The question for each: was this chosen, or did it just arrive? After replacing a default, check the replacement is not the next most common one; what cures that is a direction from the subject, a reference from the user, and the history.
+Start without these habits. Look again at phone and desktop size. For each one ask: **what would the visitor lose if this disappeared?** If nothing, leave it out or remove it in the requested area. In an audit, report rather than edit. Keep what the brief, brand, meaning or interaction calls for. Never strip an accessible name, control or state to silence a check.
+
+- **Buttons** (`button-arrow`): “Book a room”, not “Book a room →”. Remove routine arrows in text, icons and `::after`, not the link or its focus state. Keep the direction of a journey (Back, Next), a disclosure indicator or a genuine external-link cue.
+- **Labels** (`decorative-dot`, `eyebrow`): remove glowing or pulsing dots beside static copy, sparkle icons, pills above the headline, repeated eyebrow labels and ornamental dot separators. Preserve real status with a visible word, navigation context and meaningful metadata. Never suggest live activity without a source.
+- **Headlines** (`heading-voice`): “Bread baked this morning” needs no single italic or coloured word. Keep semantic emphasis, a cited title or a brand treatment. Instrument Serif and a cream background are choices, not shorthand for quality.
+- **Layout** (`numbered-grid`): remove numbering without a sequence, borders down the left without a distinction to mark, unnecessary cards and automatic rows of three icons. Keep genuine steps, comparisons and groups. Start with the content, not empty slots to fill.
+- **Effects**: skip the glow behind the hero, dithering for texture and the same scroll fade on every section. Keep the page readable without motion.
+- **Words**: check vague “real” and “quiet” claims and a succession of two-word sentences. Replace filler with a specific benefit or cut it; don't ban ordinary words (“quiet rooms” can matter). **Invented statistics or endorsements are never a taste call.** Use supplied evidence or omit the claim.
+
+The checker can spot some of the shapes, not why they are there. Inspect the rest by eye. Make the smallest correction and check that the resulting spacing, focus and meaning still work. Do not replace each removed device with a different ornament.
 
 ## Whole default looks
 
-Defaults arrive as a whole look: three or four features that come together because each makes the next feel natural. **Three shared features, none of them chosen, send the rough or page back to its idea**, not to a new coat of paint. One or two shared features are judged one by one.
+Defaults can arrive as a whole look. Three shared features, none of them chosen, are a reason to revisit the idea in new work. On an existing site this is not permission to redesign.
 
 - **The habitual set (what a dealt deal turns into when nothing pushes back).** A pale cream or near-white ground; the first screen as text on the left and a picture on the right; a small all-caps or monospace label above every heading; a monospace face for "designations"; a grid of equal cards numbered 01 to 04; a step timeline. With three or more present, change the skeleton or the type and ground, not the details (`build.md`, the section pass).
 - **The quiet editorial page.** A cream or off-white ground, a serif headline with one phrase in italic, small all-caps tracked labels above headings, tiny icons, a lot of empty space, everything muted. Each part is fine alone and when chosen for the subject; the set arriving by habit reads as "made by an AI" to many people now. Room must be earned by a strong thing in it.
@@ -52,4 +61,4 @@ Mostly in work that read as correct in code. Look for these on the captures.
 
 ## What the checker reports
 
-The checker measures many of these itself; read its messages rather than a list here (`node "<skill>/scripts/rules.js"` lists every rule with its tier). Its floor rules (contrast, overflow, covered content, broken actions, missing alt, text under 12px, video without a pause) are never waived. Its advisory rules (`blank-band`, `repeated-layout`, `lopsided-section`, `narrow-content`, `hero-crowded`, `hero-wordy`, `eyebrow`, `numbered-grid`, `motionless-page`, the colour and type prompts) ask you to look: keep what was chosen, and say why in the report.
+`node "<skill>/scripts/rules.js"` lists the floor and advisory rules. Taste prompts never raise the failure exit code. `motionless-page` only checks an explicit motion request. An ordinary still page needs no fix.

@@ -2,19 +2,17 @@
 
 **If `.argus/run.md` exists, read it first**, and again after any compaction.
 
-Produces: the dealt directions, the roughs, the choosing page, the pick, and the direction in `DESIGN.md` and `run.md`.
-
-**For any new site or page, the roughs (the number the owner chose: 1, 3 or 5) and the choosing page are always built, and the build stops for the owner's pick**, whatever the scale (for many pages, only the home page's first screen). Only when the owner said in words not to ask, or the run is unattended, pick by "Your recommendation" below, write `Picked by: builder` with the reason in `run.md`, and say so first thing in the report.
+**Standard**: one recommendation, built directly. Read "Dealing" and "The direction" only. **Studio**: `--effort studio` deals three by default; `--n` overrides the count. Only make roughs for multiple alternatives. For a site, compare the home page, not every page. A fixed look needs no deal.
 
 ## Dealing
 
-`node "<skill>/scripts/deal.js" directions` deals each direction its kind, a **concept** (at random from those that fit the business, never one this project was shown before), a hero composition and its structure class, a type pairing, a ground, a shape and candidate sections, all different across the set. Unless the level is still, it also deals a `Motion:` line: an arrival and one reveal each for headings, pictures and lists, fitted to the temperament (`motion.md`); this arrival replaces any the hero's build notes describe.
+`node "<skill>/scripts/deal.js" directions` suggests a kind, concept, first screen, type pairing, ground, shape and sections. Start with the content: choose `--kinds minimal|picture-led|expressive` if a kind already fits. For purposeful motion use `--motion moment` or `--motion showpiece`. The `Motion:` line offers options, not a list of effects to install. Without a reason to move, keep the defaults still, including when a hero describes an arrival.
 
-The owner's words filter first: `--no` with what they said would be wrong (`--no dark,serif,sticky-steps`), `--taste light|dark`, `--tone calm` (nothing loud), `--trade` (nothing its data says fails for this business). Pass `--picture` from the picture line, adding `,artwork` only when drawings can really be made (a generation tool, or the owner's own), `--pages many` for a site of several pages, and `--needs` naming assets you have (`form-in-hero` when a form or tool must sit beside the headline). The opt-in habits are dealt only when asked: `--allow side-by-side`, `--allow sticky-steps`, `--allow timeline`, and `--allow mono` (or `--needs code`) for code or technical data the page really has.
+The owner's words filter first: `--no dark,serif,split`, `--taste light|dark`, `--tone calm` (nothing loud), `--trade` (business fit). Pass `--picture` from the picture decision, adding `,artwork` only when available, `--pages many` for several pages and `--needs` for assets or requirements (`form-in-hero` for a form beside the headline). Only when asked: `--allow sticky-steps`, `--allow timeline`, `--allow mono` (or `--needs code` for technical data).
 
-**The concept is the idea; the rest is how it could be carried.** A ground or shape that fights the concept may be swapped (`deal.js list`), the reason noted. **A dealt hero is swapped only when it cannot be built with what exists** (no such picture can be found), never for variety or because the concept leads with words, and a `whole` hero only for another `whole` one. A pairing that truly cannot work is re-dealt, not swapped by hand: `deal.js directions --keep "<the other directions' Record ids>" --n 1 --kinds <its kind>`. A swapped hero never takes another direction's structure, nor becomes side-by-side (`heroes.md`, H11, including words as a column in one half of a full picture) unless asked.
+**Treat the deal as a starting point.** Swap a composition, face or ground when the actual material calls for it. A form and its explanation may belong side by side. A full-screen image needs a strong crop and readable text at both widths; otherwise separate the words and picture. Note the reason. To re-deal without copying the others: `deal.js directions --keep "<other Record ids>" --n 1 --kinds <kind>`.
 
-**Every direction is one you would ship**, so the owner finds it hard to choose. Minimal means few elements, not no picture: when pictures exist every direction uses them. A dealt kind that does not suit this visitor (a loud idea for a law firm) is replaced by a second of a kind that does.
+**Every direction is one you would ship.** Replace one that does not suit this visitor. Apply the subtraction pass in `faults.md` before building and on the captures.
 
 ## Remembered for
 
@@ -26,28 +24,30 @@ The directions differ in what leads the first screen and how much is on it. Two 
 
 ## The roughs
 
-Build the **first screen only** of each as one file in `.argus/roughs/` (`a.html`, `b.html`, `c.html`), composed with `compose.md` to rough finish: a headline from the brief, the real action, its own header, its picture from the shared batch, its dealt arrival. **Build them at the same time when the tool has subagents** (one each, given the brief, kit, direction, picture and the shared standard below), otherwise in turn. A rough is five to eight minutes of work, not a page. **A direction dealt a `Whole` line is built as that line says**: one image filling the screen with the words on it; a rough that grows a bar, band, panel or frame to hold them is rebuilt before it is shown.
+Build the **first screen only** of each in `.argus/roughs/` (`a.html`, `b.html`, `c.html`): a headline from the brief, the real action, its own header and any picture. Keep each file self-contained or put shared files in `assets/` beside it. Show the final state immediately, even in an embedded frame with no scroll or script. **Build them at the same time when the tool has subagents**; give each the brief, kit, direction and a different filename. Only the parent runs the browser, once all files are ready.
 
-**Sketches, when the tool can generate images.** Generate one 1440 by 900 picture of each first screen (concept, real headline, palette, the type's character), save them beside the choosing page and list each with `"image": "a.png"` in place of `"file"`. Only the one or two picked get an HTML rough, which the owner confirms, since a generated picture promises detail a page may not match; say where the rough differs.
+**Generated sketches** are an alternative to HTML only with explicit permission (`pictures.md`, "Generated pictures"). Inspect the images, label them as sketches and use `"image": "a.png"` instead of `"file"`. Use the same single pick. If a build was requested, report where the implementation differs; don't add a second approval step.
 
-**One look-and-fix pass each**: `shot.js .argus/roughs/a.html --widths 1440,390 --check --out .argus/shots/rough-a`, then fix it to the shared standard: readable in five seconds, its picture sharp, nothing colliding. A rough that still fails is replaced, or the set shows fewer and says why; never a foil.
+**Capture the set together**: `shot.js .argus/roughs/a.html --page .argus/roughs/b.html --page .argus/roughs/c.html --widths 1440,390 --check --out .argus/roughs/previews`. Adjust for the actual files. Look at each PNG, fix any unreadable, blank or colliding rough and refresh changed captures in the same per-page folder. The chooser uses both current widths for instant previews, with live HTML on demand. Never share a partial set as complete.
 
 ## The choosing page
 
-Copy `assets/compare.html` to `.argus/roughs/index.html` and write the list between its `argus:directions` markers, so it opens from a file. Each `file` is the rough's `.html` beside it: `"a.html"`, never a folder or a path from the project root. Open it as a file, or serve `.argus/roughs/` itself; a server for the site's folder cannot reach it.
+Put the ordered list in `.argus/roughs/directions.json` with `file` relative to it, not the project. For a phone-first app wrap it in `{ "surface": "app", "directions": [...] }`. Include every direction, in letter order:
 
 ```json
 [{ "file": "a.html", "name": "Harbour Instruments", "kind": "minimal", "idea": "The sentence: what leads and why",
    "palette": ["#ground", "#ink", "#accent"], "type": "Display over Body",
    "remembered": "the four words a visitor would say", "risk": "the trade-off it makes, plainly", "tag": "" },
- { "file": "b.html", "...": "..." }, { "file": "c.html", "...": "..." }]
+ { "file": "b.html", "name": "Shipping ledger" }, { "file": "c.html", "name": "Signal flags" }]
 ```
-
-`tag` is `"pick"` or `""`. Then **look at it**: `shot.js .argus/roughs/index.html --full --widths 1440`; every card must show its rough.
 
 - **Your recommendation** (the `"pick"` tag), by looking: which fits the owner's taste and these visitors, which would be remembered, which can carry every section. When two are close, take the less familiar; say why in `run.md`.
 - **Default looks**: a rough sharing three features with a whole default look nobody chose (`faults.md`) goes back to its idea.
-- **Show the owner and stop**: give the choosing page's address, then ask with the question tool when there is one (each direction's name, kind, idea and trade-off, plus "mix" and "change something"; for a mix, say what came from where). Set `Picked by: waiting` and build nothing more until they answer.
+- **Only when explicitly told to decide, skip questions or just build, or when unattended**: pick by the above, record why and skip the server and wait. A complete brief skips the interview, not a requested choice.
+- **Connected choice**: run `node "<skill>/scripts/choose.js" .argus/roughs` as a background task with completion notification (Claude Code: Bash with `run_in_background: true`). Read its first output line. Share that exact local link and your recommendation, never open it for the owner. Set `Picked by: waiting` with the task id. Wait for that task or a chat reply; do not block it with a second question tool.
+- Read the completed task's output. The command stops after one choice. Stop it if the owner answers in chat or requests a new set. After 15 minutes or an error, take the choice in chat; never guess.
+- **Without local background tasks**: show the captures in chat and ask for a letter or mix. For a portable page: Copy `assets/compare.html` to `.argus/roughs/index.html` and insert the list between its `argus:directions` markers. Check with `shot.js .argus/roughs/index.html --full --widths 1440`. Standalone buttons only copy; the owner must paste or reply.
+- **Interpret the result**: `Argus choice: B` selects B; `Argus choice: A+C` selects a mix. Map letters to the original list, state what the mix takes from each and update `Picked by:`. A pick never expands scope. For variants alone, record the choice and stop. Continue only if implementation was requested.
 - **Record what was shown**, picked or not: `deal.js record --history .argus/history.json <each shown concept id>` (an own concept as `concept:own:<short-name>`), so the next deal draws others.
 - **A new set** on request (calmer, bolder, more pictures): `deal.js directions --keep "<the pick's record ids>" --n 2 ...` re-deals the others away from the pick, or deal afresh with another `--seed`. Add the rejected to "Tried".
 

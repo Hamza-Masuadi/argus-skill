@@ -16,9 +16,9 @@ No composition is strong in itself; any is weak when unclear, crowded, poorly pi
 
 ## Picture and type
 
-**H11. A side-by-side first screen** (text in a column beside a picture, device or drawing: `calm-split`, `split-device-straddle`, `split-colour-fields`, `stacked-cards`, `sticky-index`) **is never dealt or swapped to unless the owner asked for one or a form or tool must sit beside the headline** (`deal.js --allow side-by-side`, or `--needs form-in-hero`; then one direction at most): the owner's standing preference, since every generated page falls into it. **Words as a column in one half of a full-bleed picture count the same** (the checker's `hero-split`); on a full picture the words go across it, low as a short cover line, or above or below it. When asked for, it fails if the photograph is weak or small, or the column crowded.
+**H11. A side-by-side first screen** works when the two parts help each other: explain a form while someone fills it, show the product beside its promise, or keep text off a detailed picture. Check which leads and the reading order when stacked at 390. `hero-split` is a prompt to look, not a reason to rearrange a working layout.
 
-**H12. A photograph, a muted loop or one piece of artwork filling the whole first screen, with the words set on it,** is the opening owners pick most; with photographs, the picture-led direction is dealt one. The words sit on the image, never over the subject (H16a-H16h).
+**H12. A whole-screen picture** suits a strong subject with space for words. Test the crop and contrast at both widths. If the offer disappears, change the layout, even when the dealer suggested `Whole`.
 
 **H13. Type crossing a picture is an option for an expressive direction,** when the picture has a calm area or a cut-out subject and every word reads. Build it as a stack (`grid-area: 1 / 1` with `z-index`), check the contrast on the pixels, and recompose at 390.
 
@@ -30,7 +30,7 @@ No composition is strong in itself; any is weak when unclear, crowded, poorly pi
 
 ## Full-bleed openings
 
-Left alone, a builder boxes the words (a bar under the picture, a panel on it, a column beside it) to get past the rules on faces and contrast, making a banner. Done as below, the screen stays one image.
+When the photograph is the point, try a single image. A caption or separate column is better than compromising the subject or the words.
 
 **H16a. Use it where being there is the offer:** places, hotels and hospitality, food and drink, travel and the outdoors, fitness, fashion, events, venues. Not for software (the product working is the picture), not where a photograph adds nothing (accountancy, legal, insurance), and not with a weak picture: then a split or type-led opening is better.
 
@@ -48,7 +48,7 @@ Left alone, a builder boxes the words (a bar under the picture, a panel on it, a
 
 **H16g. What follows keeps the opening's light:** the next section continues its palette (sampled from the picture), type and calm, with one more picture within the next screen or two, not a jump to a stock card grid.
 
-**H16h. Nothing segments the screen, and little is on it.** No solid bar along the foot, no panel or card over the picture, no column beside it, no row of badges or facts across it; the header is transparent on the picture. It holds the name, three or four links at most, one action, the headline and at most one short line; the second button, price note, reassurance, rating and facts go in the first section below. A bar under the picture (`photo-caption-bar`) is for a picture with no calm area that cannot be graded, and you say so in the record.
+**H16h. Keep the subject visible.** Start with the name, navigation, one action and a short headline. Use a transparent header only if legible. If price, conditions or reassurance matter to the decision, make room for them rather than obscuring the picture.
 
 **H16i. Artwork instead of a photograph** (`artwork-whole`): when the business has no photograph worth a whole screen and artwork can be made (drawn, rendered, or generated where the tool can), one scene in one style fills the screen the same way, with an empty region for the words. Mixed styles, mush lettering and odd hands fail it.
 

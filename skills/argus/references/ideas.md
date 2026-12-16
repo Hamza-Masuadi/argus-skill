@@ -7,7 +7,7 @@ Produces: the kit and tone, the survivors with their kinds and fingerprints, the
 ## The rules, most important first
 
 - **Write the kit before listing a single idea.** Pages that feel as if they understand the business show what the customer handles, does or gets, not a mood or a metaphor from nearby; ideas listed first come from habit.
-- **The kit has five kinds of thing**, eight to ten items in all: objects handled; instruments and documents; gestures and moments; systems of marking; phrases people really say there. Things from the building or the street rank last.
+- **The kit**: objects handled, instruments and documents, gestures, markings, phrases people really say there. A few specific items are enough for Standard.
 - **An idea says what leads the first screen and why it convinces this visitor**: "the finished kitchen, photographed large, with the price per metre beside the action". What leads answers the visitor's question fastest: the product or result shown clearly, the person they will meet, the price, the proof. A mechanism the visitor sees happen suits the expressive direction; the others need none.
 
 ## Where the ideas come from
@@ -46,13 +46,13 @@ If it reads "hero, three features, alternating blocks, pricing, call to action",
 
 ## The habit check
 
-Some forms turn up by habit: the side-by-side header, sticky steps or a scroll timeline, stacking cards, a bento grid, a count-up stat row, a marquee, a card grid of three. The first three are opt-in, built only when the owner asked or, for side-by-side, a form or tool must sit beside the headline (`heroes.md` H11, `motion.md` M10); that holds for every deal, swap and rework later. The rest are fine when the content has that shape; the fault is reaching for them first.
+Some forms turn up by habit: the split header, a full-screen picture, stacking cards, a count-up stat row, a marquee, a card grid of three. Use them when the content has that shape (`heroes.md`, H11); leave sticky steps and scroll timelines for an explicit request. Apply `faults.md`, "The subtraction pass".
 
 For each main section write the content's shape (a sequence? a comparison? one object? a place?) and pick the plainest form that fits: a sequence as numbered steps, a comparison as a table, a list as a list. The cure for habit is choosing by shape, not dressing the section in a metaphor.
 
 ## The three kinds
 
-The default set is one of each: **minimal** (few elements and one accent, the room filled by one strong thing), **picture-led** (sharp, true photographs or the product carry the page) and **expressive** (a bolder idea, an interaction or a committed colour, still clear in five seconds). None of them means a pale page by default. Swap a kind when the brief rules it out and say so.
+Standard picks the best fit; Studio usually shows one of each: **minimal** (a few elements, one leads), **picture-led** (photographs or the product carry the page) and **expressive** (a bolder idea, interaction or committed colour, still clear in five seconds). None means a pale page by default.
 
 ## Pictures, decided once
 

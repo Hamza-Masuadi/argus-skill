@@ -1,18 +1,14 @@
 # Ask
 
-For new work whose look is still open. The answers are what make this design the owner's instead of the one any model would produce. So: **one message, then wait; then the choosing page, then wait; then build.**
+For new work whose look is still open. Start with the brief, existing screens and `DESIGN.md`. These are possible questions, not a form.
 
 ## When to ask
 
-**If a person can answer, always send the one question message before designing, and wait for the reply.** Assume a person can answer in any interactive session, unless the request says otherwise or the harness clearly has no way to ask. Use the harness's question tool when there is one (AskUserQuestion, for example), so the owner taps choices; otherwise ask in plain text. A detailed brief is not permission to skip the owner.
-
-**Skip it only when the owner's request says so in words** ("don't ask", "no questions", "just build", "decide yourself") **or the run is unattended.** Then every question takes its recommended answer, and `run.md` lists each one as "assumed". "It is a benchmark", "the brief is complete", "nobody to answer" decided by you, or the size of the build are not reasons.
+Follow `SKILL.md` section 4. Skip this for Quick, audits and a fixed look. In Standard ask only if the answer would materially change the build and cannot be inferred (which product, platform, audience or action). In Studio ask about the open choices that would distinguish the alternatives. If nothing is missing, build. No questions or waiting when unattended or asked to decide.
 
 ## The message
 
-- **Start with one or two lines of what you took from the brief** ("From your brief: a defence-technology group with four divisions; investors and engineers are the visitors; a contact form is the action"), so the owner can correct it.
-- **Then ask the decisions that are the owner's taste and cannot be read from a brief**: about six or seven questions, each with choices and your recommended answer marked, and room for their own words.
-- A question the brief answered word for word is not asked again. Taste, pictures, motion and how many directions to show are always asked, briefly, with the recommended answer marked.
+- Send one message. Use the question tool if available. Give your reading of the brief in one line and ask only the missing questions. Wait for the reply.
 - Recommended answers are specific to this business. Options are a short label and one plain sentence. Never ask for fonts, hex values or a named style ("minimal or brutalist?"): that is your job.
 - There is no second round. Further questions wait until there is something to look at.
 
@@ -24,9 +20,9 @@ For new work whose look is still open. The answers are what make this design the
 
 **3. Pictures: your own, stock, generated, or none?** Offer "generated" only when an image-generation tool is in this session (check the tool list; never assume one): one light, their colours, noted once in the footer, listed to replace. Recommend their own when they have them, else stock photographs Argus finds; generated only when the owner or the brief asks for it (`pictures.md`).
 
-**4. How much should move?** **Still**: nothing moves but controls answering. **Moment** (recommended for business pages): the page moves quietly all the way down: smooth scroll, headings and pictures that reveal as they enter, every control responds, and one choreographed moment made for the subject. With the recommendation, say the temperament you took from the brief in a few words ("gentle and slow, because your visitors are worried", or composed, or lively; `showpiece.md`, "Temperament") so the owner can change it. **Showpiece** (recommended for a portfolio, studio, launch, fashion, culture or brand site): scenes, page transitions, smooth scroll (`showpiece.md`).
+**4. How much should move?** Only if motion is part of the brief. **Still**: responsive controls. **Moment**: one useful demonstration, such as an order moving from draft to dispatch. **Showpiece**: a deliberately immersive experience (`showpiece.md`). Say what the motion helps the visitor understand.
 
-**5. How many directions should I show you before I build?** Offer **1, 3 or 5, with 3 recommended**; five is the most. Each direction is a different idea for the whole page or screen, shown as a working first screen on one choosing page, to pick or mix. One means you choose and build it; the look-and-fix rounds stay the same. Always asked, on every new site, page, screen or dashboard whose look is still open. The answer is the number you deal (`deal.js directions --n`) and build.
+**5. How many directions?** Use the effort default unless the owner wants a say. Respect an explicit count (`--n 1` to `--n 6`); one means no choosing page.
 
 **6. What can I work from?** A logo, brand colours, screenshots of the product, a site they admire. On a Persuade page, ask for proof in the same question: "Your rating and number of reviews; real reviews word for word, with first name and date; years trading; accreditations; guarantees; press; staff who can be named." Recommend "I'll paste what I have"; a skipped answer means none was given, never that some may be written (`convert.md`, "Proof").
 
@@ -37,4 +33,4 @@ For new work whose look is still open. The answers are what make this design the
 - Restate what you took from the answers in two or three lines, so a misunderstanding is caught early.
 - A reference is the strongest input there is: study its palette, type, density, layout idea and tone, and say which you will carry over. Brand colours and a logo they have are kept, not reinvented.
 - Record the answers in `DESIGN.md` straight away, under "Product" and "This page" (`design-md.md`, "Shape"), and set `Asked:` in `run.md`.
-- The choice between designs comes after the owner has looked: build the directions, show the choosing page, then ask which, and wait (`directions.md`).
+- Only multiple Studio directions go to a pick (`directions.md`). Do not ask for a choice in chat while the connected chooser is waiting.

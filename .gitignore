@@ -1,5 +1,8 @@
+.argus/
 shots/
 variants/
+photos-candidates/
+argus-skill-*.tgz
 .DS_Store
 node_modules/
 build/

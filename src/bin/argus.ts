@@ -15,7 +15,7 @@
  *   npx argus-skill uninstall
  *   npx argus-skill list               show supported tools and where each reads skills
  *
- * Tools: shot, check, inventory, lint, rules, photos, deal.
+ * Tools: shot, audit, check, inventory, lint, rules, photos, deal, choose.
  * shot and check take --tap and --hover to reach a sheet, a later screen or a hover state before
  * capturing or checking, and --reduced-motion; shot takes --frames and --scroll-frames;
  * check and lint take --app for app prototypes.
@@ -74,7 +74,7 @@ export const TOOLS: readonly Tool[] = [
 const ALIASES: Record<string, string> = { codex: 'agents', amp: 'agents', vscode: 'copilot', github: 'copilot', windsurf: 'devin', 'claude-code': 'claude' };
 const DEFAULTS = ['claude', 'agents'];
 /** Helper scripts that run through this command. */
-const HELPERS: Record<string, string> = { lint: 'lint.js', shot: 'shot.js', photos: 'photos.js', deal: 'deal.js' };
+const HELPERS: Record<string, string> = { lint: 'lint.js', shot: 'shot.js', photos: 'photos.js', deal: 'deal.js', choose: 'choose.js' };
 
 type Command = 'install' | 'update' | 'uninstall' | 'list' | 'help';
 
@@ -155,9 +155,10 @@ function help(): void {
       '  npx argus-skill list                show supported tools and their folders',
       '',
       'Tools (the same scripts the skill uses):',
+      '  npx argus-skill audit <url-or-file> [--page <next>]... [--out DIR]  screenshots and audit.json',
       '  npx argus-skill shot <url-or-file> [--full] [--wait MS]  screenshots at phone and desktop widths',
       '  npx argus-skill check <url-or-file>            run the checker in a real browser at each width',
-      '      shot and check also take --height N, --scheme light|dark, --reduced-motion, --tap TARGET',
+      '      All three also take --page TARGET, --height N, --scheme light|dark, --reduced-motion, --tap TARGET',
       '      and --hover TARGET (repeatable: tap, or move the mouse onto, a CSS selector or text=Label',
       '      first, to reach a sheet or later screen or a hover state) and (check) --app for app',
       '      prototypes. shot also takes --frames N [--every MS] (screenshots in quick succession,',
@@ -167,7 +168,8 @@ function help(): void {
       '  npx argus-skill lint <file-or-folder> [--app]  scan source for common design slips (--app: an',
       '      app prototype, where one h1 per hash-routed screen is fine)',
       '  npx argus-skill rules [--json]                 list every rule check and lint apply',
-      '  npx argus-skill deal directions --n 3 --tone calm|lively|bold [--trade W] [--history FILE]',
+      '  npx argus-skill choose [roughs-folder]         print a local link and return the chosen letter(s)',
+      '  npx argus-skill deal directions [--effort standard|studio] [--n N] [--tone calm|lively|bold] [--trade W] [--history FILE]',
       '      deal design directions (hero, type pairing, ground, shape, sections) that differ',
       '      from each other and from the history; also deal list <library> [--tag X], deal show <id>,',
       '      deal record --history FILE <ids...>; deal --help for every option',
@@ -182,9 +184,8 @@ function help(): void {
       '  npx argus-skill photos sheet|grade|deliver|cutout ...   contact sheet, one grade for the set,',
       '      page-ready AVIF/WebP/JPEG with <picture> markup, background removal (photos <cmd> --help)',
       '',
-      'The installer and these tools make no network calls, except photos, which searches',
-      'Openverse and Wikimedia Commons (and Pexels when PEXELS_API_KEY is set), or reads the',
-      'Unsplash and Pexels pages given to photos add or series, and only when you run it.',
+      'Capture tools load the pages you specify and their resources. The chooser serves only on',
+      'this computer. Photos contacts image providers when you run it. The installer works offline.',
       '',
       'Install options:',
       '  --global           install for your user account instead of this project',
@@ -224,6 +225,16 @@ export function main(raw: string[], home: string = os.homedir(), cwd: string = p
   const helper = HELPERS[first];
   if (helper) return runHelper(helper, raw.slice(1));
   const wantsHelp = raw.slice(1).some((a) => a === '--help' || a === '-h');
+  if (first === 'audit') {
+    if (raw.length < 2 || wantsHelp) {
+      console.log('Usage: npx argus-skill audit <url-or-file> [--page <next>]... [--before DIR] [--out DIR] [--widths 390,1440]');
+      console.log('Capture and check each page. Saves screenshots and audit.json, never edits the site.');
+      console.log('After repairs, add --before <first-output> and use a new --out for side-by-side images.');
+      console.log('Exit 4 means P0 or P1 findings.');
+      return wantsHelp ? 0 : 1;
+    }
+    return runHelper('shot.js', ['--audit', ...raw.slice(1)]);
+  }
   if (first === 'inventory') {
     if (raw.length < 2 || wantsHelp) {
       console.log('Usage: npx argus-skill inventory <url-or-file> [--against <existing-page>]');

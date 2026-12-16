@@ -1,5 +1,5 @@
 {
-  "about": "Whole-site looks taken from real, admired websites (research/real-sites, 108 sites looked at in November 2026): what the site is built around and what a visitor would remember. seen names sites that are built this way; picked marks one an owner chose in testing. Dealt at random by deal.js, filtered by the business; always made from the business's own things, never copied from a site named here. family groups looks that would read alike, so one set never holds two of a family. suits/avoid/only use sector words (care, professional, software, hospitality, food, maker, shop, studio, trades, culture, learning, outdoor) or any. needs: photographs. loud: never with a calm tone. ground and voice, where the look fixes them: the ground families (light, mid, dark, colour) and the heading voice (serif or sans) the dealer leans to. firstScreen, where the leads field cannot say it: type (no picture on the first screen: never dealt with a hero that shows a photograph, artwork or drawing) or picture (the first screen needs a picture: never dealt with a picture-free hero); a concept that leads with a picture needs one without saying so. onPicture: whether the concept may open on a hero whose one picture fills the whole first screen with the words on it; absent, only a concept that needs a picture may, so a look led by type, flat colour, a list or an object never gets one. true marks a look that keeps its idea on such a picture (a heading voice, a header detail, an ending); false marks one that needs a picture but not one filling the screen. colourNote: how the look's several colours, or its committed ground, relate as one set (colour.md, C23). prices: the first screen leads with a price list, an offer table or a figure; at most one direction in a set leads that way. needs: artwork means drawn or generated artwork made for the business (dealt only with --picture artwork or --needs illustration). weight: the display weight range the look asks for (a light or regular look, never bold); the dealer prints it in place of the pairing's weight and prefers a display face that can be set that light.",
+  "about": "Whole-site looks taken from real, admired websites (research/real-sites, 108 sites looked at in November 2026): what the site is built around and what a visitor would remember. seen names sites that are built this way; picked marks one an owner chose in testing. Dealt at random by deal.js, filtered by the business; always made from the business's own things, never copied from a site named here. family groups looks that would read alike, so one set never holds two of a family. suits/avoid/only use sector words (care, professional, software, hospitality, food, maker, shop, studio, trades, culture, learning, outdoor) or any. needs: photographs. loud: never with a calm tone. moves: needs motion, never dealt on a still page. ground and voice, where the look fixes them: the ground families (light, mid, dark, colour) and the heading voice (serif or sans) the dealer leans to. firstScreen: type (no photograph, artwork or drawing), picture (a picture is needed) or whole (the picture needs the whole screen); a concept that leads with a picture needs one without saying so. onPicture: whether the concept may open on a hero whose one picture fills the whole first screen with the words on it; absent, only a concept that needs a picture may, so a look led by type, flat colour, a list or an object never gets one. true marks a look that keeps its idea on such a picture (a heading voice, a header detail, an ending); false marks one that needs a picture but not one filling the screen. colourNote: how the look's several colours, or its committed ground, relate as one set (colour.md, C23). prices: the first screen leads with a price list, an offer table or a figure; at most one direction in a set leads that way. needs: artwork means drawn or generated artwork made for the business (dealt only with --picture artwork or --needs illustration). weight: the display weight range the look asks for (a light or regular look, never bold); the dealer prints it in place of the pairing's weight and prefers a display face that can be set that light.",
   "concepts": [
     {
       "id": "place-full-bleed",
@@ -9,7 +9,8 @@
       "kinds": [
         "picture-led"
       ],
-      "idea": "One photograph or video still of the business's own place fills the first screen. The name or one line sits low at the left in large light type; the header holds a small logo and one action in the business's own verb.",
+      "firstScreen": "whole",
+      "idea": "One photograph of the business's own place fills the first screen. The name or one line sits where the view leaves space; the header holds a small logo and one action in the business's own verb.",
       "signature": "the view of the place",
       "suits": [
         "hospitality",
@@ -33,15 +34,15 @@
       ]
     },
     {
-      "id": "italic-over-capitals",
-      "name": "Italic over capitals, on the view",
+      "id": "title-at-dusk",
+      "name": "The building at dusk",
       "family": "place",
       "leads": "picture",
       "kinds": [
         "picture-led"
       ],
-      "idea": "A full-screen picture of the building in its landscape at dusk, darkened a little. Centred on it, a two-line heading: a light italic serif line over wide light capitals. Centred logo; small pill actions in the corners.",
-      "signature": "the two-line heading on the view",
+      "idea": "A photograph of the building in its landscape at dusk. A light serif title picks up the colour of the lit windows. Keep the action clear of the view.",
+      "signature": "the light in the windows",
       "suits": [
         "hospitality",
         "care",
@@ -71,7 +72,7 @@
         "minimal",
         "picture-led"
       ],
-      "idea": "On a warm off-white ground, a centred serif headline, two pill actions and one quiet line of proof. A wide photograph of the business's own room, with rounded corners, starts just above the fold.",
+      "idea": "On a light ground, a serif headline and the main action lead into a wide photograph of the business's own room. Show enough of the room to recognise it at a glance.",
       "signature": "the calm headline over their real room",
       "suits": [
         "care",
@@ -162,7 +163,8 @@
       "kinds": [
         "picture-led"
       ],
-      "idea": "Pictures are only ever full screen, one to a screen, with a few words as a caption in a corner; the page reads like a slow film of the place.",
+      "firstScreen": "whole",
+      "idea": "A sequence of views of the place, one to a screen, each with a short caption. Choose this only when each view tells a different part of the story.",
       "signature": "scrolling through the place",
       "suits": [
         "hospitality",
@@ -217,7 +219,7 @@
       "kinds": [
         "picture-led"
       ],
-      "idea": "The full-screen picture of the place carries a slim bar of dates and a button docked along its lower edge; everything else stays out of the picture's way.",
+      "idea": "A slim bar of dates and a booking button sits along the lower edge of the view, clear of the subject.",
       "signature": "booking straight from the view",
       "suits": [
         "hospitality",
@@ -472,7 +474,7 @@
         "picture-led",
         "expressive"
       ],
-      "idea": "The first screen is a full photograph; everything after it sits on one deep colour taken from that photograph, with light type.",
+      "idea": "The opening photograph sets the palette. Everything after it sits on one deep colour taken from that photograph, with light type.",
       "signature": "the photograph opening into the dark",
       "colourNote": "The deep colour is the photograph's own darkest large area; an accent on it relates to that hue, or is the photograph's one contrast colour used small (colour.md, C23).",
       "suits": [
@@ -1006,6 +1008,7 @@
       "id": "working-diagram",
       "name": "The diagram that works",
       "family": "software",
+      "moves": true,
       "leads": "object",
       "kinds": [
         "expressive",

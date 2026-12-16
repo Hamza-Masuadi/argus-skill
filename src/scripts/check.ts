@@ -1171,11 +1171,10 @@
     if (hasMotion && !hasReduced) add('reduced-motion', 'P1', null, 'The page animates but has no prefers-reduced-motion rule.');
   });
 
-  // A page where nothing moves outside prefers-reduced-motion: no animation, no scroll-driven effect,
-  // no transition beyond a colour change. Exempt when the owner chose still (data-argus-motion="still").
+  // Stillness is fine unless the page explicitly calls for motion.
   rule('motionless-page', () => {
-    if (appMode) return;
-    if ([document.documentElement, document.body].some((n) => n?.getAttribute('data-argus-motion') === 'still')) return;
+    const level = document.documentElement.dataset.argusMotion ?? document.body?.dataset.argusMotion;
+    if (appMode || (level !== 'moment' && level !== 'showpiece') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const COLOUR = /^(color|background-color|background|border-color|border-(top|right|bottom|left)-color|outline-color|outline|text-decoration-color|text-decoration|fill|stroke|caret-color|accent-color|box-shadow|text-shadow|none)$/;
     const MOVING = /\b(transform|translate|scale|rotate|opacity|clip-path|filter|inset|top|left|height|width|max-height|grid-template-rows|background-position|letter-spacing)\s*:/;
     const STATE = /:hover|:focus|:active|:checked|:target|\.is-|\.in-view|\.visible|\.shown|\.revealed|\.open|\[data-|\[aria-/;
@@ -1204,9 +1203,8 @@
     };
     for (const list of ruleLists()) scan(list);
     if (!moves && anyAll && stateMoves) moves = true;
-    if (!moves) add('motionless-page', 'P2', null, 'Nothing on the page moves outside prefers-reduced-motion: no arrival, no reveals, no transition beyond a colour change. ' +
-      'Every page gets the baseline unless the owner chose still (motion.md, "How much"): an arrival for the first screen, reveals as sections enter, hover, focus and press states that show something, and one choreographed moment. ' +
-      'If the owner asked for no motion, set data-argus-motion="still" on <html>.');
+    if (!moves) add('motionless-page', 'P2', null, 'data-argus-motion="' + level + '" requests motion, but no animation, scroll effect or transition beyond a colour change was found. ' +
+      'Check that the intended motion runs with reduced motion off, or remove the request if stillness was chosen (motion.md).');
   });
 
   // Movement that never stops needs a way to pause it.
@@ -1392,6 +1390,104 @@
       if (++reported >= 2) break;
     }
   });
+
+  // A generated mark can be visible without adding anything to innerText.
+  const generatedMarks = (el: Element): CSSStyleDeclaration[] => ['::before', '::after'].map((p) => getComputedStyle(el, p))
+    .filter((s) => s.content !== 'none' && s.content !== 'normal' && s.display !== 'none' && s.visibility === 'visible' && parseFloat(s.opacity) > 0);
+
+  function buttonLink(el: Element): boolean {
+    const cs = getComputedStyle(el);
+    const bg = rgba(cs.backgroundColor);
+    const behind = el.parentElement ? backgroundOf(el.parentElement) : null;
+    if (bg[3] >= 0.5 && (!behind || ratio(over(bg, behind), behind) >= 1.1)) return true; // a filled link
+    return parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none' && parseFloat(cs.paddingLeft) >= 8; // an outlined link
+  }
+
+  rule('button-arrow', () => {
+    const arrow = /[→↗➔➜➝➞➤➡⟶⇒⇢←⟵›»❯]/;
+    const icon = /(?:^|[^a-z])(?:(?:arrow|chevron)[-_\s]?(?:left|right|forward|up[-_\s]?right)|north[-_\s]?east)(?:icon)?(?![a-z])/i;
+    const direction = /^(?:(?:go|move|step|jump|scroll)(?: to(?: the)?)?\s+)?(?:back|next|prev(?:ious)?|forward|left|right|up|down|return|continue|skip|download|upload|sort|expand|collapse)\b/i;
+    for (const el of all('button, [role="button"], input[type="submit"], input[type="button"], a[href]')) {
+      if (!isSeen(el) || el.closest('[data-mock], [role="toolbar"], [role="tablist"], [aria-sort]')) continue;
+      if (el.matches('[aria-expanded], [aria-pressed], [aria-checked], [aria-haspopup], [aria-controls], [download], [rel~="prev"], [rel~="next"], [rel~="external"], [target="_blank"]')) continue;
+      if (el instanceof HTMLAnchorElement) {
+        if (el.origin !== location.origin) continue;
+        if (!el.matches('[role="button"]') && !/(^|[\s_-])(cta|btn|button)($|[\s_-])/i.test(el.className) && !buttonLink(el)) continue;
+      }
+      const text = (el instanceof HTMLInputElement ? el.value : textOf(el)).replace(/[\uFE0E\uFE0F]/g, '').trim();
+      if (!text || text.length > 64 || direction.test(text.replace(/^[^\p{L}]+/u, '')) || direction.test(el.getAttribute('aria-label') ?? '')) continue;
+      // A glyph between two places (Oslo → Bergen) explains the route.
+      const edge = arrow.test(text[0]!) || arrow.test(text.at(-1)!);
+      // Neither an accessible name nor an icon font's ligature is a visible button label.
+      let hasArrow = false, hasLabel = false;
+      for (const part of [el, ...all<Element>(':not(svg *)', el)]) {
+        if (!isSeen(part) || isScreenReaderOnly(part)) continue;
+        const t = part instanceof HTMLInputElement ? part.value : ownText(part);
+        if (part !== el && icon.test([t, part.getAttribute('class'), part.getAttribute('data-icon'), part.getAttribute('data-lucide'), part.getAttribute('data-feather'),
+          part.getAttribute('aria-label'), part.getAttribute('alt'), part.querySelector('use')?.getAttribute('href')].join(' '))) {
+          hasArrow = true;
+          continue;
+        }
+        if (/\p{L}/u.test(t)) hasLabel = true;
+        if ((edge && arrow.test(t)) || generatedMarks(part).some((s) => arrow.test(s.content))) hasArrow = true;
+      }
+      if (hasArrow && hasLabel) add('button-arrow', 'tell', el, 'An arrow sits beside the button label. Drop the arrow if the words already explain the action; keep it for a real direction or change of state (faults.md).');
+    }
+  });
+
+  rule('decorative-dot', () => {
+    const bullet = /^[•●∙]$/;
+    const status = /\bstatus\s*:|\b(online|offline|connected|disconnected|operational|degraded|outage|recording)\b|^(?:available|away|busy|idle|live|active|inactive|open|closed|do not disturb)(?: now)?$/i;
+    const dot = (el: Element, s: CSSStyleDeclaration, text: string): boolean => {
+      if (s.position === 'fixed' || parseFloat(s.marginLeft) > 24 || parseFloat(s.marginRight) > 24) return false;
+      if (bullet.test(text)) {
+        if (parseFloat(s.fontSize) > 24) return false;
+      } else {
+        const w = parseFloat(s.width), h = parseFloat(s.height), radius = s.borderTopLeftRadius;
+        if (text || s.display === 'inline' || !(w >= 4 && w <= 16 && Math.abs(w - h) <= 1)) return false;
+        if (parseFloat(radius) < (radius.endsWith('%') ? 45 : w * 0.45) || (rgba(s.backgroundColor)[3] === 0 && s.backgroundImage === 'none')) return false;
+      }
+      const shadow = text ? s.textShadow : s.boxShadow;
+      const glow = /(?:\s|\()0px 0px (?:[1-9]|0px [1-9])/.test(shadow + ' ' + s.filter);
+      // A repeated fade or change of size is a pulse. Rotation alone is not.
+      return glow || (s.animationName !== 'none' && running.some((a) => {
+        const fx = a.effect;
+        if (!(fx instanceof KeyframeEffect) || fx.target !== el || a.playState !== 'running' || (fx.getTiming().iterations ?? 1) <= 1) return false;
+        return fx.getKeyframes().some((k) => 'opacity' in k || 'scale' in k || 'boxShadow' in k || 'filter' in k || /scale/.test(String(k.transform)));
+      }));
+    };
+    // A small glowing ornament elsewhere in the same container is not beside the words.
+    const beside = (mark: Element, copy: Element): boolean => {
+      const r = mark.getBoundingClientRect();
+      const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent?.trim() || mark.contains(n) || !n.parentElement || !isSeen(n.parentElement)) continue;
+        range.selectNodeContents(n);
+        for (const t of range.getClientRects()) {
+          if (t.top < r.bottom && t.bottom > r.top && Math.max(t.left - r.right, r.left - t.right) <= 24) return true;
+        }
+      }
+      return false;
+    };
+    const reported = new Set<Element>();
+    for (const el of pool()) {
+      if (!(el instanceof HTMLElement) || el.closest('li, [role="listitem"], [data-mock], label, input, button, select, textarea, [role="button"], [role="switch"], [role="radio"], [role="checkbox"], [aria-checked], [role="status"], [role="alert"], [aria-live], [data-status], [data-presence]')) continue;
+      const text = textOf(el);
+      if (text.length > 64 || !isVisible(el)) continue;
+      const mark = !text || bullet.test(text);
+      if (!(mark && dot(el, getComputedStyle(el), text)) && !generatedMarks(el).some((s) => dot(el, s, s.content.slice(1, -1).trim()))) continue;
+      let copy = mark ? el.parentElement : el;
+      if (copy && !textOf(copy)) copy = copy.parentElement; // a pulse layered over a second dot
+      if (!copy || reported.has(copy) || !isSeen(el)) continue;
+      const label = textOf(copy).replace(/[•●∙]/g, '').trim();
+      if (label.length > 64 || !/\p{L}/u.test(label) || [label, el.title, el.getAttribute('aria-label'), copy.getAttribute('aria-label')].some((t) => t && status.test(t))) continue;
+      if (mark && !beside(el, copy)) continue;
+      reported.add(copy);
+      add('decorative-dot', 'tell', copy, 'A glowing or pulsing dot draws attention to this label. Drop the dot unless it signals a real status or presence; name that status in words (faults.md).');
+    }
+  });
+
   rule('filler-words', () => {
     const bodyText = document.body.innerText ?? '';
     const slop = ['elevate', 'seamless', 'seamlessly', 'unlock', 'supercharge', 'effortless', 'effortlessly', 'reimagine', 'revolutionize',
@@ -1697,12 +1793,7 @@
       if (!onFirstScreen(r) || r.width < 60 || r.height < 28) return false;
       const name = textOf(el) || el.getAttribute('aria-label') || (el as HTMLInputElement).value || '';
       if (name.trim().length < 2) return false;
-      if (el.tagName !== 'A') return true;
-      const cs = getComputedStyle(el);
-      const bg = rgba(cs.backgroundColor);
-      const behind = el.parentElement ? backgroundOf(el.parentElement) : null;
-      if (bg[3] >= 0.5 && (!behind || ratio(over(bg, behind), behind) >= 1.1)) return true; // a filled link
-      return parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none' && parseFloat(cs.paddingLeft) >= 8; // an outlined link
+      return el.tagName !== 'A' || buttonLink(el);
     });
     if (!found) add('first-screen-no-action', 'P2', null, 'No button or button-styled link is visible on the first screen at ' + vw + 'px; the main action should be reachable without scrolling.');
   });
@@ -3114,7 +3205,7 @@
   });
 
   // ---- hero and layout ---------------------------------------------------------------------
-  // The words in one half of the first screen and a picture in the other: the habit opening.
+  // The words in one half of the first screen and a picture in the other.
   rule('hero-split', () => {
     if (vw < 1024 || !design) return;
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity, chars = 0;
@@ -3133,7 +3224,7 @@
       chars += text.length;
     }
     if (chars < 20 || right <= left) return;
-    // A form or tool beside the headline is the one case a split answers (heroes.md, H11).
+    // A form or tool beside the headline already gives the split a job (heroes.md, H11).
     const first = Array.from(document.querySelectorAll('form, [data-mock], [role="application"]')).some((el) => { const r = el.getBoundingClientRect(); return isVisible(el) && r.top < vh * 0.8 && r.bottom > 0 && r.height > 120; });
     if (first) return;
     const inLeft = right <= vw * 0.58, inRight = left >= vw * 0.42;
@@ -3153,8 +3244,7 @@
     dbg('hero-split text ' + Math.round(left) + '-' + Math.round(right) + ' picture ' + Math.round(covered));
     if (covered >= (x1 - x0) * vh * 0.3) {
       add('hero-split', 'P3', null, 'The first screen at ' + vw + 'px reads as a split: the words stand as a column in the ' + (inLeft ? 'left' : 'right') + ' half with a picture or drawing filling the other. ' +
-        'That is the opening every generated page falls into, and it is built only when the owner asked for it or a form or tool must sit beside the headline (heroes.md, H11). ' +
-        'Otherwise recompose: the words across or over the picture, above it, below it, or the picture as a band; fine to keep when the owner asked.');
+        'Keep the split if the picture helps explain the words alongside it. If the halves compete, try the words above the picture or across it (heroes.md, H11).');
     }
   });
 
@@ -3597,7 +3687,7 @@
 
   // A heading that switches face, italic or colour for a word or two, or headings of a level set in different faces.
   rule('heading-voice', () => {
-    const skip = 'nav, footer, [data-mock], [role="img"], svg, dialog, [aria-hidden="true"]';
+    const skip = 'nav, footer, [data-mock], [role="img"], svg, dialog, [aria-hidden="true"], cite, .wordmark, .logo, .brand, [itemprop~="brand"]';
     const family = (cs: CSSStyleDeclaration): string => (cs.fontFamily.split(',')[0] ?? '').replace(/["']/g, '').trim().toLowerCase();
     const italic = (cs: CSSStyleDeclaration): boolean => /italic|oblique/.test(cs.fontStyle);
     const rgb = (c: string): number[] | null => {
@@ -3622,7 +3712,7 @@
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         const n = (t.textContent ?? '').replace(/\s+/g, '').length;
         const el = t.parentElement;
-        if (!n || !el || el.closest('[aria-hidden="true"], a, button') || !isVisible(el)) continue;
+        if (!n || !el || el.closest(skip + ', a, button') || !isVisible(el)) continue;
         runs.push({ el, n });
       }
       const total = runs.reduce((s, r) => s + r.n, 0);
@@ -3647,7 +3737,8 @@
       }
       if (odd > 0 && odd < total * 0.6) mixed.push(h);
     }
-    if (mixed.length) add('heading-voice', 'P3', mixed[0]!, mixed.length + ' heading(s) switch face, italic or colour for a word or two; emphasis belongs to the words, the size or the line break, unless the brand\'s own lettering mixes (type.md, T11).');
+    if (mixed.length) add('heading-voice', 'P3', mixed[0]!, mixed.length + (mixed.length === 1 ? ' heading switches' : ' headings switch') + ' to italics, a different face or an accent colour for a word or two. ' +
+      'Keep a change that carries meaning, such as a citation or brand lettering. If it only decorates a word, try the heading in one voice (type.md, T11).');
     const faces = new Map<string, Element[]>();
     for (const h of all('h2')) {
       if (!isVisible(h) || h.closest(skip) || parseFloat(getComputedStyle(h).fontSize) < 24) continue;
@@ -3656,7 +3747,7 @@
     }
     if (faces.size > 1) {
       const minor = [...faces.values()].sort((a, b) => a.length - b.length)[0]!;
-      add('heading-voice', 'P3', minor[0]!, 'Section headings are set in ' + faces.size + ' faces (' + [...faces.keys()].join(', ') + '); one level, one face (type.md, T11).');
+      add('heading-voice', 'P3', minor[0]!, 'Section headings are set in ' + faces.size + ' faces (' + [...faces.keys()].join(', ') + '). If they serve the same role, try one face (type.md, T11).');
     }
   });
 

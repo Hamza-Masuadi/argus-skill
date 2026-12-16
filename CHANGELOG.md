@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 - 2026-12-16
+
+- **Choose the right amount of work.** Quick handles small edits, Standard builds one recommendation and Studio explores three directions. `deal directions` now returns **one** by default. Use `--effort studio` or `--n 3` for the previous count.
+- **Audit an existing site.** `audit` captures the supplied pages at 390 and 1440px and writes `audit.json`. After repairs, use `--before` with a separate `--out` to get matched, side-by-side images. The CLI collects evidence; the agent makes edits only when asked.
+- **One choice, delivered.** `choose` serves finished roughs on a temporary local link. A pick or mix goes back to the waiting command. The standalone page explicitly copies the choice for chat. Previews wrap, retry late files and can use the checked phone and desktop captures.
+- **Fewer browser launches.** `--page` batches targets in one headless browser with isolated page contexts. Argus prefers an installed Chrome Headless Shell and no longer waits on its own font deadline after fonts are ready.
+- **Less automatic decoration.** The new `button-arrow` and `decorative-dot` checks flag likely ornaments for review. Heading emphasis and split layouts are contextual. Pages start still unless motion is called for; `--motion moment` and `--motion showpiece` remain available. Saved style IDs still resolve.
+- **New examples.** Night Heron, Clockwise and Apsis show desktop and phone layouts. The catalogue now has 98 browser checks and 32 source checks.
+
 ## 0.5.3 - 2026-12-12
 
 - **One voice per heading.** A new check, `heading-voice`, reports a heading where a word or two switches to italic, a second face or the accent colour, and section headings set in more than one face. The type guide (T11) now says emphasis comes from the words, the size or the line break; a brand whose own lettering mixes keeps it, with the reason in `DESIGN.md`. The idea library no longer suggests an italic word.

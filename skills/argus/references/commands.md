@@ -20,7 +20,7 @@ Change nothing a user would call a redesign. Every change must be explainable in
 
 ## audit
 
-A measured check of a screen or a whole product, ending in a score and a ranked list; it changes nothing unless asked. Capture and run the checker at phone and desktop widths (`verify.md`); walk the screen by keyboard, at 200% text and with reduced motion; complete the main task. Score five areas 0-4, each with a one-line reason and its evidence (a capture and width, or `file:line`); an area or state not checked is scored **not inspected**, never guessed: **accessibility**, **responsiveness**, **consistency**, **states**, **clarity** (0 broken for some users, 2 works with visible problems, 4 nothing to add). Findings use `review.md`'s format, measured ones kept apart from judgement ones. End with the score table, the count of findings by severity and the five fixes with the best return.
+Follow `audit.md` independently of the design stages. Audit a screen, flow or site without changing it. Only an explicit fix request continues from the ranked findings to repairs and matched before/after screenshots. `shot.js --audit` gathers the evidence; the agent inspects it and makes any requested fixes.
 
 ## typeset
 
@@ -32,7 +32,7 @@ Fix or introduce colour (`colour.md`). List every colour in use and its job; mer
 
 ## animate
 
-Add the motion a page is missing, or remove motion with no purpose (`motion.md`; safety in `craft.md`). Size it to the direction and the motion level (`showpiece.md`: moment unless the site is a showpiece); Operate surfaces get feedback and state changes only. Choose effects from `effects.md` (a showpiece scene from its starter, copying only the marked blocks); a scene, arrival or transition gets the motion capture, and every control that opens, closes or switches gets `--interrupt` (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each animation added or removed with its purpose, and that the no-script and reduced-motion versions were looked at.
+Add motion for a stated purpose or remove effects with none (`motion.md`; safety in `craft.md`). Operate surfaces get feedback and state changes only. Choose only relevant effects from `effects.md`. Capture the actual sequence; use `--interrupt` on reversible toggles (`verify.md`). When asked to calm a page, cut in this order: motion with no subject, looping decoration, scroll-linked effects, then long durations. Report each change and which fallbacks were checked.
 
 ## simplify
 
@@ -40,4 +40,4 @@ Remove what is not earning its place. State in one sentence what the user is her
 
 ## variants
 
-Show several distinct directions on one choosing page at any time: the brief, ideas and directions stages (`brief.md`, `ideas.md`, `directions.md`) with the user choosing. Three by default, five at most, built into `.argus/roughs/` with `index.html` copied from `assets/compare.html` (`directions.md`). For a dashboard, tool or app the variants are working-screen roughs (`product.md`, `app.md`). Record the chosen one in `DESIGN.md` and the others under "Tried"; delete the roughs unless the user wants them kept.
+Use Studio: `brief.md`, `ideas.md`, `directions.md`. Three distinct alternatives by default; respect an explicit count. For a dashboard, tool or app use working-screen roughs (`product.md`, `app.md`). Follow the single chooser handoff in `directions.md`. For variants alone stop after recording the choice; don't build the rest without a build request.

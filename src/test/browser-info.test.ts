@@ -15,6 +15,41 @@ import { findBrowser, stopBrowser } from '../scripts/shot';
 const browser = findBrowser();
 const skip = browser ? false : 'no Chrome-family browser installed';
 
+test('prefer the newest installed windowless shell, but never override ARGUS_BROWSER', (t) => {
+  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-browser-cache-'));
+  const original = { ...process.env };
+  t.after(() => {
+    process.env = original;
+    fs.rmSync(cache, { recursive: true, force: true });
+  });
+  process.env.PLAYWRIGHT_BROWSERS_PATH = cache;
+  delete process.env.ARGUS_BROWSER;
+  const platform = process.platform === 'darwin' ? `mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}` : process.platform === 'win32' ? 'win64' : 'linux64';
+  const binary = process.platform === 'win32' ? 'chrome-headless-shell.exe' : 'chrome-headless-shell';
+  const install = (revision: number) => {
+    const dir = path.join(cache, `chromium_headless_shell-${revision}`, `chrome-headless-shell-${platform}`);
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, binary);
+    fs.writeFileSync(file, '', { mode: 0o755 });
+    return file;
+  };
+  const old = install(999);
+  const latest = install(1001);
+  fs.mkdirSync(path.join(cache, 'chromium_headless_shell-1002'));
+  assert.equal(findBrowser(), latest);
+  process.env.HOME = cache;
+  process.env.XDG_CACHE_HOME = cache;
+  process.env.LOCALAPPDATA = cache;
+  process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(cache, 'empty');
+  const fallback = path.join(cache, process.platform === 'darwin' ? 'Library/Caches' : '', 'ms-playwright');
+  const revision = 'chromium_headless_shell-1001';
+  fs.mkdirSync(fallback, { recursive: true });
+  fs.renameSync(path.join(cache, revision), path.join(fallback, revision));
+  assert.equal(findBrowser(), path.join(fallback, path.relative(cache, latest)));
+  process.env.ARGUS_BROWSER = old;
+  assert.equal(findBrowser(), old);
+});
+
 test('the browser the browser tests use starts headless and reports its version', { skip }, async (t) => {
   const port = await new Promise<number>((r) => {
     const s = net.createServer().listen(0, '127.0.0.1', () => {

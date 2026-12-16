@@ -1,7 +1,7 @@
 {
   "name": "argus-skill",
-  "version": "0.5.3",
-  "description": "Argus: a design skill for AI coding agents, built around looking at the rendered result. This package installs it for Claude Code, Cursor, Codex, Gemini CLI and others.",
+  "version": "0.6.0",
+  "description": "A design skill for Claude Code, Cursor, Codex and other coding agents. Build responsive interfaces, audit rendered pages and compare before and after screenshots.",
   "bin": {
     "argus-skill": "bin/argus.js"
   },
@@ -21,6 +21,9 @@
     "codex",
     "gemini-cli",
     "design",
+    "visual-testing",
+    "responsive-design",
+    "accessibility",
     "ui",
     "ux",
     "skill"

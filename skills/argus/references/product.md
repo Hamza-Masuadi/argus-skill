@@ -19,7 +19,7 @@ The first screenful answers the first two without scrolling. A wall of equal til
 
 ## Directions for a working screen
 
-New Operate work with an open look gets the questions and the choosing page like any new work: open **Making the directions** below. When extending a product, `extend.md` governs and the existing screens are the direction. When the user has fixed the look, skip the roughs and write the direction block (in that section) from what they gave.
+Standard: recommend one working layout and build it. Studio with alternatives: open **Making the directions** below. When extending, `extend.md` governs and existing screens are the direction. When the user has fixed the look, skip the roughs.
 
 Character comes from structure, density and how the main figure is presented, not decoration. One distinctive idea is plenty.
 
@@ -82,15 +82,15 @@ Open only the sections below that match what this screen has.
 
 ### Making the directions
 
-**A rough** is the main working screen, or the flow's first screen, at real density with real sample data: no hero or headline pitch, static, no working logic, one quick look at the width it is used at (the loop is for the chosen direction). A phone-first app's roughs are built and compared at phone width: the choosing page's Phone setting, `roughs/index.html#phone`.
+**A rough** is the main working screen, or the flow's first screen, at real density with realistic sample data: no hero or headline pitch, static, no working logic. For a phone-first app use the chooser's app form (`app.md`).
 
 **Directions differ** at once in layout structure (table-first, lanes or a board, master and detail, a stepped flow, a single dense sheet), density (how much fits on one screen, how much is a click away), and colour and type (different neutrals and accent, a different family with tabular figures). Every one stays fit for all-day use (restrained colour, legibility, the dense scale) and is one you would pick; none trades usability for novelty. A rough sharing three features with the dashboard default (four figure cards with sparklines, a large chart, a table, every block in the same rounded card) or the dark developer tool goes back to its idea, not to a new coat of paint.
 
 **The steps**, as for pages (`directions.md`), with these changes:
 
 1. Write the kit (`ideas.md`) from the work itself: the documents, marks and words users already work with (a job card, a dispatch board's status words), and build each candidate's character on one named item. For a tool the kinds are a minimal one, one led by the product's own figures, one more expressive; three by default.
-2. Deal with `deal.js directions --tone calm` (unless the brief is loud) and take each direction's pairing, shape and ground, not the dealt heroes and sections. A serif is for the product's name and large figures at most, sans for the data, because serif-led editorial type tires in dense screens.
-3. Show the owner the choosing page and **stop until they pick**. Look at every rough yourself first and recommend one, not for novelty, asking in order: which answers their questions and makes the main action obvious fastest; which is built from the users' own work; which still works at full density and on screens not yet drawn. A dark ground needs a written reason from when the screen is used (a night shift, a control room).
+2. Deal with `deal.js directions --effort studio --tone calm` (unless the brief is loud), taking the pairing, shape and ground, not the marketing heroes or sections. Use a face legible at data density.
+3. Follow `directions.md` for capture, selection and unattended runs. Recommend the one that answers the user's questions fastest and still works at full density and on the remaining screens.
 
 **The direction block**, for the chosen one, recorded in `DESIGN.md` beside the answers with the directions not chosen, and after the loop what was built:
 

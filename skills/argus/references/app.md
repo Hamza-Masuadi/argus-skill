@@ -6,8 +6,8 @@ Contents: the core, read every time (**The route** · **What the app is for** ·
 
 For a new mobile app with nothing to match (native, or an HTML prototype at phone size) and new screens in an existing app. An app is opened often, for seconds, by someone who already chose it, so most landing-page and desktop-tool guidance is wrong here.
 
-- **Questions**: `ask.md`, with question 1 asked as "what does the user open the app to find out?"
-- **Kit and directions**: `ideas.md` for the kit, the cut and the three kinds, as changed under "Directions"; `directions.md` for the deal (take the pairing's display face and the shape, not the dealt ground and hero), the choosing page and the pick.
+- **Questions**: use `SKILL.md` section 4. Start from what the user opens the app to find out.
+- **Kit and directions**: Standard builds one working screen directly. Only Studio alternatives use `ideas.md` and the chooser in `directions.md`. Take a display face and shape if useful, not a marketing hero.
 - **Building and the loop**: this core, then the look-up sections the job needs; judge each round against the bar below.
 
 **What does not apply**: headlines, the first-screen card, the section plan, page flow and page motion, the header rules. They make a landing page squeezed onto a phone.
@@ -28,7 +28,7 @@ One or two real destinations: no tab bar. Three to five: a tab bar named in the 
 - **How directions differ**: all neutral with one accent, in different hue families, and differing in at least three of: what the main screen leads with (built on one named kit item); layout (one large card, a list, a picture grid, a single figure); grouping; how much accent; type weight and scale.
 - **Type**: body text, controls, lists and bars always use the platform's system font and named text styles, so the user's text size works. A direction may add one display face for large titles and figures only; at least one direction keeps the system font throughout.
 - **Brand**: the mark once at the top of the main screen and once on the result screen; inner screens carry their own title.
-- **Roughs**: each direction's main screen at phone size with real content, one quick look at 390. Write the list into the choosing page as `{ "surface": "app", "directions": [...] }`, which opens its phone setting, and stop until the owner picks. Recommend the one that answers the question fastest, looks like this business and no rival, and will hold across screens not yet drawn. Then record it and add its second screen, usually the detail.
+- **Studio roughs**: each main screen at phone size with realistic content. Use `{ "surface": "app", "directions": [...] }` for the chooser's phone setting. Follow `directions.md` for the pick or unattended run. Recommend the one that answers the question fastest and holds up across screens.
 
 ## Light and dark
 
@@ -44,7 +44,7 @@ Capture the main screen at 390, light and dark, and answer each in writing:
 4. Does it look like a phone app at a glance: status bar drawn, standard bars, 16pt margins, the system type scale and ground?
 5. About 25 words outside lists, and no headline or sentence explaining a figure?
 
-A "no" means rework: two rounds, then another direction once. Then build the detail, main action, result and what is mine in order, one quick look each.
+A "no" is a finding within the review budget, not an automatic switch of direction. Check the detail, main action and result in flow order.
 
 ## Building screens
 

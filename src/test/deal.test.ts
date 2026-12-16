@@ -3,7 +3,7 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { expandNo, deal, loadLibrary, dataDir, readHistory, classify, addBuild, emptyHistory, main, printDeal, kindsFor, heroClass, sectionClass, globalHistoryFile, localDate, GROUNDS, SHAPES, KINDS, SERIF_CLASSES, HISTORY_KINDS, loudPairing, motionFor, temperFor, conceptFitsHero, conceptOnWholePicture, pricesLead, needsArtwork, conceptNeedsArtwork, MOTION_KINDS, type DealOptions } from '../scripts/deal';
+import { expandNo, deal, loadLibrary, dataDir, readHistory, classify, addBuild, emptyHistory, main, printDeal, kindsFor, heroClass, sectionClass, globalHistoryFile, localDate, GROUNDS, SHAPES, KINDS, SERIF_CLASSES, HISTORY_KINDS, loudPairing, motionFor, temperFor, conceptFitsHero, conceptOnWholePicture, pricesLead, needsArtwork, conceptNeedsArtwork, MOTION_KINDS, type Deal, type DealOptions } from '../scripts/deal';
 
 // The cross-project history is off unless enabled: make sure nothing in the environment enables it.
 delete process.env.ARGUS_GLOBAL_HISTORY;
@@ -24,6 +24,11 @@ function cli(args: string[], now?: Date): { code: number; out: string } {
   } finally {
     console.log = log;
   }
+}
+function cliDeal(...args: string[]): Deal {
+  const r = cli(['directions', '--json', '--seed', '2', ...args]);
+  assert.equal(r.code, 0, args.join(' '));
+  return JSON.parse(r.out) as Deal;
 }
 const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'argus-deal-'));
 
@@ -82,6 +87,25 @@ test('heroes and sections carry the fields the dealer reads; avoid and loud are 
     if (s.avoid) assert.ok(s.avoid.length, s.id);
   }
   assert.ok(lib.heroes.some((h) => h.loud) && lib.sections.some((s) => s.loud));
+});
+
+test('old concept and shape ids still work in saved record lines, exclusions and lookups', () => {
+  for (const [old, current] of [['italic-over-capitals', 'title-at-dusk'], ['square-pill', 'square-soft']]) {
+    assert.deepEqual(classify([old], lib), classify([current], lib));
+    assert.equal(cli(['show', old]).out, cli(['show', current]).out);
+    assert.ok(expandNo([old]).includes(current));
+  }
+});
+
+test('templates do not prescribe decorative type changes, pills, arrows or dots', () => {
+  const prompts = [
+    ...SHAPES.map((x) => `${x.name} ${x.does}`),
+    ...lib.concepts!.map((x) => `${x.name} ${x.idea} ${x.signature}`),
+    ...lib.heroes.map((x) => `${x.layout} ${x.build}`),
+    ...lib.sections.map((x) => `${x.layout} ${x.designed} ${x.phone}`),
+    ...lib.nav.map((x) => x.layout),
+  ];
+  for (const text of prompts) assert.doesNotMatch(text, /\b(?:italics?|pills?|fully round|999px|arrows?(?! keys)|dots?)\b|[→↗•]/i);
 });
 
 // ---- dealing -------------------------------------------------------------------
@@ -209,16 +233,17 @@ test('three directions are minimal, picture-led and expressive in order; --kinds
   assert.deepEqual(deal(lib, opts({ picture: 'type' })).directions.map((x) => x.kind), ['minimal', 'expressive', 'expressive']);
 });
 
-test('a trade that sells being there: the picture-led direction opens full-bleed and the print says so; software is never dealt video unless asked', () => {
-  let fullBleed = 0;
-  for (const seed of seeds(30)) {
-    const d = deal(lib, opts({ seed, trade: ['hotel'] }));
-    const pic = d.directions.find((x) => x.kind === 'picture-led')!;
-    if (heroClass(pic.hero) === 'full-bleed') fullBleed++;
-    for (const x of deal(lib, opts({ seed, trade: ['saas'] })).directions) assert.ok(!x.hero.needs.includes('video'), x.hero.id);
+test('a hotel can feature one strong photograph or another composition; no automatic loop or fixed crop', () => {
+  const structures = new Set<string>();
+  for (const seed of seeds(40)) {
+    const d = deal(lib, opts({ seed, trade: ['hotel'], n: 1 }));
+    const { hero } = d.directions[0]!;
+    assert.ok(!hero.pictureFree && !hero.needs.includes('video'), hero.id);
+    structures.add(heroClass(hero));
+    assert.doesNotMatch(printDeal(d), /muted loop|Built as dealt|whatever the concept asks|grade --look dusk/);
+    for (const x of deal(lib, opts({ seed, trade: ['saas'], motion: 'moment' })).directions) assert.ok(!x.hero.needs.includes('video'), x.hero.id);
   }
-  assert.ok(fullBleed >= 25, `${fullBleed}`);
-  assert.match(printDeal(deal(lib, opts({ seed: '3', trade: ['hotel'] }))), /Opening/);
+  assert.ok(structures.has('full-bleed') && structures.size > 1, [...structures].join(', '));
 });
 
 test('--keep deals the others away from a kept direction: never its hero, structure class, faces or ground family', () => {
@@ -359,7 +384,33 @@ test('an old history with effects entries still reads; the effects are ignored',
 
 // ---- the command line ----------------------------------------------------------
 
-test('the command line: --help, list, show, --json, and --n outside 1-6 is an error', () => {
+test('directions recommends one by default; Studio offers three; --n overrides either without changing motion', () => {
+  for (const [args, count] of [
+    [[], 1], [['--effort', 'standard'], 1], [['--effort=studio'], 3],
+    [['--n', '5'], 5], [['--effort', 'standard', '--n', '2'], 2], [['--n', '6', '--effort', 'studio'], 6],
+  ] as const) {
+    const d = cliDeal(...args);
+    assert.equal(d.directions.length, count, args.join(' '));
+    assert.equal(d.options.n, count);
+    assert.equal(d.motion, 'still');
+  }
+  assert.deepEqual(cliDeal('--effort', 'studio').directions.map((x) => x.kind), [...KINDS]);
+  assert.deepEqual(cliDeal('--effort', 'standard', '--motion', 'showpiece', '--tone', 'calm').directions.map((x) => x.kind), ['minimal']);
+  assert.match(cli(['directions', '--seed', '2']).out, /recommend/i);
+});
+
+test('Quick skips dealing; an invalid effort is an error even with a count', () => {
+  const quick = cli(['directions', '--effort', 'quick']);
+  assert.equal(quick.code, 1);
+  assert.match(quick.out, /quick.*(?:skip|no |does not need).*deal/i);
+  for (const effort of ['showpiece', 'big', '']) {
+    const r = cli(['directions', '--n', '2', '--effort', effort]);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /--effort.*standard.*studio/i);
+  }
+});
+
+test('the command line: --help, list, show and --n outside 1-6 is an error', () => {
   assert.match(cli(['--help']).out, /Usage: node deal\.js/);
   assert.match(cli(['list', 'heroes', '--tag', 'minimal']).out, /quiet-statement/);
   assert.match(cli(['list', 'fonts', '--tag', 'self-host-only']).out, /no redistribution/);
@@ -367,9 +418,7 @@ test('the command line: --help, list, show, --json, and --n outside 1-6 is an er
   assert.equal(effects.code, 1);
   assert.match(effects.out, /no longer dealt/);
   assert.match(cli(['show', 'switzer']).out, /selfHostOnly/);
-  const json = cli(['directions', '--json', '--seed', '2']);
-  assert.equal((JSON.parse(json.out) as { directions: unknown[] }).directions.length, 3);
-  for (const n of ['9', '0', '2.5', 'x']) {
+  for (const n of ['9', '0', '2.5', 'x', '']) {
     const r = cli(['directions', '--n', n]);
     assert.equal(r.code, 1, n);
     assert.match(r.out, /--n is a whole number from 1 to 6/);
@@ -381,31 +430,46 @@ test('the command line: --help, list, show, --json, and --n outside 1-6 is an er
 
 // ---- the motion level ------------------------------------------------------------
 
-test('--motion: the level comes from the trade unless asked, labels the deal, and prints one line pointing to showpiece.md', () => {
-  assert.equal(motionFor(['studio']), 'showpiece');
-  assert.equal(motionFor(['fashion', 'retail']), 'showpiece');
-  assert.equal(motionFor(['portfolios']), 'showpiece');
-  assert.equal(motionFor(['clinic']), 'moment');
-  assert.equal(motionFor([]), 'moment');
+test('trade and temperament never opt into motion; explicit motion gets trade guidance, not a page of compulsory effects', () => {
+  for (const trade of [[], ['studio'], ['fashion', 'retail'], ['portfolios'], ['clinic']]) assert.equal(motionFor(trade), 'still');
   assert.equal(motionFor(['clinic'], 'showpiece'), 'showpiece');
   assert.equal(motionFor(['studio'], 'moment'), 'moment');
-  assert.equal(deal(lib, opts({ trade: ['agency'] })).motion, 'showpiece');
-  assert.equal(deal(lib, opts({ trade: ['bakery'] })).motion, 'moment');
-  const show = cli(['directions', '--trade', 'studio', '--seed', '1']);
-  assert.equal(show.code, 0);
-  // Two lines point to showpiece.md: the level, and the temperament.
-  assert.equal(show.out.split('\n').filter((l) => /showpiece\.md/.test(l)).length, 2);
-  assert.match(show.out, /Temperament lively/);
-  assert.match(cli(['directions', '--trade', 'cancer clinic', '--seed', '1']).out, /Temperament gentle/);
-  assert.match(cli(['directions', '--trade', 'hotel', '--seed', '1']).out, /Temperament composed/);
-  assert.match(cli(['directions', '--trade', 'hotel', '--temper', 'gentle', '--seed', '1']).out, /Temperament gentle/);
+  const still = cli(['directions', '--trade', 'studio', '--temper', 'lively', '--seed', '1']).out;
+  assert.match(still, /Motion level: still.*hover.*focus.*press/i);
+  assert.doesNotMatch(still, /Motion: |Temperament |the owner's choice/);
+  const moving = (...args: string[]): string => cli(['directions', '--seed', '1', ...args]).out;
+  const show = moving('--motion', 'showpiece', '--trade', 'studio');
+  assert.match(show, /Motion level: showpiece/);
+  assert.match(show, /Temperament lively/);
+  const moment = moving('--motion', 'moment', '--trade', 'cancer clinic');
+  assert.match(moment, /Motion level: moment/);
+  assert.match(moment, /Temperament gentle/);
+  for (const text of [show, moment]) {
+    assert.match(text, /optional/i);
+    assert.doesNotMatch(text, /moves all the way down|smooth scroll|reveal in every section|preloader|WebGL layer/);
+  }
+  assert.match(moving('--motion', 'moment', '--trade', 'hotel'), /Temperament composed/);
+  assert.match(moving('--motion', 'moment', '--trade', 'hotel', '--temper', 'gentle'), /Temperament gentle/);
   assert.equal(cli(['directions', '--temper', 'wild']).code, 1);
-  assert.match(show.out, /Motion level: showpiece \(from the trade\)/);
-  assert.match(cli(['directions', '--trade', 'bakery', '--seed', '1']).out, /Motion level: moment \(from the trade\)/);
-  assert.match(cli(['directions', '--trade', 'bakery', '--motion', 'showpiece', '--seed', '1']).out, /Motion level: showpiece\. /);
-  const bad = cli(['directions', '--motion', 'loud']);
-  assert.equal(bad.code, 1);
-  assert.match(bad.out, /--motion is still, moment or showpiece/);
+  for (const level of ['studio', 'loud', '']) {
+    const bad = cli(['directions', '--motion', level]);
+    assert.equal(bad.code, 1);
+    assert.match(bad.out, /--motion is still, moment or showpiece/);
+  }
+});
+
+test('a requested video can open the page without adding unrelated animation; explicit still or --no video wins', () => {
+  for (const args of [['--video'], ['--picture', 'video'], ['--needs', 'video']]) {
+    const d = cliDeal('--trade', 'saas', ...args);
+    const x = d.directions[0]!;
+    assert.ok(x.hero.needs.includes('video'), x.hero.id);
+    assert.ok(!x.motionSet);
+    assert.match(printDeal(d), /muted loop.*pause.*poster.*reduced motion/);
+    for (const exclusion of [['--motion', 'still'], ['--no', 'video']]) {
+      const filtered = cliDeal('--trade', 'hotel', ...args, ...exclusion);
+      assert.ok(filtered.directions.every((y) => !y.hero.needs.includes('video') && !y.motionSet));
+    }
+  }
 });
 
 test('--motion showpiece leans picture-led and expressive directions to louder heroes; minimal and calm are untouched', () => {
@@ -466,24 +530,23 @@ test('every hero the dealer can deal has build guidance: deal.js show <id> gives
   }
 });
 
-// ---- habits dealt only when asked ------------------------------------------------
+// ---- contextual splits and opt-in patterns ---------------------------------------
 
 const TRADES = [[], ['bakery'], ['clinic', 'dentist'], ['studio'], ['saas'], ['hotel'], ['defence', 'technology', 'engineering'], ['legal'], ['plumber'], ['restaurant'], ['menus']];
 const PICTURES = [null, 'photographs', 'product', 'type', 'video'] as const;
 
-test('no side-by-side first screen is dealt to any direction unless asked, across trades, tones, pictures and seeds', () => {
-  const splits = lib.heroes.filter((h) => heroClass(h) === 'side-by-side').map((h) => h.id).sort();
-  assert.deepEqual(splits, ['calm-split', 'split-colour-fields', 'split-device-straddle', 'stacked-cards', 'sticky-index']);
-  for (const trade of TRADES) for (const tone of ['calm', 'lively', 'bold'] as const) for (const picture of PICTURES) {
-    for (const seed of seeds(8, trade.join('-') + tone + picture)) {
-      for (const n of [1, 3, 5]) {
-        const d = deal(lib, opts({ seed, tone, trade, picture, n }));
-        for (const x of d.directions) assert.notEqual(heroClass(x.hero), 'side-by-side', `${seed} ${x.hero.id}`);
-      }
-      const asked = deal(lib, opts({ seed, tone, trade, picture, needs: ['full-bleed-photo', 'photo-set', 'cut-out'] }));
-      for (const x of asked.directions) assert.notEqual(heroClass(x.hero), 'side-by-side', `needs alone: ${seed} ${x.hero.id}`);
-    }
-  }
+test('a split can fit a clinic without opt-in; a form favours it, but --no split or missing assets still rule it out', () => {
+  const count = (options: Partial<DealOptions>): number => seeds(40, 'split').filter((seed) => {
+    const d = deal(lib, opts({ seed, n: 1, tone: 'calm', needs: ['full-bleed-photo'], ...options }));
+    return heroClass(d.directions[0]!.hero) === 'side-by-side';
+  }).length;
+  const clinic = count({ trade: ['clinic'] });
+  assert.ok(clinic > 0 && clinic < 40, `clinic: ${clinic}`);
+  const form = { needs: ['form-in-hero', 'full-bleed-photo'] };
+  assert.ok(count(form) > count({}));
+  assert.equal(count({ ...form, allow: ['side-by-side'], no: ['split'] }), 0);
+  assert.equal(count({ needs: ['form-in-hero'], allow: ['split'] }), 0);
+  assert.doesNotMatch(cli(['directions', '--seed', '3']).out, /No side-by-side first screen was dealt/);
 });
 
 test('--allow side-by-side or --needs form-in-hero deals a side-by-side first screen to one direction at most, and sometimes to one', () => {
@@ -502,13 +565,12 @@ test('--allow side-by-side or --needs form-in-hero deals a side-by-side first sc
   const r = cli(['directions', '--allow', 'side-by-side', '--seed', '3']);
   assert.equal(r.code, 0);
   assert.doesNotMatch(r.out, /No side-by-side first screen was dealt/);
-  assert.match(cli(['directions', '--seed', '3']).out, /No side-by-side first screen was dealt/);
 });
 
 test('the minimal kind never runs dry of heroes without the split, for every common trade and picture mode', () => {
   for (const trade of TRADES) for (const picture of PICTURES) for (const tone of ['calm', 'lively', 'bold'] as const) {
     for (const seed of seeds(6, 'dry' + trade.join('-') + picture + tone)) {
-      const d = deal(lib, opts({ seed, tone, trade, picture, kinds: ['minimal'], n: 1 }));
+      const d = deal(lib, opts({ seed, tone, trade, picture, kinds: ['minimal'], n: 1, no: ['split'] }));
       const x = d.directions[0]!;
       assert.ok((x.hero.kinds ?? []).includes('minimal'), `${trade} ${picture} ${tone}: ${x.hero.id}`);
       assert.ok(!d.notes.some((nt) => /No hero (of kind|fits)/.test(nt)), d.notes.join(' | '));
@@ -622,6 +684,27 @@ test('a concept shown before is not dealt again while others are left, and runs 
 
 const BUILD_TRADES = [[], ['bakery'], ['hospital'], ['hotel'], ['bike', 'repair'], ['law', 'firm'], ['freight', 'software'], ['motion', 'studio'], ['vineyard'], ['restaurant'], ['saas']];
 
+test('default and explicit still exclude motion-dependent assets, even if the trade or supplied assets suit them', () => {
+  const moving = ['marquee-title', 'pokeable-object', 'collage-regroup', 'tile-grid-opens', 'frame-to-bleed', 'loop-hero', 'object-3d', 'scroll-scrub'];
+  const motionIds = new Set(lib.motion!.map((m) => m.id));
+  for (const trade of [...BUILD_TRADES, ['events'], ['hardware']]) for (const seed of seeds(12, 'still')) {
+    const needs = ['photo-set', 'full-bleed-photo', 'cut-out', '3d', 'footage-sequence', 'illustration'];
+    for (const motion of [null, 'still'] as const) {
+      const d = deal(lib, opts({ seed, motion, trade, n: 6, needs: seed.endsWith('1') ? needs : null }));
+      assert.equal(d.motion, 'still');
+      for (const x of d.directions) {
+        assert.ok(!x.motionSet && !x.record.some((id) => motionIds.has(id)), seed);
+        assert.ok(!x.hero.needs.includes('video') && !moving.includes(x.hero.id) && !x.hero.moves, x.hero.id);
+        assert.ok(!x.concept?.moves && !x.concept?.showpiece && x.concept?.id !== 'working-diagram', x.concept?.id ?? seed);
+        assert.ok(!x.sections.some((s) => s.id === 'marquee'), seed);
+        assert.notEqual(x.nav.id, 'morph-on-scroll');
+      }
+    }
+  }
+  const explicit = seeds(15).flatMap((seed) => deal(lib, opts({ seed, n: 5, trade: ['events'], motion: 'showpiece' })).directions);
+  assert.ok(explicit.some((x) => moving.includes(x.hero.id)), 'motion-led compositions remain available on request');
+});
+
 test('a concept and a hero that cannot be built together are never paired: no type poster on a picture, no picture look on type alone', () => {
   const poster = lib.concepts!.find((c) => c.id === 'type-poster')!;
   assert.equal(poster.firstScreen, 'type');
@@ -647,6 +730,8 @@ test('a whole-screen picture is only paired with a concept that can open on one;
   for (const id of ['sections-of-flat-colour', 'type-poster', 'giant-cropped-type', 'names-as-a-list', 'one-object', 'headline-then-room']) {
     assert.ok(!conceptOnWholePicture(byId(id)) && whole.every((h) => !conceptFitsHero(byId(id), h)), id);
   }
+  const split = lib.heroes.find((h) => h.id === 'calm-split')!;
+  for (const id of ['place-full-bleed', 'one-picture-per-screen']) assert.ok(!conceptFitsHero(byId(id), split), id);
   for (const c of lib.concepts!) if (c.leads !== 'picture' && c.onPicture === undefined) assert.ok(whole.every((h) => !conceptFitsHero(c, h)), c.id);
   // A type-only or list-led first screen never carries a look that leads with a picture.
   for (const h of lib.heroes.filter((x) => x.pictureFree)) for (const c of lib.concepts!) if (c.leads === 'picture') assert.ok(!conceptFitsHero(c, h), `${c.id} on ${h.id}`);
@@ -659,12 +744,14 @@ test('a whole-screen picture is only paired with a concept that can open on one;
       }
     }
   }
-  // The share of whole-screen openings holds: most expressive and picture-led directions still open on one.
-  const count = { expressive: 0, 'picture-led': 0 } as Record<string, number>;
-  for (const trade of [['bakery'], ['hospital'], ['hotel'], ['bike', 'repair'], ['law', 'firm'], ['vineyard'], ['restaurant'], ['architecture', 'studio']]) {
-    for (const seed of ['1', '2', '3', '4', '5', '6']) for (const x of deal(lib, opts({ seed, trade })).directions) if (x.hero.whole && x.kind in count) count[x.kind]!++;
+});
+
+test('photographs do not force picture-led or expressive directions into whole-screen openings', () => {
+  for (const kind of ['picture-led', 'expressive'] as const) {
+    const heroes = seeds(50, kind).map((seed) => deal(lib, opts({ seed, n: 1, kinds: [kind], picture: 'photographs' })).directions[0]!.hero);
+    const alternatives = new Set(heroes.filter((h) => !h.whole).map(heroClass));
+    assert.ok(alternatives.size >= 3, `${kind}: ${[...alternatives].join(', ')}`);
   }
-  assert.ok(count.expressive! >= 26 && count['picture-led']! >= 38, JSON.stringify(count));
 });
 
 test('artwork is dealt only when --picture says it can be made; absent, photographs only', () => {
@@ -770,10 +857,10 @@ test('motion.json: 8 to 12 distinct options per kind, well formed, one rise per 
   }
 });
 
-test('each direction is dealt a motion set fitted to the temperament and level; none at still', () => {
+test('explicit motion gets options fitted to the temperament and level without repeating the same rise or fade', () => {
   let headingsRise = 0;
   let total = 0;
-  for (const trade of BUILD_TRADES) for (const motion of [null, 'moment', 'showpiece'] as const) for (const temper of [null, 'gentle', 'composed', 'lively'] as const) {
+  for (const trade of BUILD_TRADES) for (const motion of ['moment', 'showpiece'] as const) for (const temper of [null, 'gentle', 'composed', 'lively'] as const) {
     for (const seed of seeds(4, 'mo' + trade.join('-') + motion + temper)) {
       const d = deal(lib, opts({ seed, trade, motion, temper, n: 3 }));
       const t = temperFor(trade, temper);
@@ -788,6 +875,7 @@ test('each direction is dealt a motion set fitted to the temperament and level; 
           assert.ok(x.record.includes(ms[k].id), 'the motion set is in the record line');
         }
         assert.ok(!(ms.headings.rise && ms.pictures.rise), `${seed}: rise for both headings and pictures`);
+        assert.ok([ms.headings, ms.pictures, ms.lists].filter((m) => m.id.includes('fade')).length <= 1, `${seed}: repeated fades`);
         if (x.hero.pictureFree) assert.ok(!ms.arrival.needsPicture, `${seed}: ${ms.arrival.id} on ${x.hero.id}`);
         if (ms.headings.rise) headingsRise++;
         total++;
@@ -800,12 +888,13 @@ test('each direction is dealt a motion set fitted to the temperament and level; 
   assert.ok(still.directions.every((x) => !x.motionSet));
   assert.doesNotMatch(printDeal(still), /Motion: /);
   // Deterministic per seed.
-  const a = deal(lib, opts({ seed: 'mz', trade: ['hotel'] })).directions.map((x) => x.motionSet);
-  assert.deepEqual(a, deal(lib, opts({ seed: 'mz', trade: ['hotel'] })).directions.map((x) => x.motionSet));
+  const options = opts({ seed: 'mz', trade: ['hotel'], motion: 'moment' });
+  const a = deal(lib, options).directions.map((x) => x.motionSet);
+  assert.deepEqual(a, deal(lib, options).directions.map((x) => x.motionSet));
 });
 
 test('the motion line prints as the guides expect, and list motion and show <id> work for motion options', () => {
-  const out = cli(['directions', '--seed', '5', '--trade', 'bakery']).out;
+  const out = cli(['directions', '--effort', 'studio', '--motion', 'moment', '--seed', '5', '--trade', 'bakery']).out;
   const lines = out.split('\n').filter((l) => /Motion: /.test(l));
   assert.equal(lines.length, 3);
   for (const l of lines) assert.match(l, /^ {2}Motion: {4}arrival [a-z-]+; headings [a-z-]+; pictures [a-z-]+; lists [a-z-]+$/);
@@ -818,7 +907,8 @@ test('the motion line prints as the guides expect, and list motion and show <id>
 });
 
 test('motion leans away from what the history recorded, the way other dealt items do', () => {
-  const first = deal(lib, opts({ seed: 'mh', trade: ['hotel'] })).directions[1]!;
+  const options = opts({ seed: 'mh', trade: ['hotel'], motion: 'moment' });
+  const first = deal(lib, options).directions[1]!;
   const ids = MOTION_KINDS.map((k) => first.motionSet![k].id);
   const { add, unknown } = classify(first.record, lib);
   assert.deepEqual(unknown, []);
@@ -827,12 +917,12 @@ test('motion leans away from what the history recorded, the way other dealt item
   let withH = 0;
   let without = 0;
   for (const seed of seeds(120, 'mh')) {
-    for (const x of deal(lib, opts({ seed, trade: ['hotel'] }), h).directions) withH += MOTION_KINDS.filter((k) => ids.includes(x.motionSet![k].id)).length;
-    for (const x of deal(lib, opts({ seed, trade: ['hotel'] })).directions) without += MOTION_KINDS.filter((k) => ids.includes(x.motionSet![k].id)).length;
+    for (const x of deal(lib, { ...options, seed }, h).directions) withH += MOTION_KINDS.filter((k) => ids.includes(x.motionSet![k].id)).length;
+    for (const x of deal(lib, { ...options, seed }).directions) without += MOTION_KINDS.filter((k) => ids.includes(x.motionSet![k].id)).length;
   }
   assert.ok(withH < without, `${withH} vs ${without}`);
   // A kept direction's motion is dealt away from too.
-  const again = deal(lib, opts({ seed: 'mh2', n: 2, kinds: ['picture-led', 'expressive'], keep: first.record, trade: ['hotel'] }));
+  const again = deal(lib, { ...options, seed: 'mh2', n: 2, kinds: ['picture-led', 'expressive'], keep: first.record });
   for (const x of again.directions) assert.notEqual(x.motionSet!.headings.id, first.motionSet!.headings.id);
 });
 
@@ -860,12 +950,15 @@ test('no arrival delays, fades in or moves the action or a form, and the deal sa
     assert.doesNotMatch(`${m.sees} ${m.build}`, /then the action|the action (fades|rises|slides|drops)/, m.id);
   }
   for (const h of lib.heroes) {
-    assert.match(h.arrival, /^If no motion set is dealt: /, h.id);
+    assert.doesNotMatch(h.arrival, /^If no motion set is dealt: /, h.id);
+    if (!h.moves && !h.needs.includes('video')) {
+      assert.doesNotMatch(`${h.arrival} ${h.firstScroll} ${h.pointer}`, /\b(?:fades?|slides?|rises?|drifts?|parallax|zooms?|scales?|staggers?)\b/i, h.id);
+    }
     assert.doesNotMatch(h.arrival, /action (and [a-z ]+ )?fades?|and the action fade|then the action/i, h.id);
     // No hero asks for a loader: the temperaments forbid one below showpiece.
     for (const field of [h.arrival, h.layout, h.build]) if (/loader/i.test(field)) assert.match(field, /no loader|behind a loader/i, h.id);
   }
-  const out = printDeal(deal(lib, opts({ seed: '3', trade: ['bakery'] })));
+  const out = printDeal(deal(lib, opts({ seed: '3', trade: ['bakery'], motion: 'moment' })));
   assert.equal(out.split('The dealt arrival replaces any arrival a hero describes').length - 1, 1);
 });
 

@@ -7,7 +7,7 @@
       "family": "list",
       "structure": "ruled-list",
       "layout": "Numbered rows across the full width with a hairline rule between each; numeral, title and a short line at fixed x-positions.",
-      "generic": "Pill tabs, or a row of equal buttons.",
+      "generic": "A row of equal buttons.",
       "designed": "01-0n numerals; hovering or focusing a row shows a preview picture anchored to the row.",
       "fits": [
         "services",
@@ -56,7 +56,7 @@
       "family": "rail",
       "structure": "rail",
       "layout": "A scroll-snap rail of steps, each a picture of that step with a short caption, and a progress hairline; steps that are only text stay a numbered column (motion.md, M27).",
-      "generic": "Carousel arrows and dots.",
+      "generic": "A carousel that hides how many steps remain.",
       "designed": "A visible \"3/6\" counter and about 15% of the next card peeking in.",
       "fits": [
         "process",
@@ -99,7 +99,7 @@
       "name": "Price board",
       "family": "table",
       "structure": "board",
-      "layout": "A menu or departure-board list with leader dots or a tabular-figure price column.",
+      "layout": "A menu or departure-board list with a clear price column in tabular figures.",
       "generic": "Three tier cards.",
       "designed": "One row per product with the total shown; tabular figures aligned.",
       "fits": [
@@ -109,7 +109,7 @@
         "pricing"
       ],
       "density": "medium",
-      "phone": "Rows keep leaders; long names wrap above the price."
+      "phone": "Prices stay aligned; long names wrap above the price."
     },
     {
       "id": "timeline",
@@ -117,7 +117,7 @@
       "family": "spine",
       "structure": "timeline",
       "layout": "A vertical spine on a column line; dates in the label size in the margin.",
-      "generic": "Alternating left-right cards with dots.",
+      "generic": "Alternating left-right cards that make the dates hard to scan.",
       "designed": "Real dates with pictures sized by importance.",
       "fits": [
         "heritage",
@@ -227,6 +227,7 @@
       "name": "Marquee",
       "family": "type",
       "structure": "marquee",
+      "moves": true,
       "layout": "One line in display type crawling across the width, pausable; at most one per page.",
       "generic": "A logo strip or a row of buzzwords.",
       "designed": "A real sentence or list (today's menu, dates) with a pause control.",
@@ -574,7 +575,7 @@
       "name": "Process as checklist",
       "family": "spine",
       "structure": "document",
-      "layout": "The real document of the trade (a job sheet, a form, a checklist), shown still and complete, every line already filled in. At most it fills in once as it enters the view; never tied to the scroll position, never pinned, never stepped.",
+      "layout": "The real document of the trade (a job sheet, a form, a checklist), shown still and complete, every line already filled in; never tied to the scroll position, never pinned, never stepped.",
       "generic": "Four numbered steps with icons.",
       "designed": "The real artefact of the trade, shown as it looks when the job is done, its steps readable at a glance.",
       "fits": [
@@ -682,7 +683,7 @@
       "structure": "drawn-diagram",
       "layout": "A line drawing made for the subject (how it works, its parts, the route) across the content width, with labels set as real text beside the parts they name.",
       "generic": "Three icon cards in a row.",
-      "designed": "One stroke language, labels anchored to the real parts, the drawing completes once as it arrives.",
+      "designed": "One stroke language, labels anchored to the real parts.",
       "fits": [
         "process",
         "how it works",
@@ -767,7 +768,7 @@
       "id": "fullscreen-menu",
       "name": "Full-screen menu",
       "role": "main",
-      "layout": "A large type list with an image preview on hover, two columns with contact details; popover plus @starting-style.",
+      "layout": "A large type list with an image preview on hover or focus, two columns with contact details; use a popover.",
       "fits": [
         "studios",
         "hospitality",
@@ -779,7 +780,8 @@
       "id": "morph-on-scroll",
       "name": "Morph on scroll",
       "role": "main",
-      "layout": "Full header at the top, a compact pill once stuck (scroll-state query with an IntersectionObserver fallback).",
+      "moves": true,
+      "layout": "Full header at the top, a compact header once stuck, keeping the main action available (scroll-state query with an IntersectionObserver fallback).",
       "fits": [
         "saas",
         "shops",

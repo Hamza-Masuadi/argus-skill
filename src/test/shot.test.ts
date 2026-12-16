@@ -3,7 +3,7 @@ import * as assert from 'node:assert/strict';
 import * as path from 'node:path';
 import { checkOptionsExpression, holdVideosExpression, emulatedFeatures, scrollToExpression, decodePng, encodePng, stitchPngs, finishViewRevealsExpression, restoreViewRevealsExpression, analyseInterrupt, type InterruptFrame, type InterruptRun } from '../scripts/shot';
 import * as zlib from 'node:zlib';
-import { APP_MODE_EXPRESSION, MINOR_MUTATION, normaliseText, WAITABLE_ANIMATION, snapshotModeExpression, viewPositions, appModeLine, pageSlug, parseArgs, parseHeight, parseTypeStep, parseWait, scrollThroughExpression, settleExpression, stableExpression, stepsLine, tapTargetExpression, typeTargetExpression, timerTrackerSource, toUrl, USAGE, viewportHeight } from '../scripts/shot';
+import { APP_MODE_EXPRESSION, FONT_READY_EXPRESSION, MINOR_MUTATION, normaliseText, WAITABLE_ANIMATION, snapshotModeExpression, viewPositions, appModeLine, pageSlug, parseArgs, parseHeight, parseTypeStep, parseWait, scrollThroughExpression, settleExpression, stableExpression, stepsLine, tapTargetExpression, typeTargetExpression, timerTrackerSource, toUrl, USAGE, viewportHeight } from '../scripts/shot';
 
 test('a bare localhost address becomes a URL', () => {
   assert.equal(toUrl('localhost:3000'), 'http://localhost:3000');
@@ -44,6 +44,21 @@ test('without --out, captures go to a folder named for the page, so pages never 
   assert.equal(parseArgs(['roughs/a.html']).out, path.join('shots', 'roughs-a'));
   assert.equal(parseArgs(['roughs/a.html', '--out', 'pics']).out, 'pics');
   assert.equal(parseArgs(['roughs/a.html', '--out', 'pics']).outGiven, true);
+});
+
+test('an audit captures and checks phone and laptop together, preserving an explicit width selection', () => {
+  const run = parseArgs(['index.html', '--audit', '--page', 'about.html', '--page', 'contact.html']);
+  assert.deepEqual(run.errors, []);
+  assert.deepEqual(run.widths, [390, 1440]);
+  assert.deepEqual(run.between, []);
+  assert.ok(run.full && run.check && run.shots);
+  assert.deepEqual(parseArgs(['index.html', '--widths', '360', '--audit']).widths, [360]);
+  assert.deepEqual(parseArgs(['index.html', '--audit', '--between']).between, [768, 820, 1024]);
+  assert.match(parseArgs(['index.html', '--page', '--check']).errors.join(' '), /--page/);
+  assert.match(parseArgs(['index.html', '--audit', '--no-shots']).errors.join(' '), /--no-shots/);
+  assert.match(parseArgs(['index.html', '--audit', '--before', 'photos']).errors.join(' '), /--out/);
+  assert.match(parseArgs(['index.html', '--audit', '--before', '--out', 'after']).errors.join(' '), /--before/);
+  assert.match(parseArgs(['index.html', '--audit', '--out', '--before', 'before']).errors.join(' '), /--out/);
 });
 
 test('the settle step is one valid expression with a capped wait', () => {
@@ -119,6 +134,22 @@ test('the stability wait is one valid expression that watches the DOM and animat
   assert.match(expr, /__argusTimers/);
   // The defaults are half a second of quiet, at most six seconds.
   assert.equal(stableExpression(), expr);
+});
+
+test('a ready font leaves only the page’s own timers pending, while a stalled font still times out', async () => {
+  const win = { setTimeout, clearTimeout } as { setTimeout: typeof setTimeout; clearTimeout: typeof clearTimeout; __argusTimers: Set<NodeJS.Timeout> };
+  new Function('window', timerTrackerSource())(win);
+  const wait = new Function('document', 'setTimeout', 'clearTimeout', 'return ' + FONT_READY_EXPRESSION);
+  const pageTimer = win.setTimeout(() => {}, 3000);
+  try {
+    assert.equal(await wait({ fonts: { ready: Promise.resolve() } }, win.setTimeout, win.clearTimeout), true);
+    assert.equal(win.__argusTimers.has(pageTimer), true);
+    assert.equal(win.__argusTimers.size, 1);
+    const stalled = new Promise(() => {});
+    assert.equal(await wait({ fonts: { ready: stalled } }, (fn: () => void) => setTimeout(fn, 0), clearTimeout), false);
+  } finally {
+    for (const id of win.__argusTimers) win.clearTimeout(id);
+  }
 });
 
 test('the timer tracker counts only short one-off timers and keeps setTimeout working', () => {

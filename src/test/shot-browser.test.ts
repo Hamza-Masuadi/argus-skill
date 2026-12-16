@@ -2,12 +2,7 @@
  * Runs the shipped shot.js in a real browser on the fixture pages in src/test/fixtures.
  * Skipped when no Chrome-family browser is installed.
  *
- * The files in fixtures/expected were written by shot.js as it was before --height,
- * --scheme and --app existed (`--check --no-shots --widths 390,1440`, no other flags),
- * so the first test proves that without the new flags the output is unchanged. They were updated
- * once since, only to add the motionless-page finding (a new rule) and its count, and to drop a
- * contrast finding that only a computer in dark mode produced (shot.js now emulates light and
- * no-preference unless --scheme or --reduced-motion is given, so the output no longer depends on it).
+ * Fixtures in expected/ use `--check --no-shots --widths 390,1440` with no other flags.
  */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
@@ -30,6 +25,72 @@ function run(...args: string[]): { out: string; code: number | null } {
 
 /** The findings printed for one rule id, as lines. */
 const lines = (out: string, ruleId: string): string[] => out.split('\n').filter((l) => l.endsWith('[' + ruleId + ']'));
+
+test('one headless launch audits multiple pages, with separate evidence and a combined failure status', { skip }, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-audit-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const pages = path.join(dir, 'roughs');
+  const output = path.join(dir, 'before');
+  fs.mkdirSync(pages);
+  const html = '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Example</title><main><h1>Workshop</h1></main>';
+  const first = path.join(pages, 'a.html');
+  const second = path.join(pages, 'b.html');
+  fs.writeFileSync(first, html + '<script>console.error("first page only")</script>');
+  fs.writeFileSync(second, html);
+  const env = { ...process.env };
+  const launches = path.join(dir, 'launches');
+  if (process.platform !== 'win32') {
+    env.ARGUS_BROWSER = path.join(dir, 'browser');
+    env.ARGUS_TEST_BROWSER = findBrowser()!;
+    env.ARGUS_TEST_LAUNCHES = launches;
+    fs.writeFileSync(env.ARGUS_BROWSER, '#!/bin/sh\nprintf . >> "$ARGUS_TEST_LAUNCHES"\nexec "$ARGUS_TEST_BROWSER" "$@"\n', { mode: 0o755 });
+  }
+  const result = spawnSync(process.execPath, [path.join(root, 'bin', 'argus.js'), 'audit', first, '--page', second,
+    '--page', pathToFileURL(second).href + '#details', '--widths', '390', '--out', output, '--inventory'],
+    { env, encoding: 'utf8', timeout: 90000 });
+  assert.equal(result.status, 4, result.stdout + result.stderr);
+  if (process.platform !== 'win32') assert.equal(fs.readFileSync(launches, 'utf8'), '.');
+  assert.equal(result.stdout.match(/Design system in use at 390px/g)?.length, 3);
+  for (const name of ['roughs-a', 'roughs-b', 'roughs-b-2']) {
+    const folder = path.join(output, name);
+    const audit = JSON.parse(fs.readFileSync(path.join(folder, 'audit.json'), 'utf8'));
+    assert.equal(audit.widths.length, 1);
+    assert.equal(audit.widths[0].width, 390);
+    assert.ok(audit.widths[0].findings.some((f: { rule: string }) => f.rule === 'page-basics'));
+    assert.deepEqual(audit.pageErrors, name === 'roughs-a' ? ['console.error: first page only'] : []);
+    for (const shot of ['shot-390.png', 'shot-390-full.png']) assert.ok(fs.existsSync(path.join(folder, shot)), shot);
+  }
+  assert.equal(fs.readFileSync(second, 'utf8'), html);
+});
+
+test('audit --before pairs the same screen left to right, never overwrites the baseline or compares different states', { skip }, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'argus-pair-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const before = path.join(dir, 'before');
+  const after = path.join(dir, 'after');
+  const file = path.join(dir, 'book.html');
+  const page = (colour: string) => fs.writeFileSync(file, `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">
+    <title>Workshop</title><body style="background:${colour};color:white"><main><h1>Book a place</h1></main></body></html>`);
+  const args = [file, '--audit', '--widths', '390', '--height', '300'];
+  page('#250b31');
+  const initial = run(...args, '--out', before);
+  assert.equal(initial.code, 0, initial.out);
+  const original = fs.readFileSync(path.join(before, 'shot-390.png'));
+  page('#0a3152');
+  const compare = [...args, '--before', before];
+  assert.equal(run(...compare, '--out', before).code, 1);
+  assert.equal(run(...compare, '--out', after, '--scheme', 'dark').code, 1);
+  assert.equal(run(...compare, '--out', after, '--tap', 'button').code, 1);
+  const result = run(...compare, '--out', after);
+  assert.equal(result.code, 0, result.out);
+  assert.deepEqual(fs.readFileSync(path.join(before, 'shot-390.png')), original);
+  const pair = decodePng(fs.readFileSync(path.join(after, 'pair-390.png')))!;
+  assert.equal(pair.height, 300);
+  assert.ok(pair.width >= 780);
+  const pixel = (x: number) => pair.data.subarray(x * pair.channels, x * pair.channels + 3).toString('hex');
+  assert.equal(pixel(0), '250b31');
+  assert.equal(pixel(pair.width - 1), '0a3152');
+});
 
 for (const name of ['web-page', 'app-screen', 'app-list']) {
   test(`without the new flags, the check of ${name}.html prints exactly what it printed before`, { skip }, () => {

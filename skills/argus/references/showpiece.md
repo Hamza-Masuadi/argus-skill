@@ -4,15 +4,15 @@ This file owns the motion level, the choreography and its libraries; `motion.md`
 
 ## Pick the level
 
-The owner chooses it (`ask.md`, question 4), recorded in `.argus/run.md`; recommend moment, or showpiece for the site types below. When unsure, moment.
+Choose by purpose, independently of Quick, Standard or Studio. Respect the owner's motion preference. When unsure, stay still.
 
-- **Still** (only when the owner asked for no motion): control states only; `data-argus-motion="still"` on `<html>`.
-- **Moment** (every business, service, SaaS, booking, clinic, shop and public-service page, and any page not named below). The baseline of `motion.md`, M0, moving all the way down, quietly: smooth scroll (the Lenis starter; native on touch) and **one** choreographed moment made for the subject (a pinned scene, a drawing that completes, or a treatment of the pictures). No preloader, transition overlay, custom cursor or toy: these visitors came to do something.
-- **Showpiece** (portfolio, studio, launch, fashion, culture, product reveal, or an owner asking for an award-style or immersive site). Smooth scroll, one to three pinned scenes, split-text reveals, a preloader only for something real (section 4), page transitions, at most one WebGL layer and one toy, and designed edges (menu, footer finale, 404). These visitors came to browse.
+- **Still** (default): immediate control states, native scrolling. No markup required.
+- **Moment**: one interaction or sequence that clarifies the subject, such as a product demonstration. No preloader, transition overlay, custom cursor or toy.
+- **Showpiece**: an expressly immersive experience. Choose the fewest techniques that serve the brief: up to three scenes, page transitions, at most one WebGL layer and one toy. A preloader only for an actual wait (section 4). Being a portfolio, fashion or studio site is not enough by itself.
 
 ## Temperament
 
-The level says how much moves; the temperament says how fast, how far, how softly and which kinds, at every level. A reveal's direction is dealt (`motion.md`). It comes from the visitor's state of mind, not a wish to impress. `deal.js` prints it from the trade (`--temper` sets it); offer it in the question message for the owner to correct.
+For chosen motion, fit the speed and distance to the visitor's state of mind. `deal.js` suggests a temperament from the trade (`--temper` overrides it). These are options, not requirements.
 
 | | Who | Speed and curve | What moves | Never |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ The level says how much moves; the temperament says how fast, how far, how softl
 | **Composed** | Most businesses: hotels, restaurants, property, architecture, food and drink, wellness, makers, shops, software | 0.6 to 1s, a strong ease-out (`cubic-bezier(.19,1,.22,1)`), lines 0.04 to 0.1s apart | Headings through a mask; pictures open by mask or clip and scale or drift 6 to 10% as they pass; one pinned scene of up to a screen and a half | Marquees, a custom cursor, a loader |
 | **Lively** | Visitors who came to browse and be entertained: a studio, a portfolio, fashion, a launch, music, games, a drinks or snack brand | 0.4 to 0.8s, the same strong ease-out, letters 0.01 to 0.02s apart | Letter and word reveals, marquees, a cursor that answers, horizontal and pinned scenes, as the level allows | Nothing beyond the floor below |
 
-A gentle showpiece (a retreat, a memorial) gets the level's scenes and smooth scroll at gentle speed, with the gentle nevers; a lively moment (a snack brand's landing page) too. When brief and trade disagree (a playful children's dentist), ask.
+When brief and trade disagree (a playful children's dentist), follow the brief.
 
 From 25 recent award-winning business sites (2026): 18 of the 21 seen scrolling use smooth scroll; about 15 reveal headings from a mask, each repeating one reveal down the page; 13 open pictures by mask or clip and 14 scale or drift them; 15 have a pinned scene. Reveals run 0.4 to 1s on strong ease-outs. Fourteen of 19 hold the page behind a loader for a median of five and a half seconds; not copied here.
 

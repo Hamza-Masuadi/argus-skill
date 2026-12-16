@@ -9,8 +9,8 @@
     {
       "name": "argus",
       "source": "./",
-      "description": "A design skill built around looking at the rendered result. Websites, dashboards and mobile app screens, in any framework.",
-      "version": "0.5.3",
+      "description": "Design responsive interfaces, inspect rendered pages and show matching before and after screenshots when you ask for fixes.",
+      "version": "0.6.0",
       "category": "design"
     }
   ]

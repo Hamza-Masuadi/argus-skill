@@ -52,6 +52,8 @@ exports.RULES = [
     check('emoji-icon', 'tell', 'Emoji used in a heading, control or list item.'),
     check('eyebrow', 'P3', 'A small all-caps label above a heading, unless it is one of a set of repeated markings or a short code with a digit (tell); once per page at P3 when a small all-caps, letter-spaced or monospace label sits above most section headings.', 'Argus faults.md'),
     check('numbered-grid', 'P3', 'Three or more equal cards side by side, each led by a number counting them (01, 02, 03), the familiar numbered feature grid.', 'Argus faults.md'),
+    check('button-arrow', 'tell', 'An arrow beside a visible button or call-to-action label, including generated glyphs and named icons; check that it adds direction or state.', 'Argus faults.md'),
+    check('decorative-dot', 'tell', 'A glowing or pulsing dot beside short copy, including generated dots; check that it communicates a real status or presence.', 'Argus faults.md'),
     // Layout
     check('page-overflow', 'P0', 'The page scrolls sideways at the current width.', 'WCAG 2.2 1.4.10'),
     check('overflow-source', 'P0', 'An element that extends past the viewport and causes sideways scrolling.', 'WCAG 2.2 1.4.10'),
@@ -115,7 +117,7 @@ exports.RULES = [
     check('page-basics', 'P2', 'No title or main landmark (P2); no meta description, icon or og:image (P3).', 'WCAG 2.2 2.4.2 and Argus'),
     // Motion
     check('reduced-motion', 'P1', 'The page animates by itself but has no prefers-reduced-motion rule.'),
-    check('motionless-page', 'P2', 'Nothing moves outside prefers-reduced-motion: no animation, scroll-driven effect or transition beyond a colour change; exempt when <html data-argus-motion="still"> records that the owner chose no motion.', 'Argus motion.md'),
+    check('motionless-page', 'P2', 'No animation, scroll effect or transition beyond a colour change found when <html> or <body> requests data-argus-motion="moment" or "showpiece"; skipped under reduced motion and in app mode.', 'Argus motion.md'),
     check('no-pause', 'P1', 'Animation that loops forever with no pause or stop control.', 'WCAG 2.2 2.2.2'),
     check('hero-video', 'P1', 'A large video that plays by itself with sound on, or moving for more than five seconds with no pause control (P1); or with no playsinline or no poster (P2).', 'WCAG 2.2 2.2.2 and Argus pictures.md'),
     check('video-heavy', 'P3', 'A video file over 4 MB, where the browser reports the bytes it fetched.', 'Argus pictures.md'),
@@ -135,7 +137,7 @@ exports.RULES = [
     check('straight-quotes', 'P3', 'Straight double quotes, a spaced hyphen or a double hyphen in visible running copy (code, inputs and mock-ups left out).', 'Argus finish.md'),
     check('price-figures', 'P3', 'A price set on its own (outside a table) in proportional figures, with no tabular-nums.', 'Argus finish.md'),
     check('heading-proximity', 'P2', 'An h2 or h3 sitting closer to the block above it than to the content it heads.', 'Argus layout.md'),
-    check('heading-voice', 'P3', 'An h1 to h3 of 20px or larger, or display text of 32px or larger, where a word or two switches face, italic or to an accent colour (under 60% of its text; links, hidden text and smaller set-off text such as a date left out); or section headings of 24px and larger set in more than one face.', 'Argus type.md'),
+    check('heading-voice', 'P3', 'An h1 to h3 of 20px or larger, or display text of 32px or larger, where a word or two switches to italics, another face or an accent colour (under 60% of its text; links, citations, wordmarks, hidden text and smaller set-off text left out); or section headings of 24px and larger set in more than one face.', 'Argus type.md'),
     check('grid-orphan', 'P3', 'One item alone on the last row of a grid or wrapping row of three or more columns.', 'Argus layout.md'),
     check('heading-widow', 'P3', 'At 1280px and wider, an h1 to h3 of four words or more whose last line is one word of six letters or fewer.', 'Argus finish.md'),
     check('bare-easing', 'P3', 'A transition or animation on the default ease, or on linear when it is neither tied to scroll nor a steady endless loop.', 'Argus finish.md'),

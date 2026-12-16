@@ -11,11 +11,11 @@ Read before building any rough or first screen, and again at the section plan. I
 - **A picture leads** when being there or the result is the offer, and one picture is truly good.
 - **An object leads** when the thing itself is the proof: the product working, a document, a figure, a tool the visitor can use.
 
-Everything else supports, clearly smaller. Skipping this step makes a split: equal halves because neither was chosen.
+Everything else supports. A split works if the visitor needs to see two related things at once.
 
 **3. Make the gap in scale unmistakable.** The lead is several times the size of the next thing, by area or type size; small steps in size read as a template. Set sizes by eye on the capture, then push the lead further than feels safe.
 
-**4. Place by the picture, not by habit.** Find the photograph's subject, calm area, light and lines (a horizon, a sill), and crop it for this layout. Words go on the calm area, lined up with something in it. If the calm area is small, try another crop, an even grade of the whole picture, then another picture; only then do the words move above or below it. Never shrink them into a leftover corner or box them in a bar or panel on the picture (`heroes.md`, H16h).
+**4. Place by the picture, not by habit.** Find the photograph's subject, calm area, light and lines (a horizon, a sill). If there is room, align the words with something in the picture. Otherwise put them beside, above or below it. Check contrast and cropping on the phone too (`heroes.md`, H11-H16).
 
 **5. Make one relationship.** Two elements that deliberately touch, overlap, align or echo: the headline's baseline on the horizon; a cut-out breaking its frame; the button taking its colour from the picture. One is enough; with none, the elements are only near each other.
 
@@ -33,13 +33,7 @@ Everything else supports, clearly smaller. Skipping this step makes a split: equ
 
 **Give the page a breath**: one section that is a single sentence set large with room.
 
-**When a picture leads the first screen, pictures keep the page**, not text on flat colour with small pictures beside lists. Below the first screen, photographs cover about half the area or more, and no two screens in a row pass without one.
-- **A picture section is about a screen tall, its picture reaching the screen's edges**: full-bleed, or one side top to bottom, with no margin, gap, radius or frame; few words, in the panel left over or on the calm area.
-- **The sizes change sharply**: a full-bleed, then a panel of two thirds, then a row of tall tiles edge to edge, each a room, place or person named on it. A panel beside its picture changes side and proportion each time, the picture taking the larger share.
-- **Dense facts get their own short sections between pictures** (the prices, the questions, the form), not a small picture beside a list, or a section whose picture is under a third of it.
-- **With few photographs, crop each several ways** (the wide, a tall slice, one detail) before making any small; if too few to carry the page, say so in the report.
-
-A page led by words or an object does not owe this; its sizes still change sharply, and no picture sits at half width beside a paragraph.
+**Give each picture a job.** A wide view may sell the location; a close crop may prove the finish. Use the size that shows that detail, not a quota of full screens or an alternating row formula. Let dense facts (prices, questions, terms) stand on their own where a picture would slow the reader.
 
 **The signature returns.** The direction's Signature (the stripe, the stamp, the one colour) appears on the first screen, in at least one section, at the form or ending, in the footer, and in small things (the bullet, the hover, the loader, the tab icon): the same device each time. Richness is spent in the direction's one or two Moments; everything else is set plainly and well.
 
