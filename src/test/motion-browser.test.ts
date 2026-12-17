@@ -62,6 +62,20 @@ test('--arrival on a still page: frames, one contact sheet, and a dead flag', { 
   }
 });
 
+test('an arrival with only two sampled ticks still records enough real frames to check for motion', { skip }, () => {
+  const dir = tmp();
+  try {
+    const { out, code } = run(fixture('still.html'), '--widths', '390', '--arrival', '--ms', '800', '--every', '400', '--motion-metrics', '--no-shots', '--out', dir);
+    assert.equal(code, 0, out);
+    const metrics = readMetrics(dir);
+    const arrival = metrics.sequences.find((s) => /^arrival/.test(s.name));
+    assert.ok(arrival && arrival.frames >= 3, out);
+    assert.deepEqual(flagsOf(metrics, /^arrival/), ['dead']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a moving page: the arrival and a registered timeline change, and a blank canvas is flagged', { skip }, () => {
   const dir = tmp();
   try {

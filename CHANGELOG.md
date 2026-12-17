@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - 2026-12-17
+
+- `eyebrow` now flags short, rounded badges above a main headline for review, including mixed-case text. It skips links, controls, marked dates and status messages.
+- `shot --arrival` retries with timed screenshots when the browser returns fewer than the three samples needed to detect a still sequence.
+
 ## 0.6.0 - 2026-12-16
 
 - **Choose the right amount of work.** Quick handles small edits, Standard builds one recommendation and Studio explores three directions. `deal directions` now returns **one** by default. Use `--effort studio` or `--n 3` for the previous count.

@@ -1444,6 +1444,10 @@
                 add('emoji-icon', 'tell', el, 'Emoji used in a heading, control or list item.');
         }
     });
+    const informativeLabel = (el) => {
+        const selector = 'a, button, time, nav, label, input, select, [role="button"], [role="link"], [role="status"], [role="alert"], [aria-live], [data-status]';
+        return !!(el.closest(selector) || el.querySelector(selector));
+    };
     rule('eyebrow', () => {
         // One of a set of real markings (sizes along a tape, lane or bay numbers) is information, not an eyebrow:
         // the label sits among three or more siblings of its own kind, or is a short code with a digit in it.
@@ -1456,15 +1460,36 @@
             const sameKind = Array.from(parent.children).filter((c) => kind(c) === k).length;
             return sameKind >= 3;
         };
+        const badgeAbove = (el, heading) => {
+            const r = el.getBoundingClientRect();
+            const gap = heading.top - r.bottom;
+            if (gap < -2 || gap > 48 || r.right < heading.left || r.left > heading.right || r.height > 44 || r.width > 320)
+                return false;
+            const cs = getComputedStyle(el);
+            if (parseFloat(cs.fontSize) > 16 || parseFloat(cs.paddingInlineStart) < 5 || !isSeen(el))
+                return false;
+            const round = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]
+                .every(value => parseFloat(value) >= (value.endsWith('%') ? 35 : r.height * 0.35));
+            return round && (rgba(cs.backgroundColor)[3] > 0 || (parseFloat(cs.borderTopWidth) > 0 && rgba(cs.borderTopColor)[3] > 0));
+        };
         for (const h of heads) {
             const before = h.previousElementSibling;
-            if (!before || !isVisible(before))
+            if (!before || !isVisible(before) || informativeLabel(before))
                 continue;
-            const cs = getComputedStyle(before);
             const t = textOf(before);
-            if (t && t.length < 40 && parseFloat(cs.fontSize) <= 14 && (cs.textTransform === 'uppercase' || (t === t.toUpperCase() && /[A-Z]/.test(t)))) {
-                if (inMarkingSet(before) || (t.length <= 5 && /\d/.test(t)))
+            if (!t || t.length >= 40 || (t.length <= 5 && /\d/.test(t)))
+                continue;
+            const heading = h.getBoundingClientRect();
+            if (!appMode && h.tagName === 'H1' && onFirstScreen(heading) && !h.closest('dialog, [data-mock]')) {
+                const candidates = before.childElementCount === 1 && !ownText(before) ? [before, before.firstElementChild] : [before];
+                const badge = candidates.find(el => badgeAbove(el, heading));
+                if (badge) {
+                    add('eyebrow', 'tell', badge, 'A pill-shaped badge sits above the main heading. Keep a useful fact; drop the badge if it only announces the heading (faults.md).');
                     continue;
+                }
+            }
+            const cs = getComputedStyle(before);
+            if (parseFloat(cs.fontSize) <= 14 && (cs.textTransform === 'uppercase' || (t === t.toUpperCase() && /[A-Z]/.test(t))) && !inMarkingSet(before)) {
                 add('eyebrow', 'tell', before, 'Small all-caps label above a heading.');
             }
         }
@@ -1480,7 +1505,7 @@
         const labelled = [];
         for (const h of sectionHeads) {
             const before = h.previousElementSibling;
-            if (!before || !isVisible(before) || before.matches('h1,h2,h3,h4,h5,h6,img,picture,svg,figure,video,ul,ol,table'))
+            if (!before || !isVisible(before) || informativeLabel(before) || before.matches('h1,h2,h3,h4,h5,h6,img,picture,svg,figure,video,ul,ol,table'))
                 continue;
             const t = textOf(before);
             if (!t || t.length > 48 || /\n/.test(t))

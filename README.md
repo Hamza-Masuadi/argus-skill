@@ -4,6 +4,8 @@
 
 Argus gives coding agents a way to check the interface they build. It renders the page at phone and desktop widths, measures things like contrast and overflow, then asks the agent to inspect the screenshots. Use it to build a new screen or [audit an existing site](#visual-audit) without redesigning it.
 
+Try five of its checks in your browser at [argus-skill.com](https://argus-skill.com).
+
 ## Install
 
 Choose one method. The tools need **Node.js 22+** and, for visual checks, a Chrome-family browser or Chrome Headless Shell. No runtime dependencies or browser downloads.
@@ -29,7 +31,13 @@ Start a new agent session and try:
 
 > Build a landing page for my bakery in Leith. Customers order sourdough for collection. Use the photos in the project.
 
-The [npm release](https://www.npmjs.com/package/argus-skill) is also available with `npx argus-skill@latest install`. The commands on this page describe 0.6.0; use the GitHub version if npm is behind.
+The [npm release](https://www.npmjs.com/package/argus-skill) is also available with `npx argus-skill@latest install`. The commands on this page describe 0.6.1; use the GitHub version if npm is behind.
+
+## What a screenshot caught
+
+The first draft of Saltline showed a “Price a paddle” button but no trip name. The agent spotted the missing headline in the 390px and 1440px screenshots and restored it. Here’s the same phone screen before and after review.
+
+![Saltline at 390px: the first render on the left has no headline. After review, “Sea kayaking at sunset” appears above the introduction.](docs/examples/saltline-review.png)
 
 <!-- EXAMPLES -->
 ## Examples

@@ -62,6 +62,34 @@ test('no habit rule reports on the clean page', { skip }, () => {
   for (const id of ['numbered-grid', 'motionless-page', 'button-arrow', 'decorative-dot', 'heading-voice']) assert.deepEqual(lines(out, id), [], id);
 });
 
+test('eyebrow: point out a redundant pill above the main heading once, but keep working links, labels and status', { skip }, () => {
+  withPage(`<!doctype html><style>
+    .tag { display:inline-flex; background:#e4e5f1; border-radius:999px; padding:4px 13px; font:14px/1.4 system-ui }
+    .line { display:block; margin:0; font-size:15px }
+    h1 { margin:12px 0 8px; font-size:32px }
+    .border { border:1px solid; background:transparent }
+  </style><main>
+    <span class="tag" id="opening">Introducing</span><h1>Plan a better shift</h1>
+    <div><span class="tag border" id="wrapped">New feature</span></div><h1>Check the rota</h1>
+    <span class="tag" id="caps">DISCOVER</span><h1>See who is free</h1>
+    <span class="line">Made in Leeds</span><h1>For local cafés</h1>
+    <a href="#schedule" class="tag">View changes</a><h1 id="schedule">Next week</h1>
+    <span class="tag"><button>View plans</button></span><h1>Choose a plan</h1>
+    <span class="tag" role="status">Bookings open</span><h1>Summer trips</h1>
+    <time class="tag">Sat 19 December</time><h1>Departure dates</h1>
+    <span class="tag" style="display:none">Invisible</span><h1>Final heading</h1>
+    <span class="tag">Details</span><h2>Second heading</h2>
+    <a class="tag" href="#schedule">READ ON</a><h2>Programme</h2>
+    <span class="tag" role="status">CLOSED</span><h2>Enrolment</h2>
+    <time class="tag">SATURDAY</time><h2>First session</h2>
+  </main>`, (file) => {
+    const reports = lines(run(file), 'eyebrow');
+    assert.deepEqual(tells(reports), ['opening', 'wrapped', 'caps']);
+    assert.ok(reports.every(line => /badge|pill/i.test(line)), reports.join('\n'));
+    assert.deepEqual(lines(run(file, '--app'), 'eyebrow').filter(line => /badge|pill/i.test(line)), []);
+  });
+});
+
 test('motionless-page: only an explicit moment or showpiece calls for motion, never under reduced motion', { skip }, () => {
   const base = fs.readFileSync(fixture('habits-faults.html'), 'utf8');
   withPage(base.replace('<html lang="en">', '<html lang="en" data-argus-motion="still">'), (file) => {

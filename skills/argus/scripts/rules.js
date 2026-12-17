@@ -50,7 +50,7 @@ exports.RULES = [
     check('filler-words', 'tell', 'Marketing filler words such as "seamless" or "unlock".'),
     check('stock-names', 'tell', 'Stock placeholder names such as John Doe or Acme.'),
     check('emoji-icon', 'tell', 'Emoji used in a heading, control or list item.'),
-    check('eyebrow', 'P3', 'A small all-caps label above a heading, unless it is one of a set of repeated markings or a short code with a digit (tell); once per page at P3 when a small all-caps, letter-spaced or monospace label sits above most section headings.', 'Argus faults.md'),
+    check('eyebrow', 'P3', 'A small all-caps label above a heading or a short, pill-shaped badge above the main headline (tell); excludes links, controls, marked dates and status notices, and reports repeated labels over most sections at P3.', 'Argus faults.md'),
     check('numbered-grid', 'P3', 'Three or more equal cards side by side, each led by a number counting them (01, 02, 03), the familiar numbered feature grid.', 'Argus faults.md'),
     check('button-arrow', 'tell', 'An arrow beside a visible button or call-to-action label, including generated glyphs and named icons; check that it adds direction or state.', 'Argus faults.md'),
     check('decorative-dot', 'tell', 'A glowing or pulsing dot beside short copy, including generated dots; check that it communicates a real status or presence.', 'Argus faults.md'),

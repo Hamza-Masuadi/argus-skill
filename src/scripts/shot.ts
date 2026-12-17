@@ -217,6 +217,7 @@ const MIN_MOTION_MS = 200;
 const MAX_MOTION_MS = 15000;
 const ARRIVAL_MS = 3000;
 const ARRIVAL_EVERY_MS = 250;
+const MIN_MOTION_FRAMES = 3;
 const TRANSITION_MS = 1500;
 const TRANSITION_EVERY_MS = 100;
 // A contact sheet holds at most this many frames; a longer sequence is spaced out to fit.
@@ -1173,7 +1174,7 @@ export function motionMetrics(seq: MotionSequence): SequenceMetrics {
     while (lead < f.length && isFlat(f[lead]!)) lead++;
     if (lead === f.length) lead = 0;
   }
-  if (moving && f.length - lead >= 3 && changes.slice(lead).every((c) => c < L.DEAD)) {
+  if (moving && f.length - lead >= MIN_MOTION_FRAMES && changes.slice(lead).every((c) => c < L.DEAD)) {
     flags.push({ flag: 'dead', message: `nothing changes across ${f.length - lead} frames (${label(lead)} to ${label(f.length - 1)}): the motion did not run, or ran before the capture` });
   }
   if (moving) {
@@ -3037,7 +3038,7 @@ async function capturePage(conn: Connection, url: string, opts: Options, motionW
       const stopAt = t0 + ms + QUICK_TIMEOUT_MS;
       let missed = 0;
       // A slow machine takes fewer shots in the same time: keep going until there are at least three.
-      for (let t = 0; (t <= ms || out.length < 3) && out.length < MAX_SHEET_FRAMES && Date.now() < stopAt; t += every) {
+      for (let t = 0; (t <= ms || out.length < MIN_MOTION_FRAMES) && out.length < MAX_SHEET_FRAMES && Date.now() < stopAt; t += every) {
         const due = t0 + t;
         if (Date.now() < due) await sleep(due - Date.now());
         const buf = await capture(Math.min(2000, Math.max(0, stopAt - Date.now()))).catch(() => null);
@@ -3059,15 +3060,17 @@ async function capturePage(conn: Connection, url: string, opts: Options, motionW
       const rec = await record(() => live.send('Page.navigate', { url }, session, 25000), ms, true);
       if (!(await loaded)) console.log(`  (at ${width}px the page did not finish loading within 25s; went on with what was on screen)`);
       let frames = timed(rec, ms, every);
-      if (frames.length < 2) {
-        console.log(`  (at ${width}px the browser sent no screencast frames; took timed screenshots instead, which start after the first paint)`);
+      if (frames.length < MIN_MOTION_FRAMES) {
+        const reason = frames.length ? `only ${frames.length} arrival samples were available` : 'the browser sent no screencast frames';
+        console.log(`  (at ${width}px ${reason}; took timed screenshots instead, which start after the first paint)`);
         await load('about:blank', 3000);
         // Start the shots once the page has committed: before that there is no page to capture.
         const commit = committed(QUICK_TIMEOUT_MS);
         const again = live.waitFor('Page.loadEventFired', session, 25000);
         await live.send('Page.navigate', { url }, session, 25000);
         if (!(await commit)) console.log(`  (at ${width}px the page had not committed after ${QUICK_TIMEOUT_MS / 1000}s; took the screenshots anyway)`);
-        frames = await timedShots(ms, every);
+        const fallback = await timedShots(ms, Math.min(every, ms / (MIN_MOTION_FRAMES - 1)));
+        if (fallback.length > frames.length) frames = fallback;
         if (!(await again)) console.log(`  (at ${width}px the page did not finish loading within 25s; went on with what was on screen)`);
       }
       const last = frames[frames.length - 1];

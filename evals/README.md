@@ -19,8 +19,8 @@ Use a fresh session per build, the same model and effort for every arm, and no o
    ```
 
    (Point it at the dev server URL instead when the build is a framework project.)
-2. Put the first screens side by side at 390 and 1440, then the full pages. Hide which arm made which.
-3. For each pair, note which you would show the owner, and why, in a sentence: clear in five seconds, looks good, fits the business, finish. Write the reasons down; the reasons are more useful than the tally.
-4. Read the checker's floor findings (P0 and P1) for each build: a build that fails the floor loses whatever it looks like.
+2. Inspect the first screen at 390 and 1440, then the full page. Try the main action at both sizes.
+3. Record what is clear in five seconds, what fits the business and what needs work. Include a screenshot and viewport for each finding.
+4. Check the P0 and P1 findings against the actual page before counting one as a failure. Record confirmed defects separately from the visual preference.
 
-Nothing here is scored automatically. The briefs are fixed so that changes to the skill can be judged against the same work.
+Visual preferences are never scored automatically. The briefs are fixed so that changes to the skill can be judged against the same work.

@@ -10,7 +10,7 @@
       "name": "argus",
       "source": "./",
       "description": "Design responsive interfaces, inspect rendered pages and show matching before and after screenshots when you ask for fixes.",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "category": "design"
     }
   ]

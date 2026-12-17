@@ -54,7 +54,7 @@ For a page with a pinned scene, an arrival or a page transition. Each sequence i
 
 - `--scenes`: every scroll scene (registered, else pinned or scrubbed, else sticky stages and CSS `animation-timeline` animations) at `--points` positions (default 9).
 - `--timeline <name>`: a registered timeline seeked from 0 to 1. Repeatable.
-- `--arrival`: the load, screencast every 250 ms for 3 s (`--every`, `--ms`).
+- `--arrival`: the load, sampled every 250 ms for 3 s (`--every`, `--ms`). With fewer than three samples the tool retries with timed captures after navigation. Those may miss early motion; check the contact sheet.
 - `--transition <link>`: press a link (selector or `text=Label`) and record the page change; cross-document view transitions need http(s).
 - `--motion-metrics`: compares consecutive frames and flags dead, pop, flash, not-settled and blank-canvas steps (`motion-metrics.json`). Advisory.
 - `--perf-scroll`: real wheel scroll at 4x CPU slowdown; reports long frames (aim under 5% over 20 ms), main-thread blocking over 50 ms and layout shift (aim under 0.05).
