@@ -35,6 +35,6 @@ npm ci
 npm test
 ```
 
-`npm test` compiles with strict type checking, copies the compiled files into place and runs the tests. Commit the regenerated `.js` files with your change; CI fails if they are out of date. Add a test for any bug you fix.
+`npm test` compiles with strict type checking, copies the compiled files into place and runs the tests. Commit the regenerated `.js` files with your change: installs from GitHub run them, so they must match the source. Add a test for any bug you fix.
 
 `src/scripts/check.ts` runs inside a web page, so it has no imports or exports and must stay a single expression.
